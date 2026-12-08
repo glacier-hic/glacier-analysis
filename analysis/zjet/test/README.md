@@ -91,7 +91,7 @@ last two steps are needed (numpy, PyYAML, matplotlib and `jetscape`; `accumulate
 back to `../../../../python` for `jetscape`).
 
 The same data run all of `../zjet_wake.ipynb` (maps, profiles, p_T^Z dependence, the
-hydro wake of the movie event and a movie frame), from `example/analysis/zjet/`:
+hydro wake of the movie event and a movie frame), from `analysis/zjet/`:
 
 ```bash
 D=../runs/zjet_test/data

@@ -22,10 +22,10 @@ source (its executed copy git-ignored in `results/`).
 | events | 900 × 280 = 252,000 | 50 × 8,400 = 420,000 |
 
 ```bash
-cd prod_AuAu_0_10_jet
+cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
 PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_AuAu_0_10/run_jobs.sh -j 12 --mps \
   900 280 1100001 OUT/aa --reuse 28 --pthat-bins 5-7,7-10,...,280-400 --user-xml ../config/PbPb_SIMS_2d_AA22.xml --fs-gpu \
-  --parton-ymax 1 --parton-y-mode any --hadronize-xml ../analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml \
+  --parton-ymax 1 --parton-y-mode any --hadronize-xml <js-analysis>/analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml \
   --eta-max 1.5 --seed-registry none --no-bulk-hadrons --decay-level legacy
 python run_prod_vacuum.py --events 8400 --seed S --user-xml ../config/pp19_5020.xml --pthat-bins ... \
   --parton-ymax 1 --parton-y-mode any --hadronize-xml ... --eta-max 1.5 --decay-level legacy --outdir OUT/pp

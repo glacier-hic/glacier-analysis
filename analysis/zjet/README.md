@@ -44,7 +44,7 @@ example/analysis_root/common/ what they share with later analyses (AnaCommon.h, 
 | 2. final: Z+jet | `zjet_jets.py`, `zjet_jets_qa.py` | the same, on `zjets`' output | against CMS 1702.01060; the jet QA |
 | check | `check_cxx.py pools / jets / qa` | | C++ = Python, 0 differences |
 
-Route B converts the hadron files once (`../../prod_AuAu_0_10_jet/run_h5toROOT.py`).
+Route B converts the hadron files once (js-contrib's `prod_AuAu_0_10_jet/run_h5toROOT.py`).
 
 | file | |
 |---|---|

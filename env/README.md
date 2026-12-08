@@ -214,7 +214,7 @@ conda create -n root -c conda-forge "root>=6.34"
 conda activate root
 
 # 3. the venv, from this env's Python (python3 is now the env's)
-cd js-contrib
+cd js-analysis
 env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
 ```
 
@@ -223,10 +223,11 @@ with ROOT`. Afterwards:
 
 ```bash
 source ~/.venvs/js_analysis_root/bin/activate      # PyROOT works from the venv alone
-python contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py /path/to/out -j 4
+EX=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # js-contrib's example/
+python $EX/prod_AuAu_0_10_jet/run_h5toROOT.py /path/to/out -j 4
 
 conda activate root                                # the root prompt and compiled macros
-root -l -b -q 'contribs/PyJetscape/example/analysis_root/hadron_distributions.C+("/path/to/out")'
+root -l -b -q 'analysis_root/hadron_distributions.C+("/path/to/out")'   # in the js-analysis clone
 ```
 
 The macro needs `conda activate`: without it, ACLiC doesn't find the system headers
@@ -256,7 +257,7 @@ ROOT 6.36.06 and Python 3.14. The Miniforge installation in step 1 was not repea
 ### B. One conda env with everything: `environment.yml`
 
 ```bash
-cd js-contrib
+cd js-analysis
 conda env create -f env/environment.yml    # env "js_analysis"
 conda activate js_analysis
 python env/check_env.py /path/to/out
@@ -374,8 +375,8 @@ Without the table, the visualization uses a conformal EoS and prints a warning,
 
 ```bash
 source ~/.venvs/js_analysis/bin/activate
-cd js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
-jupyter notebook jet_wake.ipynb
+cd "$(python -c 'from jetscape import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
+jupyter notebook jet_wake.ipynb                    # js-contrib's notebook, in the venv's clone
 ```
 
 The notebooks name the kernel they were saved with (`js_fno`, `fno_env_mlx`, …). If Jupyter

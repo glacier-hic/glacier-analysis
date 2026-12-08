@@ -3,14 +3,14 @@
 This example shows how someone who has only the HepMC3 files analyses them with
 [Rivet](https://rivet.hepforge.org): no X-SCAPE and no `jetscape` package, just Rivet. The files
 come from a production's hadron files through
-[`../prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
+js-contrib's [`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
 
 To try it without a production: the Au+Au validation's run 1, its p+p reference PP19 and the
 π⁰ example are public on the OSDF as HepMC3 files (1.3 GB, no login needed), with js-contrib's
 OSDF tool (it makes its own Python environment, so the `rivet` environment stays as it is):
 
 ```bash
-../../../../utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc --to ~/data
+<js-contrib>/utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc --to ~/data
 ```
 
 The website's [Rivet analysis examples](https://jhputschke.github.io/js-contrib/rivet/rivet/#the-validations-hepmc3-files-on-the-osdf)
@@ -60,11 +60,11 @@ also work.
 
 This step runs in an environment with `jetscape` and `pyhepmc`: the production container, or
 the analysis environment plus `pip install pyhepmc`
-([`utils/analysis_env/README.md`](../env/README.md)). The `rivet`
+([`env/README.md`](../env/README.md)). The `rivet`
 environment is not used here.
 
 ```bash
-cd ../prod_AuAu_0_10_jet
+cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
 python hadrons_to_hepmc3.py OUT/out --out auau.hepmc.gz --centrality 5      # Au+Au 0-10 %
 python hadrons_to_hepmc3.py OUT/vacuum --out pp.hepmc.gz                     # p+p reference
 python hadrons_to_hepmc3.py OUT/out --out test.hepmc --events 0:20           # a quick look
@@ -203,8 +203,8 @@ transverse momentum. Every jet spectrum also comes without the subtraction (`_ra
 ```bash
 # 1. HepMC3 files, one per pTHat window (jetscape environment). Hard event only: --no-bulk when
 #    the jobs wrote bulk files; the p+p reference needs the parton cut the Au+Au jobs applied.
-python ../prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5
-python ../prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1
+python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5
+python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1
 
 # 2. Rivet per file, then merge the windows (rivet environment)
 rivet-build RivetXSCAPEAuAu.so XSCAPE_AUAU_RAA.cc && export RIVET_ANALYSIS_PATH=$PWD

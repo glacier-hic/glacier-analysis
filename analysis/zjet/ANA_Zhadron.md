@@ -254,7 +254,7 @@ mkdir -p $ANA/logs
 ```
 
 - **Python**: numpy, h5py, PyYAML, matplotlib, hdf5plugin (the files' Blosc filter), and for
-  route B uproot and awkward: the venv of [`utils/analysis_env`](../../env/README.md),
+  route B uproot and awkward: the venv of [`env/`](../../env/README.md),
   or the conda env `js_fno` on the GB10. The scripts find `jetscape` in the checkout.
 - **ROOT ≥ 6.34** (route B; RNTuple) with `root-config` on `PATH`.
 - **CMS's HEPData record** (once, into `../runs/hepdata/`, git-ignored, shared by every run):

@@ -1,9 +1,9 @@
 # analysis_root — the hadrons of a campaign in ROOT
 
 C++ analysis of the ROOT files that
-[`../prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) writes from a
+js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) writes from a
 hadronized campaign (layout in
-[`../prod_AuAu_0_10_jet/root_export/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md)).
+[`prod_AuAu_0_10_jet/root_export/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md)).
 The Python analyses of the HDF5 files are in [`../analysis`](../analysis/README.md).
 
 > [!WARNING]
@@ -22,7 +22,7 @@ The Python analyses of the HDF5 files are in [`../analysis`](../analysis/README.
 
 Everything here needs ROOT itself, **≥ 6.34** for the RNTuple files that `run_h5toROOT.py`
 writes by default (TTree files, `--format ttree`, read with any recent ROOT). Set up as in
-[`utils/analysis_env`, *With ROOT*](../env/README.md#with-root). With
+[`env/`, *With ROOT*](../env/README.md#with-root). With
 the conda ROOT, `conda activate` before compiling a macro: without it ACLiC doesn't find the
 system headers (`'assert.h' file not found`).
 
@@ -228,7 +228,7 @@ HADRON_DIR=/path/to/campaign jupyter nbconvert --to notebook --execute read_hadr
 ```
 
 - **`metakernel`:** without it the ROOT C++ kernel dies at start ("Kernel died before
-  replying"). The conda install scripts and `utils/analysis_env/environment.yml` install it
+  replying"). The conda install scripts and `env/environment.yml` install it
   since 2026-10-01; add it to an older env with `pip install metakernel`.
 - **Another Python first on `PATH`** (an active venv): the kernel runs the first
   `python3.12` on `PATH`; if that one lacks ROOT or `metakernel`, the kernel dies the same

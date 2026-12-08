@@ -110,9 +110,9 @@ CUDA box; on an M3 Max (16 cores, 64 GB) that oversubscribes the cores and takes
 or `-j 4` for the Au+Au parts. `-j` also sets the p+p and Pythia jobs at a time, so run those parts with a
 command of their own (default 10). The `pythia` part needs Pythia 8's Python module in the Python that runs
 it: `pythia8` (in the production image) or the PyPI wheel `pythia8mc`, which `refs/pythia_ref.py` imports
-as a fallback. The wheel pinned in `utils/analysis_env/requirements_pythia.txt` (8.312.1, the version of the
-stored references) exists for Python 3.9 to 3.12 on Apple silicon only; for Python 3.13 there are wheels
-from 8.313 on, which is another Pythia version than the references. Without the module only that part
+as a fallback. PyJetscape's `pythia` extra pins the wheel: 8.312.1, the version of the stored references,
+on Linux x86-64 (no wheel for Linux aarch64), and 8.318.3 on macOS, which is another Pythia version than
+the references. Without the module only that part
 fails. A failed job is reported as a line `FAILED: <seed>`; the launcher itself still exits with 0, so look
 for such lines. A Mac job does not reproduce a Linux job (see "Checking a remade job").
 
@@ -185,11 +185,11 @@ From the js-contrib checkout's root (`utils/remote_transfer/js_osdf.py` makes it
 its first run; in the Mac wheel the same command is `xscape-osdf`):
 
 ```bash
-python utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to /data      # everything, 7.7 GB
-python utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data   # or one folder
+python <js-contrib>/utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to /data      # everything, 7.7 GB
+python <js-contrib>/utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data   # or one folder
 V=/data/AuAu200_eloss_validation
 export AUAU_RUN1=$V/AuAu_0_10_AA22_nfrag10 PP19_ROOT=$V/pp_PP19_nfrag10 PYTHIA_REFS=$V/pp_pythia8
-cd contribs/PyJetscape/example/analysis/AuAu-RHIC
+cd analysis/AuAu-RHIC                     # in the js-analysis clone
 python auau_raa.py -j 12              # -> results/auau_raa_run1.json
 python pp_ref_check.py -j 6           # -> results/pp_ref_check.json
 ```
@@ -456,7 +456,7 @@ How the `--skip pion` result at κ = 0.4 compares with run 1, per window:
 | `run_validation.sh` | the launcher: run 1 (a, b, c), PP19 (pp19, pp19ext), Pythia 8, quick test; `--bulk` for the bulk hadrons; `--medium 2d` for run 1's parts on the 2+1D medium |
 | `run_bulk.sh` | bulk samples of run 1's medium and nothing more (`run_prod_jet_single.py --bulk-only`), quick test and size |
 | `bulk_2d_vs_3d/` | central dN_ch/dη of the 2+1D medium (TRENTo SIMS + free streaming, X-SCAPE PR #200) against this 3D chain and PHOBOS: samples, analysis, notebook (its own README) |
-| `../../config/AuAu_JS_tune_AA22_3d.xml` | run 1's user XML (moved to `config/` so that it can be used directly): `config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` with run 1's settings in place (the RHIC bulk tune's 3dMCGlauber parameters, b < 4.7 fm, the MUSIC grid, JETSCAPE's Type 3 MATTER + LBT, Pythia's ISR and MPI lines explicit) |
+| `$JS_EXAMPLE/config/AuAu_JS_tune_AA22_3d.xml` (js-contrib) | run 1's user XML (moved to `config/` so that it can be used directly): `config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` with run 1's settings in place (the RHIC bulk tune's 3dMCGlauber parameters, b < 4.7 fm, the MUSIC grid, JETSCAPE's Type 3 MATTER + LBT, Pythia's ISR and MPI lines explicit) |
 | `auau_run1_args_2d.txt` | the same for the 2+1D medium (`config/AuAu_SIMS_2d_AA22.xml`, free streaming on the GPU) |
 | `auau_run1_args.txt` | run 1's driver options for `run_prod_jet_single.py` (the user XML above, the parton rapidity cut, the hadronization XML, the acceptance); the physics settings are all in the XML |
 | `auau_raa.py`, `pp_ref_check.py` | the Au+Au R<sub>AA</sub> and the p+p comparison → `results/` |
