@@ -24,8 +24,18 @@ env/setup_analysis_env.sh ~/.venvs/js_analysis                     # js-contrib 
 env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # or a checkout of yours
 ```
 
-The readers come from js-contrib's PyJetscape (without its compiled core); `--help` lists the
-options (visualization, Pythia, FastHydro, OSDF/GCS access, a Jupyter kernel).
+The readers come from js-contrib's PyJetscape (without its compiled core) and the packages
+from its extras (`pyjetscape[analysis]`, the same list as the production image and the Mac
+wheel); `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
+Jupyter kernel).
+
+With an X-SCAPE source build, in its own conda environment, or in the production container
+(mount this clone), see [`env/README.md`](env/README.md):
+
+```bash
+source env/use_tree.sh ~/JetScape/X-SCAPE                          # a source build: one line per shell
+docker run -v ~/js-analysis:/work/js-analysis ...                   # the container
+```
 
 ## Where js-contrib is
 

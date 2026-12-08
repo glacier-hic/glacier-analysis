@@ -65,8 +65,9 @@ sys.path.insert(0, ANALYSIS)                                      # jetcorr
 sys.path.insert(0, os.path.join(ANALYSIS, "zjet"))                # zjet_mixing, zjet_jets
 try:
     import jetscape  # noqa: F401
-except ImportError:
-    sys.path.insert(0, os.path.join(ANALYSIS, "..", "..", "python"))
+except ImportError:                       # js-contrib's, through $JS_EXAMPLE (js_contrib_paths)
+    from js_contrib_paths import pyjetscape_dir
+    sys.path.insert(0, str(pyjetscape_dir() / "python"))
 from jetcorr import deta_asym as da  # noqa: E402
 from jetcorr import figdata, mapio, runs  # noqa: E402
 

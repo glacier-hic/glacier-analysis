@@ -12,16 +12,16 @@
 #                        let the venv see the site-packages of the interpreter it is made
 #                        from, e.g. PyROOT of a conda env with ROOT (run from that env, so
 #                        python3 is its Python). run_h5toROOT.py then writes with ROOT.
-#   --no-viz             skip pyvista/vtk (requirements_viz.txt)
-#   --no-pythia          skip Pythia 8 (requirements_pythia.txt: the pythia8mc wheel)
+#   --no-viz             skip pyvista/vtk (PyJetscape's viz extra)
+#   --no-pythia          skip Pythia 8 (PyJetscape's pythia extra: the pythia8mc wheel)
 #   --with-fasthydro     also install FastHydro (jetscape-fasthydro), for FastHydro's own
 #                        files and readers (fast_data, fasthydro.browse); not needed for the
 #                        prod_AuAu_0_10_jet files. The solver also needs `pip install torch`.
 #   --with-gcs           also install the Google Cloud Storage interfaces: gcsfs (gs:// for
 #                        fsspec, h5py and uproot) and google-cloud-storage
-#                        (requirements_gcs.txt)
+#                        (PyJetscape's gcs extra)
 #   --no-pelican         ignored: pelicanfs (osdf:// and pelican:// for fsspec, h5py and
-#                        uproot) is part of the base list, requirements.txt (2026-11)
+#                        uproot) is part of the analysis list (2026-11)
 #   --eos-table PATH     copy MUSIC's hotQCD tables from PATH (a MUSIC/X-SCAPE EOS/hotQCD
 #                        directory, or one of the .dat files) instead of downloading them; a
 #                        table not found there is downloaded
@@ -71,7 +71,7 @@ while [ $# -gt 0 ]; do
         --no-pythia)       PYTHIA=0; shift ;;
         --with-fasthydro)  FASTHYDRO=1; shift ;;
         --with-gcs)        GCS=1; shift ;;
-        --no-pelican)      echo "note: --no-pelican is ignored: pelicanfs is in requirements.txt" >&2; shift ;;
+        --no-pelican)      echo "note: --no-pelican is ignored: pelicanfs is in the analysis list" >&2; shift ;;
         --with-pelican)    PELICAN=1; shift ;;   # the default; old command lines
         --eos-table)       EOS=copy; EOS_SRC="${2:?--eos-table needs a path}"; shift 2 ;;
         --no-eos)          EOS=none; shift ;;
@@ -139,15 +139,35 @@ pip_install() {
 # ── packages ────────────────────────────────────────────────────────────────────────────
 [ "$USE_UV" = 1 ] || "$VPY" -m pip install --upgrade --quiet pip
 
-REQS=(-r "$HERE/requirements.txt")
+# The package lists are PyJetscape's extras (js-contrib's contribs/PyJetscape/pyproject.toml):
+# analysis (Pelican/OSDF included) always, viz and gcs on request.  The production image and
+# the Mac wheel install the same lists.  PyJetscape itself (jetscape.*: the HDF5 readers) is
+# installed editable from that js-contrib, with them.
+EXTRAS="analysis"
 EXTRA=""
-[ "$VIZ" = 1 ] && { REQS+=(-r "$HERE/requirements_viz.txt"); EXTRA+=" + visualization"; }
-[ "$GCS" = 1 ] && { REQS+=(-r "$HERE/requirements_gcs.txt"); EXTRA+=" + Google Cloud Storage"; }
-[ "$PELICAN" = 1 ] && { REQS+=(-r "$HERE/requirements_pelican.txt"); EXTRA+=" + Pelican/OSDF"; }
-echo "==> installing the analysis packages$EXTRA"
-pip_install "${REQS[@]}"
+[ "$VIZ" = 1 ] && { EXTRAS+=",viz"; EXTRA+=" + visualization"; }
+[ "$GCS" = 1 ] && { EXTRAS+=",gcs"; EXTRA+=" + Google Cloud Storage"; }
+echo "==> installing PyJetscape (editable, $PYJETSCAPE) and the analysis packages$EXTRA"
+pip_install -e "$PYJETSCAPE[$EXTRAS]"
+# analysis-only additions: what js-analysis needs beyond js-contrib's lists
+if grep -qvE '^[[:space:]]*(#|$)' "$HERE/requirements_extra.txt" 2>/dev/null; then
+    echo "==> js-analysis's own additions (requirements_extra.txt)"
+    pip_install -r "$HERE/requirements_extra.txt"
+fi
 
-# Pythia 8 (requirements_pythia.txt): its own step, wheels only and never fatal. pythia8mc
+extra_list() {  # extra_list NAME: the requirements of PyJetscape's extra NAME, one per line
+    "$VPY" - "$PYJETSCAPE/pyproject.toml" "$1" <<'PY'
+import sys
+try:
+    import tomllib as toml
+except ImportError:                       # Python 3.10: pip's own copy
+    from pip._vendor import tomli as toml
+with open(sys.argv[1], "rb") as fh:
+    print("\n".join(toml.load(fh)["project"]["optional-dependencies"][sys.argv[2]]))
+PY
+}
+
+# Pythia 8 (PyJetscape's pythia extra): its own step, wheels only and never fatal. pythia8mc
 # 8.312.1 on Linux (wheels for x86_64, Python 3.9-3.13), 8.318.3 on Apple-silicon macOS >= 15
 # (Python 3.9-3.14); elsewhere (Linux aarch64) it is skipped with a note instead of compiling
 # from source: the readers then cannot decay base-level files, use the production container. Skipped as
@@ -165,15 +185,12 @@ if [ "$PYTHIA" = 1 ]; then
         echo "==> Pythia 8: a pythia8 module is already in this environment; not installing pythia8mc"
     else
         echo "==> installing Pythia 8 (pythia8mc)"
-        pip_install --only-binary pythia8mc -r "$HERE/requirements_pythia.txt" \
+        extra_list pythia > "$VENV/.pythia_requirements.txt"
+        pip_install --only-binary pythia8mc -r "$VENV/.pythia_requirements.txt" \
             || echo "setup_analysis_env: note: no pythia8mc wheel for this platform/Python; Pythia 8 skipped (--no-pythia silences this). Without it the readers cannot decay base-level files (read them as stored, or use the production container)" >&2
     fi
 fi
 
-# PyJetscape's Python package (jetscape.*: the HDF5 readers), editable from this checkout.
-# Its dependencies are all in requirements.txt, so the heavy pyproject list is not pulled.
-echo "==> installing PyJetscape (editable, $PYJETSCAPE)"
-pip_install --no-deps -e "$PYJETSCAPE"
 
 # ── fastjet: the wheel's own libraries ──────────────────────────────────────────────────
 # The fastjet wheel finds its bundled libfastjet*.so / libsiscone*.so by RUNPATH ($ORIGIN),

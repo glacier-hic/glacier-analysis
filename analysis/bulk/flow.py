@@ -117,8 +117,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
     import jetscape  # noqa: F401
-except ImportError:
-    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
+except ImportError:                       # js-contrib's, through $JS_EXAMPLE (js_contrib_paths)
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from js_contrib_paths import pyjetscape_dir
+    sys.path.insert(0, str(pyjetscape_dir() / "python"))
 from jetscape.hadrons_h5 import CHARGED, ORIGIN, pseudorapidity  # noqa: E402
 
 #: the compositions of an event: name -> ORIGIN codes of jet_event() it adds up

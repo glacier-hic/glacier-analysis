@@ -65,8 +65,12 @@ from multiprocessing import Pool
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PYJ = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.join(PYJ, "python"))
+try:
+    import jetscape  # noqa: F401
+except ImportError:                       # js-contrib's, through $JS_EXAMPLE (js_contrib_paths)
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from js_contrib_paths import pyjetscape_dir
+    sys.path.insert(0, str(pyjetscape_dir() / "python"))
 
 from jetscape.hadrons_h5 import CHARGED, HadronFileReader  # noqa: E402
 
