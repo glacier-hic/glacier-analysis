@@ -37,11 +37,12 @@ with `AttributeError: ... parse_decay_to` or a message from `analysis/common`.
 
 ## 2. First check: one event
 
-js-contrib's first event (`pythonic/oo_workflow.py --events 1 --outdir OUT_OO`, in the user's
-copy of its examples), analysed from this clone:
+js-contrib's first event (one central Au+Au event at 200 GeV, `prod_AuAu_0_10_jet/run_prod_jet_single.py
+--events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40
+--parton-ymax 1 --outdir OUT_AUAU`, in the user's copy of its examples), analysed from this clone:
 
 ```bash
-python analysis/tutorials/first_event.py OUT_OO     # the event record, dN_ch/deta, <pT>, the jets
+python analysis/tutorials/first_event.py OUT_AUAU   # the event record, dN_ch/deta, <pT>, the jets (holes subtracted)
 ```
 
 On a production: `python env/check_env.py OUTDIR`, then the analysis of the user's question.

@@ -37,11 +37,11 @@ the analyses from your clone:
 
 ```bash
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # e.g. next to the Mac wheel's examples
-cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo   # js-contrib's first event, analysed
+cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # js-contrib's first event, analysed
 
 git clone https://github.com/jhputschke/js-analysis.git work/js-analysis       # the container: in the mounted folder
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-  jhputschke/xscape-prod:cu126-v1.9 python analysis/tutorials/first_event.py /work/out_oo
+  jhputschke/xscape-prod:cu126-v1.9 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
 Only the scripts that make their own input files (below) run X-SCAPE, and so need the container,
