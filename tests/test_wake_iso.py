@@ -179,6 +179,18 @@ XML = """<?xml version="1.0"?>
 """
 
 
+def test_groups_without_a_frame_add_zeros():
+    """A group in which no Z has its recoil at |eta_rec| < rec_eta has no J-frame sums: the
+    stacked arrays take zeros there, and the other groups' sums as they are."""
+    full = {"W": 2.0, "N": 3, "map_frag_J": np.ones((2, 3)), "nze_m": np.arange(4.0)}
+    part = {"W": 1.0, "N": 1}
+    keys, arrays = wi.stack_groups({"7:1": part, "7:0": full})
+    assert keys == ["7:0", "7:1"]
+    assert arrays["N"].dtype == np.asarray(3).dtype and list(arrays["N"]) == [3, 1]
+    assert np.array_equal(arrays["map_frag_J"], [np.ones((2, 3)), np.zeros((2, 3))])
+    assert np.array_equal(arrays["nze_m"], [np.arange(4.0), np.zeros(4)])
+
+
 def test_make_xml_lines_and_leaves():
     text, d = make_xml.set_line(XML, "PartonLevel:MPI = off", "x.xml")
     assert "PartonLevel:MPI = off" in text and "PartonLevel:ISR = on" in text

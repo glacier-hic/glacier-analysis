@@ -216,6 +216,20 @@ def _empty():
     return d
 
 
+def stack_groups(groups):
+    """{group key: {name: sum}} -> (the keys, sorted; {name: array over the groups}).  A group
+    lacks the sums of what none of its events had (the J frame and the Z-axis dipole when no
+    Z of the group has its recoil at |eta_rec| < rec_eta): zeros, as the sums are."""
+    keys = sorted(groups)
+    names = sorted({n for v in groups.values() for n in v})
+    arrays = {}
+    for n in names:
+        like = np.asarray(next(v[n] for v in groups.values() if n in v))
+        arrays[n] = np.array([groups[k][n] if n in groups[k] else np.zeros_like(like)
+                              for k in keys])
+    return keys, arrays
+
+
 def _add(acc, key, x):
     if key in acc:
         acc[key] += x
@@ -387,6 +401,11 @@ def build(srcs, out, jobs=4, rec_eta=1.0, block=60, rebuild=False, zpt=None, rec
     t = zw.event_table(r)
     cuts = dict(zw.CMS_2507, **({"pt": tuple(zpt)} if zpt else {}))
     sel = zw.select(t, **cuts)
+    if not sel.any():
+        raise SystemExit(f"wake_iso.py: no event of {len(r.stems)} files passes the Z selection "
+                         f"(p_T^Z {cuts['pt'][0]:g}-{cuts['pt'][1]:g} GeV, |y_Z| < {cuts['ymax']}, "
+                         f"m {cuts['mass'][0]:g}-{cuts['mass'][1]:g} GeV, both leptons "
+                         f"p_T > {cuts['lep_pt']:g} GeV and |eta| < {cuts['lep_eta']})")
     w = zw.event_weights(t, sel)
     loc = np.array([r.locate(g) for g in range(r.n_events)], np.int64).reshape(-1, 2)
     meta = {"version": VERSION, "sources": [os.path.abspath(s) for s in srcs],
@@ -435,11 +454,8 @@ def build(srcs, out, jobs=4, rec_eta=1.0, block=60, rebuild=False, zpt=None, rec
             if k in groups:
                 raise SystemExit(f"map: group {k} in two files (seeds must differ per file)")
             groups[k] = v
-    keys = sorted(groups)
-    arrays = {"meta": np.array(json.dumps(meta)), "group": np.array(keys)}
-    names = sorted({n for v in groups.values() for n in v})
-    for n in names:
-        arrays[n] = np.array([groups[k][n] for k in keys])
+    keys, sums = stack_groups(groups)
+    arrays = {"meta": np.array(json.dumps(meta)), "group": np.array(keys), **sums}
     ev = {c: np.concatenate([np.asarray(res["events"][c]) for res in results])
           for c in results[0]["events"]}
     order = np.lexsort((ev["local_event"], ev["seed"]))
