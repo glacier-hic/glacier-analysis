@@ -23,6 +23,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/../../analysis/js_example.sh"           # EX: js-contrib's example folder
 DATA="$(realpath "${1:-/home/putschke/FNO_Hydro_Data/AuAu_0_10_h5_pair_surface_test}")"
 OUT="$(realpath -m "${2:-$DATA/hist_vs_surface}")"
 PY="${PYTHON:-python}"
@@ -41,7 +42,7 @@ for v in $VARIANTS; do
     echo "=== $(date '+%F %T') $v: hadrons"
     # shellcheck disable=SC2086
     OMP_NUM_THREADS=$(( $(nproc) / HADRONIZE_J > 0 ? $(nproc) / HADRONIZE_J : 1 )) \
-        "$PY" "$HERE/../prod_AuAu_0_10_jet/run_hadronize.py" "$OUT/$v" -j "$HADRONIZE_J" \
+        "$PY" "$EX/prod_AuAu_0_10_jet/run_hadronize.py" "$OUT/$v" -j "$HADRONIZE_J" \
         $HADRONIZE_OPTS
 done
 

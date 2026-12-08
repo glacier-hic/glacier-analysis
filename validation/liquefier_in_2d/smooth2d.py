@@ -24,7 +24,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "..", "python"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
+sys.path.insert(0, str(pyjetscape_dir() / "python"))
 
 from smooth_phi import PT_GRID, SPECIES, GPUSurface, scf, spectra_phi  # noqa: E402
 

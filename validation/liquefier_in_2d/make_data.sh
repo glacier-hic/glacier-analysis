@@ -17,7 +17,8 @@
 # smooth | figs).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-PROD=$HERE/../prod_AuAu_0_10_jet
+. "$HERE/../../analysis/js_example.sh"           # EX: js-contrib's example folder
+PROD=$EX/prod_AuAu_0_10_jet
 OUT=${OUT:-$HERE/out}
 SEED0=${SEED0:-1}
 OVERSAMPLE=${OVERSAMPLE:-20}

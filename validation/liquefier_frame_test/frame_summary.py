@@ -49,11 +49,12 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
 sys.path.insert(0, HERE)
 import liquefier_kernel as lk  # noqa: E402
 
-EOS_NPZ = os.path.join(HERE, "..", "..", "..", "..", "tutorials", "pyjetscape", "_common",
-                       "eos_hotqcd_91.npz")
+EOS_NPZ = str(tutorials_dir() / "pyjetscape" / "_common" / "eos_hotqcd_91.npz")
 FRAMES = ("lab", "bjorken", "fluid")
 PROF_TAUS = (2.0, 3.0, 4.0, 6.0, 8.0)
 MAP_TAUS = (3.0, 6.0)

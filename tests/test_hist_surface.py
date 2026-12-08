@@ -27,7 +27,7 @@ core = pytest.importorskip("jetscape.pyjetscape_core")
 from jetscape.particlize_h5 import SURFACE_COLUMNS  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
-    "make_surfaces", ROOT / "example" / "hydro_hist_vs_surface" / "make_surfaces.py")
+    "make_surfaces", ROOT / "validation" / "hydro_hist_vs_surface" / "make_surfaces.py")
 ms = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ms)
 ms.COL = {n: i for i, n in enumerate(SURFACE_COLUMNS)}

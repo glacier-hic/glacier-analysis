@@ -36,3 +36,14 @@ def pyjetscape_dir() -> Path:
 def contribs_dir() -> Path:
     """js-contrib's contribs (FastHydro, Visualization, ...)."""
     return pyjetscape_dir().parent
+
+
+def tutorials_dir() -> Path:
+    """js-contrib's tutorials/ (their shared data, e.g. pyjetscape/_common/eos_hotqcd_91.npz):
+    next to contribs/ in a js-contrib checkout; in a GLACIER tree glacier/tutorials, else the
+    js-contrib that tree fetched (external/xscape/external_packages/js-contrib)."""
+    pyj = pyjetscape_dir()
+    cands = [pyj.parents[1] / "tutorials",
+             pyj.parent / "tutorials",
+             pyj.parent / "external" / "xscape" / "external_packages" / "js-contrib" / "tutorials"]
+    return next((c for c in cands if c.is_dir()), cands[0])

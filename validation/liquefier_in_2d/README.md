@@ -1,12 +1,14 @@
 # liquefier_in_2d: validating the 2+1D wake with an eta response against 3D
 
+> **In js-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find js-contrib's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <X-SCAPE tree>`.
+
 The jet's medium response computed in 2+1D hydro, with its distribution in eta_s rebuilt from
 **moment legs**, checked event by event against the same events in boost-invariant 3+1D hydro.
 Model results, not vetted.
 
 Method and plan: the Claude Doc "Plan: the liquefier wake in 2+1D hydro with an eta response"
 (<https://claude.ai/artifact/TsV3brbr42XVC4PnbG16Yt>) and `docs/Plans/PLAN_wake_2d.md`. The
-production driver is `../prod_AuAu_0_10_jet/run_prod_wake_2d.py`, the analysis side
+production driver is js-contrib's `prod_AuAu_0_10_jet/run_prod_wake_2d.py` (`$JS_EXAMPLE/prod_AuAu_0_10_jet/`), the analysis side
 `jetscape.wake2d`. Requires js-contrib later than 1.7 and X-SCAPE `contrib` from e2776513 on (X-SCAPE #202,
 js-contrib #97).
 

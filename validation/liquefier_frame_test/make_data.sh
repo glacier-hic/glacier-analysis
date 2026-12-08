@@ -31,8 +31,9 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-PROD="$HERE/../prod_AuAu_0_10_jet"
-CONFIG="$HERE/../config"
+. "$HERE/../../analysis/js_example.sh"           # EX: js-contrib's example folder
+PROD="$EX/prod_AuAu_0_10_jet"
+CONFIG="$EX/config"
 SYSTEM=${SYSTEM:-auau}
 PY=${PY:-python}
 case $SYSTEM in

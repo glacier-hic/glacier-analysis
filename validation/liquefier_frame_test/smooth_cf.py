@@ -31,7 +31,9 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
+sys.path.insert(0, str(pyjetscape_dir() / "python"))
 # the integral itself is jetscape.cooper_frye (GLACIER step 4(c)); its names stay here
 from jetscape import cooper_frye as _cf  # noqa: E402
 from jetscape.cooper_frye import (COLS, ETA_CUT, HBARC, NY, PT_GRID, SPECIES,  # noqa: E402,F401

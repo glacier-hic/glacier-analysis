@@ -22,7 +22,7 @@ import pytest
 core = pytest.importorskip("jetscape.pyjetscape_core")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "example", "liquefier_frame_test"))
+sys.path.insert(0, os.path.join(HERE, "..", "validation", "liquefier_frame_test"))
 import liquefier_kernel as port  # noqa: E402
 
 TAU_D = 1.0
