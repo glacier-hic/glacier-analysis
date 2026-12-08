@@ -54,8 +54,25 @@ It sets `PYTHONPATH` (the tree's PyJetscape and FastHydro `python/`), `JS_EXAMPL
 `JETSCAPE_BUILD`. Source it again with another tree to switch (production, glacier, a
 worktree); it works in bash and zsh. The analysis packages come from that environment: add
 missing ones with conda, not pip, which may replace the numpy the tree's `pyjetscape_core`
-is built against. A `pip install -e` of PyJetscape into the conda env would also work, but
-ties the env to one tree.
+is built against.
+
+**Or once, by installing:** with one tree you always use, PyJetscape can be installed into the
+conda env instead, as an editable package (only its Python files; the compiled core stays in
+the tree):
+
+```bash
+conda activate js_fno
+pip install --no-deps -e ~/JetScape/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape
+```
+
+Then `import jetscape` works in every shell of that env, and `jetscape.paths` gives the
+analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
+
+- `--no-deps`: without it pip installs PyJetscape's dependencies and may replace the numpy
+  (and h5py) the tree's `pyjetscape_core` is built against.
+- It ties the env to that one tree: a second tree (glacier, a worktree) would still import
+  the installed one's readers. `use_tree.sh` (or `PYTHONPATH`) comes first and overrides it
+  for a shell; `pip uninstall pyjetscape` takes it out again.
 
 ## In the production container
 
