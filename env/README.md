@@ -1,18 +1,22 @@
-# analysis_env — analyse `prod_AuAu_0_10_jet` files without X-SCAPE
+# env — the environment of js-analysis
 
 A Python venv for people who get the files of a production and want to analyse or look at
 them, but don't run X-SCAPE. How to read the files in it, FastJet, ROOT and the notebooks:
-[`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). It needs this js-contrib checkout and a Python ≥ 3.10. It
-doesn't need X-SCAPE, MUSIC, ROOT, conda or the compiled `pyjetscape_core`.
+[`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). It needs a Python ≥ 3.10 and js-contrib's readers
+(`setup_analysis_env.sh` clones js-contrib into the venv, or takes yours with
+`--js-contrib DIR`); it doesn't need X-SCAPE, MUSIC, ROOT, conda or the compiled
+`pyjetscape_core`. Three ways to run the analyses, all from a clone of js-analysis:
 
-**Or the container:** the production image carries the same packages (since 2026-10-28, not
-the `-slim` tags) and runs these analyses with Docker or Apptainer, without a GPU:
-[`README_Container_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md#3-analysis-only).
+| where | how |
+|---|---|
+| this venv | `env/setup_analysis_env.sh`, below |
+| an X-SCAPE source build (its conda env, e.g. `js_fno`) | `source env/use_tree.sh <X-SCAPE tree>`, [below](#with-an-x-scape-source-build-conda) |
+| the production container | mount the clone, [below](#in-the-production-container) |
 
 ```bash
-git clone https://github.com/jhputschke/js-contrib.git
-cd js-contrib
-env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis
+git clone https://github.com/jhputschke/js-analysis.git
+cd js-analysis
+env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (js-contrib cloned into it)
 source ~/.venvs/js_analysis/bin/activate
 python env/check_env.py /path/to/out  # opens every file in a production directory
 ```
@@ -32,6 +36,43 @@ tested on an M3 Max, 2026-10-29).
 | the `gcs` extra | optional: Google Cloud Storage (gcsfs, google-cloud-storage), see [Remote files](#remote-files-google-cloud-storage-and-pelicanosdf) |
 | `check_env.py` | checks the packages, the Blosc filter, PyROOT, the EoS tables and off-screen rendering; with a directory, opens its pair, hadron and ROOT files |
 | `environment.yml` | the same as one conda env, ROOT included (see [With ROOT](#with-root)) |
+
+## With an X-SCAPE source build (conda)
+
+A source build's environment (for example `js_fno`, or `fno_env_mlx` on the M3) does not
+install the `jetscape` package: the analyses take it, with the drivers and the build, from
+one X-SCAPE tree. `use_tree.sh` points the current shell at it; nothing is installed:
+
+```bash
+conda activate js_fno
+source ~/JetScape/js-analysis/env/use_tree.sh ~/JetScape/X-SCAPE     # [BUILD_DIR], default build_gpu
+python analysis/wake_hadrons.py ...                                  # from your js-analysis clone
+```
+
+It sets `PYTHONPATH` (the tree's PyJetscape and FastHydro `python/`), `JS_EXAMPLE` (its
+`contribs/PyJetscape/example`: the drivers and configs that the data-making scripts run) and
+`JETSCAPE_BUILD`. Source it again with another tree to switch (production, glacier, a
+worktree); it works in bash and zsh. The analysis packages come from that environment: add
+missing ones with conda, not pip, which may replace the numpy the tree's `pyjetscape_core`
+is built against. A `pip install -e` of PyJetscape into the conda env would also work, but
+ties the env to one tree.
+
+## In the production container
+
+The image has the analysis packages (PyJetscape's `analysis` extra; not the `-slim` tags)
+and its own js-contrib, but not the analyses: clone js-analysis on the host and mount it,
+so the results land in your clone.
+
+```bash
+git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
+docker run --rm -it -v ~/js-analysis:/work/js-analysis -v /data:/data <image> bash
+cd /work/js-analysis && python analysis/wake_hadrons.py ...
+```
+
+Inside the container the installed `jetscape` points the analyses at the image's js-contrib,
+so no `JS_EXAMPLE` is needed; the scripts that make data run the image's drivers and write
+into `--out` / `$OUT` (your clone's `runs/`, or a mounted folder). With Apptainer, `--bind`
+instead of `-v`. More: [`README_Container_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md).
 
 ## What works in it
 
