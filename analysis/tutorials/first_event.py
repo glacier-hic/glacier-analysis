@@ -9,9 +9,9 @@ OUT_DIR holds <stem>_hadrons_bulk_bg.h5 (the medium: iSS on the freeze-out surfa
 per oversample) and <stem>_hadrons_jet_frag.h5 (the jet's hadrons; with recoils, the holes'
 hadrons have pstat < 0), as the one-stage driver and pythonic/oo_workflow.py write them.  Without
 --name the stem is found in OUT_DIR when it holds one jet file.  The script uses js-contrib's
-readers (jetscape.HadronArray, jetscape.select) and its jet tools (jetscape.jets.antikt,
-subtract_negatives): a starting point for an analysis of your own (the website's "Writing an
-analysis").  No GPU and no X-SCAPE needed: any setup with the jetscape package.
+readers (jetscape.HadronArray, jetscape.select) and the jet tools of analysis/common/jets.py
+(antikt, subtract_negatives): a starting point for an analysis of your own (the website's
+"Writing an analysis").  No GPU and no X-SCAPE needed: any setup with the jetscape package.
 """
 import argparse
 import glob
@@ -21,7 +21,11 @@ import sys
 import awkward as ak
 import jetscape as js
 import numpy as np
-from jetscape import jets as J
+
+# js-analysis's jet prescriptions (analysis/common/jets.py: anti-kT from the jetscape package,
+# JETSCAPE's hole subtraction): they left the package with GLACIER, and this file works with both
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from common import jets as J  # noqa: E402
 
 
 def find_stem(out_dir, name):
