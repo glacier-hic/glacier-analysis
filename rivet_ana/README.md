@@ -65,10 +65,16 @@ environment is not used here.
 
 ```bash
 cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
-python hadrons_to_hepmc3.py OUT/out --out auau.hepmc.gz --centrality 5      # Au+Au 0-10 %
+python hadrons_to_hepmc3.py OUT/out --out auau.hepmc.gz --centrality 5 --beams Au,Au,200   # Au+Au 0-10 %
 python hadrons_to_hepmc3.py OUT/vacuum --out pp.hepmc.gz                     # p+p reference
-python hadrons_to_hepmc3.py OUT/out --out test.hepmc --events 0:20           # a quick look
+python hadrons_to_hepmc3.py OUT/out --out test.hepmc --events 0:20 --one-file --beams Au,Au,200   # a quick look
 ```
+
+**`--beams` for a two-stage campaign (until the converter is fixed):** the hadron files of stage 2
+(`hadronize.py`, `run_hadronize.py`) don't name the collision system, so without `--beams` the
+converter writes no beams and Rivet stops with `Could not identify beam particles`. One-stage
+jobs, hadrons made in the job, the 2+1D chain and the p+p reference name it and need nothing.
+The converter will take the system from the particlize file.
 
 - **One HepMC3 event per physical event**: bulk sample 0 plus fragmentation sample 0, the pair
   that looks like one experimental event. Oversamples and further fragmentations are not
