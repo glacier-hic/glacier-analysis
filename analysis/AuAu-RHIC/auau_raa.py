@@ -51,7 +51,6 @@ from the low windows carry the bin and its error is unreliable.
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import os
 import sys
@@ -64,8 +63,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import _auau_paths as P  # noqa: E402  (this directory and analysis/OO-RHIC on sys.path)
 ROOT = P.ROOT                                # analysis/AuAu-RHIC: results/
-import oo_analysis_rhic as A  # noqa: E402   (jets, stitching, histograms)
-import oo_bias as B  # noqa: E402            (hadron reading, charged species)
+sys.path.insert(0, str(HERE.parent))         # analysis: common
+from common import decay as D  # noqa: E402            (the decay level, reading)
+from common import inputs as I  # noqa: E402           (finished files, the recorded glob)
+from common import stitch_rule as R  # noqa: E402      (the stitching rule, spectra)
+from common.defaults import CONST_PTMIN, DROP_FLAG, INVISIBLE  # noqa: E402
+import jetscape.hadrons_h5 as H  # noqa: E402          (charged species, oversample layout)
+from jetscape import jets as J, kinematics as K, stitching as S  # noqa: E402
 
 #: the default inputs: run 1 and PP19 as run_validation.sh writes them (OUT/run1/<part>, OUT/pp19/<part>)
 AUAU_RUN1 = os.environ.get("AUAU_RUN1", "")
@@ -78,14 +82,7 @@ LAYOUTS = ("*/*_hadrons_jet_frag.h5", "*_hadrons_jet_frag.h5")
 GLOB = LAYOUTS[0]
 
 
-def symbolic(pattern, given, env_name):
-    """The input glob as recorded in the output: $AUAU_RUN1/<layout> / $PP19_ROOT/<layout> when it came from
-    the environment (pattern is then the layout that found the files), else as given with the home
-    directory as ~ (no absolute local paths in shared results)."""
-    if not given:
-        return " + ".join(f"${env_name}/{p}" for p in pattern.split(" + "))
-    home = os.path.expanduser("~")
-    return "~" + pattern[len(home):] if pattern.startswith(home + os.sep) else pattern
+symbolic = I.symbolic
 
 
 def from_root(root):
@@ -108,38 +105,13 @@ YMAX = 1.0
 LEAD = 5.0
 
 
-def finished(path):
-    """A finished job's file: its summary .json exists (written at the end of a job), or, without it (a
-    download of the .h5 files alone), the file says complete; files without that attribute
-    (refs/pythia_ref.py) count when they hold events."""
-    if os.path.exists(path.replace("_hadrons_jet_frag.h5", ".json")) or os.path.exists(path.replace(".h5", ".json")):
-        return True
-    import h5py
-    import hdf5plugin  # noqa: F401
-    try:
-        with h5py.File(path, "r") as h:
-            c = h.attrs.get("complete")
-            return bool(c) if c is not None else int(h.attrs.get("nunits_written", 0)) > 0
-    except OSError:
-        return False
-
-
-def files(pattern):
-    """Finished jobs' jet_frag files of a glob."""
-    return [f for f in sorted(glob.glob(pattern)) if finished(f)]
+finished = I.finished
+files = I.files
 
 
 def lead_ok(je, jeta, jphi, ev_c, pt_c, eta_c, phi_c, R):
-    ok = np.zeros(len(je), bool)
-    hi = pt_c > LEAD
-    if not hi.any():
-        return ok
-    evh, etah, phih = ev_c[hi], eta_c[hi], phi_c[hi]
-    for i in range(len(je)):
-        q = evh == je[i]
-        if q.any():
-            ok[i] = (np.hypot(etah[q] - jeta[i], A._dphi(phih[q], jphi[i])) < R).any()
-    return ok
+    """A charged hadron above LEAD GeV within dR < R of each jet axis (jetscape.jets.has_leading_track)."""
+    return J.has_leading_track(je, jeta, jphi, ev_c, pt_c, eta_c, phi_c, R, LEAD)
 
 
 def one_file(path):
@@ -161,7 +133,7 @@ def one_file(path):
             hole_partons = bool((h["partons/data"][:, 2] == -1).any())
         else:
             hole_partons = not bool(h.attrs.get("vacuum", False))
-        r = B.read_hadrons(h, n)                        # at the decay level of --decay-to (B.DECAY_TO)
+        r = D.read_hadrons(h, n)                        # at the decay level of --decay-to (D.DECAY_TO)
         pa, ca, pid, pst = r["p"], r["counts"], r["pid"], r["pstat"]
         so, uo = r["sample_offsets"], r["unit_offsets"]
         # the medium an event's jet ran in: with hydro reuse (run_prod_jet_single.py --reuse, attribute
@@ -183,8 +155,8 @@ def one_file(path):
     ca = np.diff(so[: ns + 1]).astype(int)              # particles per sample
     n_units, n = n, ns                                  # below, "events" are samples
     ev = np.repeat(np.arange(n), ca)
-    pt, eta, phi = A._kin(pa)
-    ch = np.isin(np.abs(pid), B.charged_ids())
+    pt, eta, phi = K.pt_eta_phi(pa)
+    ch = np.isin(np.abs(pid), H.CHARGED_ABS)
     # holes: X-SCAPE's Colorless (run_prod_jet_single.py, run_prod_vacuum.py) hadronizes them into hadrons
     # with pstat -1 (E > 0) -> JETSCAPE's hadron-level subtraction: spectra positive - negative, jets of the
     # positive hadrons minus the negative hadrons in the cone (charged ones for charged jets, exactly; visible
@@ -202,48 +174,48 @@ def one_file(path):
         return np.column_stack([ev[sel], pa[sel]]) if sel.any() else np.zeros((0, 5))
     out = {"_hole_mode": np.array([[1.0 if hadron_holes else 0.0]] * n)}
     m = (np.abs(pid) == 211) & (np.abs(eta) < 0.35)
-    out["pion"] = A._hist(ev[m], pt[m], PI_EDGES, n, sgn[m]) / 2.0
+    out["pion"] = K.hist_per_event(ev[m], pt[m], PI_EDGES, n, sgn[m]) / 2.0
     m = ch & (np.abs(eta) < 1.0)
-    out["had"] = A._hist(ev[m], pt[m], HAD_EDGES, n, sgn[m])
+    out["had"] = K.hist_per_event(ev[m], pt[m], HAD_EDGES, n, sgn[m])
     # STAR's acceptances: pi+- |y| < 0.5 (1110.0579), (h+ + h-)/2 |eta| < 0.5 (nucl-ex/0305015)
     E_, pz_ = pa[:, 0], pa[:, 3]
     y = 0.5 * np.log(np.clip(E_ + pz_, 1e-12, None) / np.clip(E_ - pz_, 1e-12, None))
     m = (np.abs(pid) == 211) & (np.abs(y) < 0.5)
-    out["pion_star"] = A._hist(ev[m], pt[m], STAR_PI_EDGES, n, sgn[m]) / 2.0
+    out["pion_star"] = K.hist_per_event(ev[m], pt[m], STAR_PI_EDGES, n, sgn[m]) / 2.0
     m = ch & (np.abs(eta) < 0.5)
-    out["had_star"] = A._hist(ev[m], pt[m], STAR_H_EDGES, n, sgn[m]) / 2.0
-    mc = ch & (pt > A.CONST_PTMIN) & (np.abs(eta) < 1.0)
+    out["had_star"] = K.hist_per_event(ev[m], pt[m], STAR_H_EDGES, n, sgn[m]) / 2.0
+    mc = ch & (pt > CONST_PTMIN) & (np.abs(eta) < 1.0)
     mneg_c = mc & hneg
     mc = mc & pos
     for R in (0.2, 0.3, 0.4):
-        je, jpt, jeta, jphi, jx, jy = A._jets(pa[mc], ev[mc], n, R, None, ptmin=CHJ_EDGES[0] * 0.5, full=True)
-        jsub = A.subtract_negatives(je, jeta, jphi, jx, jy, neg_rows(mneg_c), R)
+        je, jpt, jeta, jphi, jx, jy = J.antikt(pa[mc], ev[mc], n, R, ptmin=CHJ_EDGES[0] * 0.5, full=True)
+        jsub = J.subtract_negatives(je, jeta, jphi, jx, jy, neg_rows(mneg_c), R)
         k = np.abs(jeta) < 1.0 - R
-        out[f"chjet_R{R}"] = A._hist(je[k], jsub[k], CHJ_EDGES, n)
-        out[f"chjet_R{R}_raw"] = A._hist(je[k], jpt[k], CHJ_EDGES, n)              # holes not subtracted
+        out[f"chjet_R{R}"] = K.hist_per_event(je[k], jsub[k], CHJ_EDGES, n)
+        out[f"chjet_R{R}_raw"] = K.hist_per_event(je[k], jpt[k], CHJ_EDGES, n)              # holes not subtracted
         lk = lead_ok(je, jeta, jphi, ev[mc], pt[mc], eta[mc], phi[mc], R)
-        out[f"chjet_R{R}_lead5"] = A._hist(je[k & lk], jsub[k & lk], CHJ_EDGES, n)
-        out[f"chjet_R{R}_lead5_raw"] = A._hist(je[k & lk], jpt[k & lk], CHJ_EDGES, n)
-    vis = ~np.isin(np.abs(pid), A.INVISIBLE) & (pt > A.CONST_PTMIN) & (np.abs(eta) < 1.0)
+        out[f"chjet_R{R}_lead5"] = K.hist_per_event(je[k & lk], jsub[k & lk], CHJ_EDGES, n)
+        out[f"chjet_R{R}_lead5_raw"] = K.hist_per_event(je[k & lk], jpt[k & lk], CHJ_EDGES, n)
+    vis = ~np.isin(np.abs(pid), INVISIBLE) & (pt > CONST_PTMIN) & (np.abs(eta) < 1.0)
     vneg = vis & hneg
     vis = vis & pos
-    je, jpt, jeta, jphi, jx, jy = A._jets(pa[vis], ev[vis], n, 0.4, None, ptmin=FJ_EDGES[0] * 0.5, full=True)
-    jsub = A.subtract_negatives(je, jeta, jphi, jx, jy, neg_rows(vneg), 0.4)
+    je, jpt, jeta, jphi, jx, jy = J.antikt(pa[vis], ev[vis], n, 0.4, ptmin=FJ_EDGES[0] * 0.5, full=True)
+    jsub = J.subtract_negatives(je, jeta, jphi, jx, jy, neg_rows(vneg), 0.4)
     k = np.abs(jeta) < 0.5
-    out["fjet_R0.4"] = A._hist(je[k], jsub[k], FJ_EDGES, n)
-    out["fjet_R0.4_raw"] = A._hist(je[k], jpt[k], FJ_EDGES, n)                     # holes not subtracted
+    out["fjet_R0.4"] = K.hist_per_event(je[k], jsub[k], FJ_EDGES, n)
+    out["fjet_R0.4_raw"] = K.hist_per_event(je[k], jpt[k], FJ_EDGES, n)                     # holes not subtracted
     if ns != n_units:                                   # samples -> events, weight 1/N_hadronized samples
         for key, v in out.items():
-            out[key] = v[:n_units] if key == "_hole_mode" else A.samples_to_units(v, unit_of, ca, n_units)
+            out[key] = v[:n_units] if key == "_hole_mode" else H.mean_over_samples(v, unit_of, ca, n_units)
     n = n_units
     # bulk at mid-rapidity (Au+Au only): charged dN/deta |eta| < 0.5, <pT> of pi, K, p (|y| < 0.5 ~ |eta|)
     bulk = None
     if ycut and os.path.exists(bf):
         with h5py.File(bf) as hb:
-            pb, cb, pidb = B._units(hb, n, charged=False, with_pid=True)
-        ptb, etab, _ = A._kin(pb)
+            pb, cb, pidb = D.units(hb, n, charged=False, with_pid=True)
+        ptb, etab, _ = K.pt_eta_phi(pb)
         mid = np.abs(etab) < 0.5
-        chb = np.isin(np.abs(pidb), B.charged_ids())
+        chb = np.isin(np.abs(pidb), H.CHARGED_ABS)
         bulk = {"n_ev": n, "nch_mid": float((mid & chb).sum())}
         for nm, code in (("pi", 211), ("K", 321), ("p", 2212)):
             s = mid & (np.abs(pidb) == code)
@@ -252,65 +224,33 @@ def one_file(path):
 
 
 def collect(fs, j):
-    with ProcessPoolExecutor(max_workers=j, **B.pool_kwargs(fs)) as ex:
+    with ProcessPoolExecutor(max_workers=j, **D.pool_kwargs(fs)) as ex:
         res = list(ex.map(one_file, fs))
-    wl = sorted({w for r in res for w in r[0]})
-    sig_n, nacc = np.zeros(len(wl)), np.zeros(len(wl))
-    win, pth, keep, H, bulk, grp = [], [], [], {}, [], []
-    for fi, (bins, sig, na, w, p, kp, o, bk, gr) in enumerate(res):
-        g = np.array([wl.index(x) for x in bins])
-        sig_n[g] += sig * na; nacc[g] += na
+    wl, sigma, index = S.pooled_window_sigma([r[:3] for r in res])
+    win, pth, keep, rows, bulk, grp = [], [], [], {}, [], []
+    for fi, ((bins, sig, na, w, p, kp, o, bk, gr), g) in enumerate(zip(res, index)):
         win.append(g[w]); pth.append(p); keep.append(kp)
         grp.append(np.stack([np.full(len(gr), fi), gr], 1))
         for k, v in o.items():
-            H.setdefault(k, []).append(v)
+            rows.setdefault(k, []).append(v)
         if bk:
             bulk.append(bk)
     win, pth, keep = np.concatenate(win), np.concatenate(pth), np.concatenate(keep)
     # gwin: the event's rule group, the widest window containing its piece (index into wl; = its own
     # window without overlaps), the unit of the minimum-entries rule (as oo_analysis_rhic.py)
-    w, _, _, gwin, _, _ = A.stitch_pieces(wl, win, pth, sig_n / np.maximum(nacc, 1))
+    w, _, _, gwin, _, _ = S.stitch_pieces(wl, win, pth, sigma)
     w = w * keep
     # errors: the weighted contributions summed per error group (an event, or the events sharing one reused
     # medium), then added in quadrature over the groups; one event per group = the per-event formula
-    _, gidx = np.unique(np.concatenate(grp), axis=0, return_inverse=True)
-    gidx = gidx.ravel()
+    gidx, ng = S.error_groups(np.concatenate(grp))
     raw = {"w": w, "keep": keep, "gwin": np.asarray(gwin, int), "wl": wl, "gidx": gidx,
-           "ng": int(gidx.max()) + 1 if len(gidx) else 0, "rows": {k: np.concatenate(v) for k, v in H.items()}}
+           "ng": ng, "rows": {k: np.concatenate(v) for k, v in rows.items()}}
     return raw, len(win), int(keep.sum()), wl, bulk
 
 
-def entries(raw, key):
-    """Raw entries per rule group (window edges -> per bin): the events (in the cut) with a non-zero
-    entry in the bin.  With fragmentation oversampling an event counts once (its samples are not
-    independent)."""
-    nz = (raw["rows"][key] != 0) & raw["keep"][:, None]
-    N = np.zeros((len(raw["wl"]), nz.shape[1]))
-    np.add.at(N, raw["gwin"], nz)
-    return {raw["wl"][g]: N[g] for g in np.unique(raw["gwin"])}
-
-
-def window_use(na, np_, nmin, on="pp"):
-    """The stitching rule (oo_analysis_rhic.py's, per rule group): a group enters a bin where the p+p
-    sample (on="both": also the Au+Au sample) has at least nmin raw entries there; a group missing in
-    either is left out of both (numerator and denominator use the same windows)."""
-    def ok(e):
-        return (np_[e] >= nmin) & ((na[e] >= nmin) if on == "both" else True)
-    return {e: ok(e) if e in na and e in np_ else np.zeros(len(v), bool) for e, v in {**na, **np_}.items()}
-
-
-def spectrum(raw, key, use=None):
-    """(sum, error per error group, error per event) of the weighted rows; with use, only the rule
-    groups and bins it allows."""
-    x = raw["w"][:, None] * raw["rows"][key]
-    if use is not None:
-        m = np.array([use.get(e, np.zeros(x.shape[1], bool)) for e in raw["wl"]], float)
-        x = x * m[raw["gwin"]]
-    ev = np.sqrt((x ** 2).sum(0))
-    if raw["ng"] == len(x):
-        return x.sum(0), ev, ev                              # one event per group: as before
-    g = np.zeros((raw["ng"], x.shape[1])); np.add.at(g, raw["gidx"], x)
-    return x.sum(0), np.sqrt((g ** 2).sum(0)), ev
+entries = R.entries
+window_use = R.window_use
+spectrum = R.spectrum
 
 
 def main(argv=None):
@@ -333,9 +273,9 @@ def main(argv=None):
     ap.add_argument("--min-entries-on", choices=("pp", "both"), default="pp", dest="min_on",
                     help="which samples' entries the rule counts: the p+p reference (default; counting the "
                          "suppressed Au+Au entries biases R_AA upward) or both")
-    B.add_decay_to_option(ap)
+    D.add_decay_to_option(ap)
     a = ap.parse_args(argv)
-    B.set_decay_to(a)
+    D.set_decay_to(a)
     aa_env, aa_root = ("AUAU_RUN1_2D", AUAU_RUN1_2D) if a.medium == "2d" else ("AUAU_RUN1", AUAU_RUN1)
     if a.tag is None:
         a.tag = "run1_2d" if a.medium == "2d" else "run1"
@@ -360,7 +300,7 @@ def main(argv=None):
            "pp_glob": symbolic(a.pp_glob or lp, a.pp_glob, "PP19_ROOT"),
            "hole_subtraction": "hadron level (pstat < 0 hadrons)" if hole_hadrons else "none (no negative hadrons)",
            "min_entries": a.min_entries, "min_entries_on": a.min_on if a.min_entries > 0 else None,
-           "decay_to": repr(B.DECAY_TO), "raa": {}}
+           "decay_to": repr(D.DECAY_TO), "raa": {}}
     # STAR's R_AA^Pythia (2006.00582 Sec. X B): the leading-track cut on the Au+Au jets only, "No p_T,lead
     # cut is imposed on this reference jet population" -> Au+Au (lead > 5) / p+p (no lead cut)
     pairs = [(k, k, k) for k in RA["rows"] if k != "_hole_mode"]
@@ -386,7 +326,7 @@ def main(argv=None):
                 tot = tots[tag] = spectrum(R_, k_)[0]
                 res[f"dropped_share_{tag}"] = np.round(np.divide(tot - s_, tot, out=np.zeros_like(tot),
                                                                  where=tot != 0), 4).tolist()
-            res["flag_dropped"] = [max(x, y) > A.DROP_FLAG for x, y in
+            res["flag_dropped"] = [max(x, y) > DROP_FLAG for x, y in
                                    zip(res["dropped_share_auau"], res["dropped_share_pp"])]
             res["raa_norule"] = np.divide(tots["auau"], tots["pp"], out=np.full_like(a_, np.nan),
                                           where=tots["pp"] > 0).tolist()

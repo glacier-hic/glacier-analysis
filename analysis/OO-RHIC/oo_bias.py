@@ -230,117 +230,46 @@ def run(names, nproc, mps, omp, events=None, shard=(0, 1), limit=None, sequentia
 
 
 # ── analysis ────────────────────────────────────────────────────────────────────────────────
-_CHARGED = None
+# Reading at a decay level is analysis/common/decay.py and js-contrib's jetscape.hadrons_h5
+# (read_units, unit_momenta, CHARGED_ABS; GLACIER step 4(a)); the names below stay for the
+# scripts and notebooks that use them through this module.  DECAY_TO is common.decay's.
+from common import decay as D  # noqa: E402
+import jetscape.hadrons_h5 as _H  # noqa: E402
+
+add_decay_to_option = D.add_decay_to_option
+set_decay_to = D.set_decay_to
+pool_kwargs = D.pool_kwargs
+decay_level = D.decay_level
+read_hadrons = D.read_hadrons
+_units = D.units
 
 
 def charged_ids():
-    """|PDG id| of the charged final-state particles (jetscape.hadrons_h5.CHARGED)."""
-    global _CHARGED
-    if _CHARGED is None:
-        sys.path.insert(0, str(EXAMPLE.parent / "python"))
-        from jetscape.hadrons_h5 import CHARGED
-        _CHARGED = np.asarray(sorted({abs(int(x)) for x in CHARGED}))
-    return _CHARGED
-
-
-#: the decay level of the hadrons read here (after v1.7), as jetscape.hadrons_h5's readers: "auto"
-#: (base-level files decayed to "standard", cτ > 10 mm stable; older files as stored), None (as
-#: stored), a level, pids or a dict per file type.  The scripts set it from --decay-to
-#: (add_decay_to_option); oo_bias, oo_bias_jets, oo_analysis_rhic and auau_raa share it.
-DECAY_TO = "auto"
-_MODULE = object()
+    """|PDG id| of the charged final-state particles (jetscape.hadrons_h5.CHARGED_ABS)."""
+    return _H.CHARGED_ABS
 
 
 def _hadrons_h5():
-    """jetscape.hadrons_h5, the checkout's (as charged_ids) or the installed one."""
-    py = str(EXAMPLE.parent / "python")
-    if py not in sys.path:
-        sys.path.insert(0, py)
-    import jetscape.hadrons_h5 as H
-    return H
+    """jetscape.hadrons_h5 (common puts js-contrib's PyJetscape python/ on sys.path)."""
+    return _H
 
 
-def add_decay_to_option(parser):
-    """--decay-to on a script's parser; the value goes to DECAY_TO with set_decay_to(args)."""
-    parser.add_argument("--decay-to", default="auto", dest="decay_to",
-                        type=lambda t: _hadrons_h5().parse_decay_to(t),
-                        help="the hadrons' decay level (after v1.7): auto (default: base-level files "
-                             "decayed to standard, older files as stored), stored, standard, "
-                             "pi0_stable, alice_primary, pids (111,221) or per file type "
-                             "(jet_frag=standard,bulk_bg=base)")
-    return parser
+_init_worker = D._init_worker
 
 
-def set_decay_to(args):
-    global DECAY_TO
-    DECAY_TO = getattr(args, "decay_to", "auto")
+class _Module(type(sys)):
+    """DECAY_TO, read and set through this module as before, is common.decay's."""
+
+    @property
+    def DECAY_TO(self):
+        return D.DECAY_TO
+
+    @DECAY_TO.setter
+    def DECAY_TO(self, value):
+        D.DECAY_TO = value
 
 
-def _init_worker(decay_to):
-    global DECAY_TO
-    DECAY_TO = decay_to
-    _hadrons_h5().quiet_auto_info()
-
-
-def pool_kwargs(paths=()):
-    """ProcessPoolExecutor keyword arguments: the workers get DECAY_TO (also where processes are
-    spawned, macOS) and print no "auto" info line; it is printed here once, from the first file."""
-    if len(paths):
-        import h5py
-        import hdf5plugin  # noqa: F401
-        with h5py.File(paths[0]) as f:
-            decay_level(f)
-    return {"initializer": _init_worker, "initargs": (DECAY_TO,)}
-
-
-def decay_level(f, decay_to=_MODULE):
-    """The level read_hadrons applies to the open hadron file f (None: as stored)."""
-    if decay_to is _MODULE:
-        decay_to = DECAY_TO
-    if decay_to is None or (decay_to == "auto" and str(f.attrs.get("decay_level", "")) != "base"):
-        return None                       # without importing jetscape (old files, as stored)
-    return _hadrons_h5().check_decay_to(f.filename, dict(f.attrs), decay_to)
-
-
-def read_hadrons(f, n, decay_to=_MODULE):
-    """The hadrons of the first n units of an open hadron file, at the readers' decay level
-    (DECAY_TO, default "auto"): dict of p (float64, E px py pz), pid, pstat, sample_offsets
-    (n_samples + 1, from 0), unit_offsets (n + 1, from 0), counts (hadrons per unit) and level
-    (None: as stored).  Decayed with jetscape.hadrons_h5.decay_samples: the seeds and positions of
-    every reader and of the HepMC3 converter, so the same hadrons."""
-    g = f["hadrons"]
-    so = g["sample_offsets"][:]
-    uo = np.asarray(g["unit_offsets"][: n + 1], dtype=np.int64)
-    ns = int(uo[-1])
-    stop = int(so[ns])
-    so = np.asarray(so[: ns + 1], dtype=np.int64)
-    pid = g["pid"][:stop]
-    pst = g["pstat"][:stop] if "pstat" in g else np.zeros(stop, np.int32)
-    p = g["p"][:stop]
-    level = decay_level(f, decay_to)
-    if level is not None:
-        H = _hadrons_h5()
-        x = g["x"][:stop] if "x" in g else H._no_positions(stop)   # the readers' decays need them
-        units = {k: f["units"][k][:n] for k in f["units"]} if "units" in f else {}
-        r = H.decay_samples({"pid": pid, "pstat": pst, "p": p, "x": x}, so, uo, units,
-                            str(f.attrs.get("tag", "")), level)
-        pid, pst, p, so = r["pid"], r["pstat"], r["p"], r["sample_offsets"]
-    return {"p": np.asarray(p, dtype=np.float64), "pid": pid, "pstat": pst, "sample_offsets": so,
-            "unit_offsets": uo, "counts": np.diff(so[uo]), "level": level}
-
-
-def _units(f, n, charged=True, with_pid=False, decay_to=_MODULE):
-    """Momenta (E, px, py, pz) and particles per unit of the first n units, at the decay level of
-    read_hadrons.  charged=True keeps the charged particles only (files written with --charged hold
-    nothing else; files with all hadrons are filtered by species), so the estimator counts mean the
-    same for both kinds of file."""
-    r = read_hadrons(f, n, decay_to)
-    p, pid, counts = r["p"], r["pid"], r["counts"]
-    if charged and not bool(f.attrs.get("charged_only", False)):
-        keep = np.isin(np.abs(pid), charged_ids())
-        ev = np.repeat(np.arange(n), counts)
-        p, pid, counts = p[keep], pid[keep], np.bincount(ev[keep], minlength=n)
-    return (p, counts, pid) if with_pid else (p, counts)
+sys.modules[__name__].__class__ = _Module
 
 
 def counts_of(p, counts):
