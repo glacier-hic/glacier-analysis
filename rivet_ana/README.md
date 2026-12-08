@@ -210,8 +210,8 @@ transverse momentum. Every jet spectrum also comes without the subtraction (`_ra
 ```bash
 # 1. HepMC3 files, one per pTHat window (jetscape environment). Hard event only: --no-bulk when
 #    the jobs wrote bulk files; the p+p reference needs the parton cut the Au+Au jobs applied.
-python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5
-python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1
+python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
+python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
 
 # 2. Rivet per file, then merge the windows (rivet environment)
 rivet-build RivetXSCAPEAuAu.so XSCAPE_AUAU_RAA.cc && export RIVET_ANALYSIS_PATH=$PWD
