@@ -2,8 +2,8 @@
 
 **Model results, not vetted.** This folder makes and compares the samples of one check: does X-SCAPE's
 jet chain as released, on the RHIC bulk medium, give the published Au+Au 0–10 % R<sub>AA</sub>? No
-hadronization variants: those studies are on branch `oo_rhic_run` (`analysis/OO-RHIC/hadronization/`,
-`auau_calibration/`).
+hadronization variants: those studies are in the folders `hadronization/` and `auau_calibration/` of
+`analysis/OO-RHIC` on js-contrib's branch `oo_rhic_run` (from before the split).
 
 **The plain-Glauber chain only**: 3dMCGlauber strings from all collisions, PythiaGun for the hard process
 (no PythiaIsrGun or iMATTER, no `prod_OO_isr/run_prod_oo_isr.py`, `Subtract_hard_momentum` 0), as
@@ -62,14 +62,14 @@ streaming (which ends at 1.46 fm/c), while run 1 started at MUSIC's τ<sub>0</su
 up to v1.6); and the 2D tune is provisional (`bulk_2d_vs_3d/`: 0.95 × PHOBOS at |η| < 1, 3D 1.03).
 `--n-frag 10` gives the ten Colorless fragmentations per event that run 1's stored partons got afterwards.
 
-**The 1M 2+1D campaign** (`/data/AuAu-RHIC_0_10_1M`, made by its own `run_campaign.sh`, with
+**The 1M 2+1D campaign** (`/data/AuAu-RHIC_0_10_1M`, made by a launcher kept with the data, `/data/AuAu-RHIC_0_10_1M/run_campaign.sh`, with
 1,000,800 Au+Au events and a 2.25M-event p+p reference in nine windows), analysed with:
 
 ```bash
 python auau_raa.py --medium 2d --tag 1m_2d -j 32 \
   --auau-glob '/data/AuAu-RHIC_0_10_1M/auau/gpu*/single_jet_seed*_hadrons_jet_frag.h5' \
   --pp-glob '/data/AuAu-RHIC_0_10_1M/pp/vacuum_jet_seed*_hadrons_jet_frag.h5'   # -> results/auau_raa_1m_2d.json, ~2 min
-# the same events with 10 fragmentations (run_campaign.sh rehad: prod_OO_isr/rehadronize_colorless.py
+# the same events with 10 fragmentations (the launcher's rehad step: prod_OO_isr/rehadronize_colorless.py
 # --n-frag 10 --eta-max 1.5 on every job's stored partons, ~45 min on 44 cores, 40 GB):
 python auau_raa.py --medium 2d --tag 1m_2d_nf10 -j 16 \
   --auau-glob '/data/AuAu-RHIC_0_10_1M/rehad_nfrag10/auau/single_jet_seed*_hadrons_jet_frag.h5' \

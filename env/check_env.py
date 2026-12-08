@@ -30,9 +30,10 @@ ROOT_EXPORT = os.path.join(CONTRIBS, "PyJetscape", "example", "prod_AuAu_0_10_je
 if PYJETSCAPE_PY not in sys.path:
     sys.path.insert(0, PYJETSCAPE_PY)
 
-REQUIRED = ["numpy", "h5py", "hdf5plugin", "yaml", "uproot", "awkward", "scipy",
-            "matplotlib", "pandas", "fastjet", "vector", "particle", "hist", "mplhep", "notebook",
-            "ipykernel", "ipywidgets"]
+REQUIRED = ["numpy", "h5py", "hdf5plugin", "yaml", "uproot", "awkward", "scipy", "matplotlib",
+            "pandas", "fastjet", "vector", "particle", "hist", "mplhep"]
+# Jupyter: the notebooks only (a source build's env may lack them): reported, not a failure
+JUPYTER = ["notebook", "ipykernel", "ipywidgets"]
 VIZ = ["pyvista", "vtk", "imageio", "imageio_ffmpeg"]
 BLOSC = 32001                      # HDF5 filter id of Blosc, the default compression
 
@@ -68,6 +69,11 @@ def check_packages():
             ok(f"{name} {version(name)}")
         except Exception as exc:  # noqa: BLE001  (a broken install raises anything)
             fail(f"{name}: {exc}")
+    for name in JUPYTER:
+        try:
+            ok(f"{name} {version(name)}")
+        except Exception as exc:  # noqa: BLE001
+            warn(f"{name}: {exc} (only the notebooks need it)")
 
     import h5py
     import hdf5plugin  # noqa: F401  (registers the filters)

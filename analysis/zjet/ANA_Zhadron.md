@@ -136,7 +136,7 @@ and writes a **pool**, a per-file summary from which the **reduce step** (`mix.p
 four steps, the checks and the jackknife without reading the hadrons again. Two map steps make
 the same pools:
 
-```
+```text
 route A:  *_hadrons_*.h5  --mix.py (map + reduce)--------------------------------------->  figures
 route B:  *_hadrons_*.h5  --run_h5toROOT.py-->  *_hadrons.root  --zhadron_pools-->  *_pool.root
                                                                           --mix.py --pbpb-pools (reduce)-->  figures

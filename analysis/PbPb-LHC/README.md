@@ -2,7 +2,7 @@
 
 **Model results, not vetted.** Does X-SCAPE's Colorless close-pair shift (CPS) change the LHC R<sub>AA</sub>, as
 it does at RHIC? arXiv:2204.01163 (App. C) says the shift leaves single hadrons unchanged; the Au+Au 200 GeV
-study (branch `oo_rhic_run`, `analysis/OO-RHIC/hadronization/`) finds it lowers the hadron R<sub>AA</sub> 4–5× and
+study (the folder `hadronization/` of `analysis/OO-RHIC` on js-contrib's branch `oo_rhic_run`) finds it lowers the hadron R<sub>AA</sub> 4–5× and
 the charged-jet R<sub>AA</sub> 2.5–3.3×. This folder runs the same comparison on the paper's 2+1D chain at the LHC,
 for charged hadrons, charged jets and full jets, against CMS, ALICE and ATLAS. Its companion,
 `pbpb_validation.ipynb`, shows only the default (Colorless with the shift) as a physics check of the 2+1D AA22
