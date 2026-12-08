@@ -29,13 +29,17 @@ from its extras (`pyjetscape[analysis]`, the same list as the production image a
 wheel); `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
 Jupyter kernel).
 
-With an X-SCAPE source build, in its own conda environment, or in the production container
-(mount this clone), see [`env/README.md`](env/README.md):
+The analyses run in the same three environments as before: this **analysis venv**, the
+**Mac wheel**'s venv and the **production container**. All three have the analysis packages;
+in each you work from a clone of js-analysis ([`env/README.md`](env/README.md)):
 
 ```bash
-source env/use_tree.sh ~/JetScape/X-SCAPE                          # a source build: one line per shell
-docker run -v ~/js-analysis:/work/js-analysis ...                   # the container
+source ~/.venvs/xscape-<version>/bin/activate                       # the Mac wheel: nothing more
+docker run -v ~/js-analysis:/work/js-analysis ...                   # the container: mount the clone
 ```
+
+An X-SCAPE source build (for developers) works from its conda environment with
+`source env/use_tree.sh <X-SCAPE tree>`.
 
 ## Where js-contrib is
 
