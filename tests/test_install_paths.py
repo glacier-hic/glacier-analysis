@@ -15,7 +15,9 @@ SETUP = ROOT / "env" / "setup_analysis_env.sh"
 
 
 def test_analysis_extra_is_the_analysis_env_list():
-    pyproject = pyjetscape_dir() / "pyproject.toml"
+    pyproject = pyjetscape_dir() / "pyproject.toml"            # js-contrib's contribs/PyJetscape
+    if not pyproject.is_file():
+        pyproject = pyjetscape_dir() / "python" / "pyproject.toml"   # GLACIER: python/ (pyglacier)
     if not pyproject.is_file():
         pytest.skip("no js-contrib checkout to compare with")
     extras = tomllib.loads(pyproject.read_text())["project"]["optional-dependencies"]

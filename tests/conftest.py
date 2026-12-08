@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 from js_contrib_paths import pyjetscape_dir  # noqa: E402
 
-for _d in (pyjetscape_dir() / "python", pyjetscape_dir() / "tests"):
+# js-contrib: contribs/PyJetscape/{python,tests}; GLACIER (step 6): python/ and tests/pyglacier
+for _d in (pyjetscape_dir() / "python", pyjetscape_dir() / "tests" / "pyglacier", pyjetscape_dir() / "tests"):
     if _d.is_dir() and str(_d) not in sys.path:
         sys.path.append(str(_d))
