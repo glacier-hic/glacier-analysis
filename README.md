@@ -55,6 +55,7 @@ the wheel or a source build, with a GPU. Step by step, per setup:
 | `analysis_root/` | the C++ reader `HadronFileReader.h` and ROOT macros |
 | `rivet_ana/` | the Rivet analyses, on HepMC3 files from js-contrib's converter |
 | `env/` | the analysis environment: `setup_analysis_env.sh`, the requirement lists, `check_env.py` |
+| `validation/` | validation studies of the production: the liquefier's frame (`liquefier_frame_test`), the 2+1D wake against 3D (`liquefier_in_2d`), hadrons from the saved hydro history (`hydro_hist_vs_surface`) |
 | `tests/` | the analyses' tests |
 
 ## Environment

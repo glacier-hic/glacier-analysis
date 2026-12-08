@@ -62,6 +62,7 @@ On a production: `python env/check_env.py OUTDIR`, then the analysis of the user
 | `analysis_root/` | the C++ reader `HadronFileReader.h` and ROOT macros (needs ROOT next to the environment) |
 | `rivet_ana/` | the Rivet analyses on HepMC3 files (a separate `rivet` conda environment) |
 | `env/` | the analysis venv: `setup_analysis_env.sh`, `check_env.py`, `use_tree.sh`, `environment.yml` |
+| `validation/` | validation studies of the production: `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` (their `make_data.sh` / `run_study.sh` run js-contrib's drivers: ask first, section 6) |
 | `tests/` | `python -m pytest tests` (with `JS_EXAMPLE` set, section 5) |
 
 ## 4. Reading the files

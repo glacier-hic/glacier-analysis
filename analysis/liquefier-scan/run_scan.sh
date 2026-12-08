@@ -57,7 +57,7 @@ PROD=$EX/prod_AuAu_0_10_jet
 BASE_XML=$EX/config/AuAu_JS_tune_AA22_3d.xml
 EXPECT_TSTART=${EXPECT_TSTART:-0.6}
 EXPECT_GRID=${EXPECT_GRID:-13}
-MAKE_XML=$EX/analysis/zjet/wake_scan/make_xml.py
+MAKE_XML=$HERE/../zjet/wake_scan/make_xml.py       # js-analysis's own (analysis/ left js-contrib at the split)
 
 OUT=${OUT:-/data/liquefier_scan}
 SEED0=${SEED0:-81001}
