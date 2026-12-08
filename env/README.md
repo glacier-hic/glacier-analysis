@@ -12,13 +12,13 @@ the `-slim` tags) and runs these analyses with Docker or Apptainer, without a GP
 ```bash
 git clone https://github.com/jhputschke/js-contrib.git
 cd js-contrib
-./utils/analysis_env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis
+env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis
 source ~/.venvs/js_analysis/bin/activate
-python utils/analysis_env/check_env.py /path/to/out  # opens every file in a production directory
+python env/check_env.py /path/to/out  # opens every file in a production directory
 ```
 
 **On a Mac** `python3` is often Apple's 3.9: pass a newer one,
-`./utils/analysis_env/setup_analysis_env.sh --python /opt/homebrew/bin/python3`. This venv is
+`env/setup_analysis_env.sh --python /opt/homebrew/bin/python3`. This venv is
 also the way to the **3D visualization** on a Mac: the xscape wheel has no PyVista, while this
 venv installs it by default ([`contribs/Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md#environment);
 tested on an M3 Max, 2026-10-29).
@@ -26,11 +26,10 @@ tested on an M3 Max, 2026-10-29).
 | file | purpose |
 |---|---|
 | `setup_analysis_env.sh` | makes or updates the venv, gets MUSIC's EoS tables (EOS 9 and 91), runs `check_env.py` |
-| `requirements.txt` | HDF5 readers, uproot, the analysis notebooks (fastjet, vector, particle, hist, mplhep), Jupyter, pelicanfs for the OSDF |
-| `requirements_viz.txt` | pyvista (+ vtk), imageio, imageio-ffmpeg for `contribs/Visualization`, installed by default (`--no-viz` skips it) |
-| `requirements_pythia.txt` | Pythia 8 as the PyPI wheel `pythia8mc` (8.312, the image's version), for quick Pythia studies, the Pythia 8 references of `analysis/AuAu-RHIC` (`refs/pythia_ref.py`) and the string diagnostics of `analysis/OO-RHIC` on branch `oo_rhic_run`; installed by default as a separate, wheels-only step that never stops the setup: skipped with a note where there is no wheel (wheels: Linux x86_64 Python 3.9–3.13, Apple-silicon macOS ≥ 13 Python 3.9–3.12) and where a `pythia8` Python module already exists (a JETSCAPE or X-SCAPE build with Pythia's Python interface); `--no-pythia` skips it. Not for the production image, whose own Pythia shares the prefix. The Mac wheel (xscape-macos) bundles the C++ Pythia only (8.310 in version 1.5, with its own xmldoc inside the `xscape` package) and has no Python module: the wheel installs beside it, but `import jetscape` sets `PYTHIA8DATA` to the bundled xmldoc, so a `pythia8mc` Pythia in the same process needs its own xmldoc path |
-| `requirements_pelican.txt` | Pelican/OSDF (pelicanfs) alone, for the production image (the venv has it from `requirements.txt`), see [Remote files](#remote-files-google-cloud-storage-and-pelicanosdf) |
-| `requirements_gcs.txt` | optional: Google Cloud Storage (gcsfs, google-cloud-storage), see [Remote files](#remote-files-google-cloud-storage-and-pelicanosdf) |
+| PyJetscape's extras (js-contrib's `contribs/PyJetscape/pyproject.toml`) | the package lists, one place for the venv, the production image and the Mac wheel: `analysis` (HDF5 readers, uproot, the analysis notebooks with fastjet, vector, particle, hist and mplhep, Jupyter, pelicanfs for the OSDF), `viz` (pyvista with vtk, imageio, imageio-ffmpeg for `contribs/Visualization`; installed by default, `--no-viz` skips it), `gcs` and `pythia` (below) |
+| `requirements_extra.txt` | js-analysis's own additions, what an analysis needs beyond those lists |
+| the `pythia` extra | Pythia 8 as the PyPI wheel `pythia8mc` (8.312, the image's version), for quick Pythia studies, the Pythia 8 references of `analysis/AuAu-RHIC` (`refs/pythia_ref.py`) and the string diagnostics of `analysis/OO-RHIC` on branch `oo_rhic_run`; installed by default as a separate, wheels-only step that never stops the setup: skipped with a note where there is no wheel (wheels: Linux x86_64 Python 3.9–3.13, Apple-silicon macOS ≥ 13 Python 3.9–3.12) and where a `pythia8` Python module already exists (a JETSCAPE or X-SCAPE build with Pythia's Python interface); `--no-pythia` skips it. Not for the production image, whose own Pythia shares the prefix. The Mac wheel (xscape-macos) bundles the C++ Pythia only (8.310 in version 1.5, with its own xmldoc inside the `xscape` package) and has no Python module: the wheel installs beside it, but `import jetscape` sets `PYTHIA8DATA` to the bundled xmldoc, so a `pythia8mc` Pythia in the same process needs its own xmldoc path |
+| the `gcs` extra | optional: Google Cloud Storage (gcsfs, google-cloud-storage), see [Remote files](#remote-files-google-cloud-storage-and-pelicanosdf) |
 | `check_env.py` | checks the packages, the Blosc filter, PyROOT, the EoS tables and off-screen rendering; with a directory, opens its pair, hadron and ROOT files |
 | `environment.yml` | the same as one conda env, ROOT included (see [With ROOT](#with-root)) |
 
@@ -58,7 +57,7 @@ evolve a live event. The ROOT macros and the C++ reader in
 `jetscape.decays` decays stored hadrons to a chosen level (`"base"`, `"standard"`: stable at
 c&tau; > 10 mm, ...) and records the mother of every product; the h5 &rarr; HepMC3 converter
 (decay-history work, after v1.7) writes HepMC3 files for Rivet. `setup_analysis_env.sh` installs
-`pyhepmc` with the base list (`requirements.txt`, also the `pyjetscape[analysis]` extra); the
+`pyhepmc` with the analysis list (the `pyjetscape[analysis]` extra); the
 decays need Pythia's Python module where there is no compiled core:
 
 | environment | decays (`jetscape.decays`) | HepMC3 (`pyhepmc`) |
@@ -86,7 +85,7 @@ Check: `python -c "from jetscape.decays import Decayer; print(Decayer('standard'
 ## Options
 
 ```bash
-./utils/analysis_env/setup_analysis_env.sh [VENV_DIR] [options]
+env/setup_analysis_env.sh [VENV_DIR] [options]
 ```
 
 | option | |
@@ -95,11 +94,11 @@ Check: `python -c "from jetscape.decays import Decayer; print(Decayer('standard'
 | `--python PY` | the interpreter for the venv (default `python3`; ≥ 3.10) |
 | `--uv` | make the venv and install with [uv](https://docs.astral.sh/uv/), much faster |
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env with ROOT ([With ROOT](#with-root)). On an existing venv, it switches this on. |
-| `--no-viz` | skip `requirements_viz.txt` (pyvista/vtk/ffmpeg: ~0.6 GB of the ~1.6 GB) |
-| `--no-pythia` | skip `requirements_pythia.txt` (Pythia 8, `pythia8mc`) |
+| `--no-viz` | skip the `viz` extra (pyvista/vtk/ffmpeg: ~0.6 GB of the ~1.6 GB) |
+| `--no-pythia` | skip the `pythia` extra (Pythia 8, `pythia8mc`) |
 | `--with-fasthydro` | also install [FastHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_AuAu_0_10_jet` files**; the visualization falls back to `jetscape.showers` without it. The FastHydro solver also needs `pip install torch`. |
-| `--with-gcs` | also install the Google Cloud Storage interfaces, `requirements_gcs.txt`: gcsfs (`gs://` URLs for fsspec, h5py and uproot) and Google's `google-cloud-storage` client |
-| `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs for fsspec, h5py and uproot) is in `requirements.txt` since 2026-11 |
+| `--with-gcs` | also install the Google Cloud Storage interfaces, the `gcs` extra: gcsfs (`gs://` URLs for fsspec, h5py and uproot) and Google's `google-cloud-storage` client |
+| `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs for fsspec, h5py and uproot) is in the analysis list since 2026-11 |
 | `--eos-table PATH` | copy MUSIC's hotQCD tables from `PATH` (an `EOS/hotQCD` directory of a MUSIC or X-SCAPE build, or one of its `.dat` files) instead of downloading them; a table not found there is downloaded |
 | `--no-eos` | neither download nor copy them |
 | `--kernel NAME` | register a Jupyter kernel `NAME` for the venv (in `~/.local/share/jupyter`) |
@@ -137,7 +136,7 @@ conda activate root
 
 # 3. the venv, from this env's Python (python3 is now the env's)
 cd js-contrib
-./utils/analysis_env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
+env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
 ```
 
 `check_env.py`, which the script runs at the end, then prints `ok PyROOT 6.xx ... writes
@@ -179,9 +178,9 @@ ROOT 6.36.06 and Python 3.14. The Miniforge installation in step 1 was not repea
 
 ```bash
 cd js-contrib
-conda env create -f utils/analysis_env/environment.yml    # env "js_analysis"
+conda env create -f env/environment.yml    # env "js_analysis"
 conda activate js_analysis
-python utils/analysis_env/check_env.py /path/to/out
+python env/check_env.py /path/to/out
 ```
 
 Everything available on conda-forge comes from conda-forge. pip adds only the scikit-hep
@@ -198,7 +197,7 @@ conda activate js_analysis                               # again, to pick up the
 ```
 
 **`environment.yml` has not been tested yet**; A is the tested way. Its package list
-duplicates `requirements*.txt`, so a change to one needs the same change in the other.
+duplicates PyJetscape's extras, so a change to one needs the same change in the other.
 
 ## Remote files: Google Cloud Storage and Pelican/OSDF
 
@@ -207,14 +206,14 @@ OSDF, the venv has the Python interfaces: pelicanfs always, gcsfs and `google-cl
 with `--with-gcs`:
 
 ```bash
-./utils/analysis_env/setup_analysis_env.sh --with-gcs      # pelicanfs + the GCS interfaces
+env/setup_analysis_env.sh --with-gcs      # pelicanfs + the GCS interfaces
 ```
 
 Both are [fsspec](https://filesystem-spec.readthedocs.io) file systems, so the URLs work
 wherever fsspec does. `check_env.py --remote-test` reads one public object from each (the
 setup script does that unless both are left out). On an existing venv, re-run the script
 (with `--with-gcs` for GCS). The conda env of `environment.yml` has pelicanfs; for GCS, run
-`pip install -r utils/analysis_env/requirements_gcs.txt` in it.
+`pip install "gcsfs>=2024.2" "google-cloud-storage>=2.0"` in it.
 
 **Reading files in place.** uproot takes the URL directly; h5py takes the file object
 fsspec opens (with `hdf5plugin` imported for Blosc). Only the chunks read travel over the

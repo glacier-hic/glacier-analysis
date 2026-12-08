@@ -153,7 +153,7 @@ def check_viz(render):
             warn(f"{name}: {exc}")
             have = False
     if not have:
-        warn("the Visualization scripts need requirements_viz.txt")
+        warn("the Visualization scripts need the viz packages (setup_analysis_env.sh without --no-viz: pyjetscape[viz])")
         return
 
     if not render:
