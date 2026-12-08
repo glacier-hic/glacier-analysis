@@ -39,10 +39,8 @@ import argparse
 import glob
 import json
 import os
-import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -190,42 +188,46 @@ def job_list(names, events=None, shard=(0, 1), limit=None, sequential=False):
 
 
 def run(names, nproc, mps, omp, events=None, shard=(0, 1), limit=None, sequential=False, stagger=0):
+    """Run the pending jobs, nproc at a time, through js-contrib's runner (jetscape.jobs,
+    GLACIER 4(d)): the CUDA MPS daemon, the stagger and Ctrl-C as run_jobs.sh has them; each
+    job's output in OUT/<sample>/run_seed<seed>.log; reported in job order."""
+    from jetscape import jobs as J
     todo = job_list(names, events, shard, limit, sequential)
     print(f"oo_bias.py: {len(todo)} jobs" + (f" (shard {shard[0]}/{shard[1]})" if shard[1] > 1 else "")
           + f", {nproc} at a time, OMP_NUM_THREADS {omp}"
           + f", MUSIC_CUDA_SYNC {os.environ.get('MUSIC_CUDA_SYNC', 'unset')} -> {OUT}", flush=True)
     env = dict(os.environ, OMP_NUM_THREADS=str(omp))
-    mps_dir = None
+    daemon = None
     if mps:
-        mps_dir = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), f"xscape-mps.{os.getpid()}")
-        os.makedirs(os.path.join(mps_dir, "pipe"), exist_ok=True)
-        os.makedirs(os.path.join(mps_dir, "log"), exist_ok=True)
-        env.update(CUDA_MPS_PIPE_DIRECTORY=os.path.join(mps_dir, "pipe"),
-                   CUDA_MPS_LOG_DIRECTORY=os.path.join(mps_dir, "log"))
-        if subprocess.run(["nvidia-cuda-mps-control", "-d"], env=env).returncode != 0:
+        daemon = J.MpsDaemon(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), f"xscape-mps.{os.getpid()}"),
+                             env=env, verbose=False)
+        if daemon.start():
             sys.exit("oo_bias.py: could not start the CUDA MPS daemon")
     t0 = time.time()
+    cmds = [J.Command(cmd, str(OUT / name / f"run_seed{seed}.log"), cwd=str(DRIVER.parent), env=env,
+                      data={"name": name, "seed": seed}) for name, seed, _, cmd in todo]
+    finished, nfail, nxt = {}, 0, 0
 
-    def one(it):
-        idx, (name, seed, events, cmd) = it
-        if idx < nproc and stagger:
-            time.sleep(idx * stagger)           # the first round starts staggered
-        (OUT / name).mkdir(parents=True, exist_ok=True)
-        with open(OUT / name / f"run_seed{seed}.log", "w") as log:
-            r = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env,
-                               cwd=str(DRIVER.parent))
-        return name, seed, r.returncode
+    def report(i, c, rc):                       # in job order, as the jobs were listed
+        nonlocal nfail, nxt
+        finished[i] = rc
+        while nxt in finished:
+            rc, d = finished.pop(nxt), cmds[nxt].data
+            nfail += rc != 0
+            print(f"[{nxt + 1}/{len(todo)}] {d['name']} seed {d['seed']}: {'ok' if rc == 0 else f'FAILED ({rc})'}"
+                  f", {time.time() - t0:.0f} s", flush=True)
+            nxt += 1
 
-    nfail = 0
     try:
-        with ThreadPoolExecutor(max_workers=nproc) as ex:
-            for k, (name, seed, rc) in enumerate(ex.map(one, enumerate(todo)), 1):
-                nfail += rc != 0
-                print(f"[{k}/{len(todo)}] {name} seed {seed}: {'ok' if rc == 0 else f'FAILED ({rc})'}"
-                      f", {time.time() - t0:.0f} s", flush=True)
+        J.run_commands(cmds, nproc, stagger=stagger, on_done=report,
+                       on_start=lambda i, c: (OUT / c.data["name"]).mkdir(parents=True, exist_ok=True),
+                       interrupted_note=lambda n: print(f"oo_bias.py: interrupted, stopping {n} running job(s)",
+                                                        file=sys.stderr, flush=True))
+    except J.Interrupted:
+        return 130
     finally:
-        if mps_dir:
-            subprocess.run(["nvidia-cuda-mps-control"], input=b"quit\n", env=env)
+        if daemon:
+            daemon.stop()
     return 1 if nfail else 0
 
 
