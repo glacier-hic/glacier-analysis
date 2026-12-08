@@ -61,13 +61,14 @@ the wheel or a source build, with a GPU. Step by step, per setup:
 ## Environment
 
 ```bash
-env/setup_analysis_env.sh ~/.venvs/js_analysis                     # js-contrib cloned into the venv
-env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # or a checkout of yours
+env/setup_analysis_env.sh ~/.venvs/js_analysis                     # GLACIER cloned into the venv
+env/setup_analysis_env.sh ~/.venvs/js_analysis --glacier ~/glacier  # or a checkout of yours
+env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # js-contrib up to v1.9
 ```
 
-The readers come from js-contrib's PyJetscape (without its compiled core) and the packages
-from its extras (`pyjetscape[analysis]`, the same list as the production image and the Mac
-wheel); `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
+The readers come from GLACIER's pyglacier (without its compiled core; `import jetscape` is the
+same package) and the packages from its extras (`pyglacier[analysis]`, the same list as the
+production image and the Mac wheel); up to v1.9 they came from js-contrib's PyJetscape; `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
 Jupyter kernel).
 
 The analyses run in the same three environments as before: this **analysis venv**, the

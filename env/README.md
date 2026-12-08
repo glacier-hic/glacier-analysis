@@ -2,10 +2,10 @@
 
 A Python venv for people who get the files of a production and want to analyse or look at
 them, but don't run X-SCAPE. How to read the files in it, FastJet, ROOT and the notebooks:
-[`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). It needs a Python ≥ 3.10 and js-contrib's readers
-(`setup_analysis_env.sh` clones js-contrib into the venv, or takes yours with
-`--js-contrib DIR`); it doesn't need X-SCAPE, MUSIC, ROOT, conda or the compiled
-`pyjetscape_core`. The analyses run in three environments, the same three as before the
+[`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). It needs a Python ≥ 3.10 and GLACIER's readers, the
+package `pyglacier` (`setup_analysis_env.sh` clones the glacier repository into the venv, or
+takes yours with `--glacier DIR`; a js-contrib up to v1.9 with `--js-contrib DIR`); it doesn't
+need X-SCAPE, MUSIC, ROOT, conda or the compiled `pyjetscape_core`. The analyses run in three environments, the same three as before the
 analyses had their own repository; each has the analysis packages (PyJetscape's `analysis`
 extra), and in each you work from a clone of js-analysis:
 
@@ -21,7 +21,7 @@ environment: [below](#with-an-x-scape-source-build-conda).
 ```bash
 git clone https://github.com/jhputschke/js-analysis.git
 cd js-analysis
-env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (js-contrib cloned into it)
+env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (glacier cloned into it)
 source ~/.venvs/js_analysis/bin/activate
 python env/check_env.py /path/to/out  # opens every file in a production directory
 ```

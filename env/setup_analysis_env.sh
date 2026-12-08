@@ -28,10 +28,13 @@
 #   --no-eos             neither download nor copy them (no e -> T: the visualization uses a
 #                        conformal EoS, jet_wake.ipynb skips the contours, analysis/wake_*.py
 #                        need --eos)
-#   --js-contrib DIR     the js-contrib whose PyJetscape (the readers) and FastHydro are
+#   --glacier DIR        the GLACIER checkout whose pyglacier (the readers, python/) is installed,
+#                        and glacier-contrib (FastHydro, Visualization) from its manifest
+#                        (default: $GLACIER; else a clone of glacier at $GLACIER_REF, default
+#                        main, kept in VENV_DIR/src/glacier)
+#   --js-contrib DIR     instead, a js-contrib (up to v1.9) whose PyJetscape and FastHydro are
 #                        installed: a checkout, or an X-SCAPE tree's external_packages/js-contrib
-#                        (default: $JS_CONTRIB; else a clone of js-contrib at $JS_CONTRIB_REF,
-#                        default main, kept in VENV_DIR/src/js-contrib)
+#                        ($JS_CONTRIB does the same)
 #   --kernel NAME        also register a Jupyter kernel NAME for this venv (in ~/.local)
 #   --check DIR          after installing, open the production files in DIR (check_env.py)
 #   -h, --help           this text
@@ -42,8 +45,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # js-analysis/env
-JSC_DIR="${JS_CONTRIB:-}"                               # js-contrib: --js-contrib, $JS_CONTRIB
-JSC_REF="${JS_CONTRIB_REF:-main}"                       # or a clone at this ref
+JSC_DIR="${JS_CONTRIB:-}"                               # js-contrib (up to v1.9): --js-contrib
+GL_DIR="${GLACIER:-}"                                   # GLACIER: --glacier, $GLACIER
+GL_REF="${GLACIER_REF:-main}"                           # or a clone at this ref
 
 VENV="$HOME/.venvs/js_analysis"
 PY=python3
@@ -76,6 +80,7 @@ while [ $# -gt 0 ]; do
         --eos-table)       EOS=copy; EOS_SRC="${2:?--eos-table needs a path}"; shift 2 ;;
         --no-eos)          EOS=none; shift ;;
         --js-contrib)      JSC_DIR="${2:?--js-contrib needs a directory}"; shift 2 ;;
+        --glacier)         GL_DIR="${2:?--glacier needs a directory}"; shift 2 ;;
         --kernel)          KERNEL="${2:?--kernel needs a name}"; shift 2 ;;
         --check)           CHECK_DIR="${2:?--check needs a directory}"; shift 2 ;;
         -h|--help)         usage; exit 0 ;;
@@ -116,20 +121,41 @@ if [ "$SYSSITE" = 1 ]; then
 fi
 VPY="$VENV/bin/python"
 
-# ── js-contrib (the readers come from its PyJetscape) ───────────────────────────────────
-if [ -z "$JSC_DIR" ]; then
-    JSC_DIR="$VENV/src/js-contrib"
-    if [ ! -d "$JSC_DIR/.git" ]; then
-        echo "==> cloning js-contrib into $JSC_DIR"
-        git clone -q https://github.com/jhputschke/js-contrib.git "$JSC_DIR"
+# ── the readers: GLACIER's pyglacier (python/), or a js-contrib's PyJetscape (up to v1.9) ───
+clone_at() {  # clone_at URL DIR REF: a clone kept up to date at REF (a branch, tag or commit)
+    if [ ! -d "$2/.git" ]; then
+        echo "==> cloning $1 into $2"
+        git clone -q "$1" "$2"
     fi
-    git -C "$JSC_DIR" fetch -q --tags origin
-    git -C "$JSC_DIR" checkout -q "$JSC_REF"
-    git -C "$JSC_DIR" merge -q --ff-only "origin/$JSC_REF" 2>/dev/null || true   # a branch
-    echo "    js-contrib at $JSC_REF ($(git -C "$JSC_DIR" rev-parse --short HEAD))"
+    git -C "$2" fetch -q --tags origin
+    git -C "$2" checkout -q "$3"
+    git -C "$2" merge -q --ff-only "origin/$3" 2>/dev/null || true   # a branch
+    echo "    $(basename "$2") at $3 ($(git -C "$2" rev-parse --short HEAD))"
+}
+if [ -n "$JSC_DIR" ]; then                                         # js-contrib (up to v1.9)
+    CONTRIBS="$(cd "$JSC_DIR/contribs" && pwd)" || die "$JSC_DIR is not a js-contrib checkout"
+    PKG="$CONTRIBS/PyJetscape"                                     # PyJetscape (jetscape.*)
+    EXDIR="$PKG/example"
+else                                                               # GLACIER
+    if [ -z "$GL_DIR" ]; then
+        GL_DIR="$VENV/src/glacier"
+        clone_at https://github.com/jhputschke/glacier.git "$GL_DIR" "$GL_REF"
+    fi
+    GL_DIR="$(cd "$GL_DIR" && pwd)"
+    [ -f "$GL_DIR/glacier.lock.toml" ] || die "$GL_DIR is not a glacier checkout"
+    PKG="$GL_DIR/python"                                           # pyglacier (+ the jetscape shim)
+    EXDIR="$GL_DIR/production"
+    # glacier-contrib (FastHydro, Visualization): where tools/glacier fetch puts it
+    CONTRIBS="$GL_DIR/external/xscape/external_packages/js-contrib/contribs"
 fi
-CONTRIBS="$(cd "$JSC_DIR/contribs" && pwd)" || die "$JSC_DIR is not a js-contrib checkout"
-PYJETSCAPE="$CONTRIBS/PyJetscape"
+glacier_contrib() {  # glacier-contrib at the manifest's commit, unless the checkout has it
+    [ -z "$GL_DIR" ] || [ -d "$CONTRIBS" ] && return 0
+    local c
+    c=$(awk '/^\[components\.js-contrib\]/ {f = 1; next} /^\[/ {f = 0}
+             f && /^commit/ {gsub(/"/, "", $3); print $3; exit}' "$GL_DIR/glacier.lock.toml")
+    [ -n "$c" ] || die "no js-contrib commit in $GL_DIR/glacier.lock.toml"
+    clone_at https://github.com/jhputschke/js-contrib.git "$(dirname "$CONTRIBS")" "$c"
+}
 
 pip_install() {
     if [ "$USE_UV" = 1 ]; then uv pip install --python "$VPY" "$@"
@@ -139,24 +165,25 @@ pip_install() {
 # ── packages ────────────────────────────────────────────────────────────────────────────
 [ "$USE_UV" = 1 ] || "$VPY" -m pip install --upgrade --quiet pip
 
-# The package lists are PyJetscape's extras (js-contrib's contribs/PyJetscape/pyproject.toml):
-# analysis (Pelican/OSDF included) always, viz and gcs on request.  The production image and
-# the Mac wheel install the same lists.  PyJetscape itself (jetscape.*: the HDF5 readers) is
-# installed editable from that js-contrib, with them.
+# The package lists are the package's extras (glacier's python/pyproject.toml; js-contrib's
+# contribs/PyJetscape/pyproject.toml up to v1.9): analysis (Pelican/OSDF included) always, viz
+# and gcs on request.  The production image and the Mac wheel install the same lists.  The
+# package itself (pyglacier.*, also as jetscape.*: the HDF5 readers) is installed editable from
+# that checkout, with them.
 EXTRAS="analysis"
 EXTRA=""
 [ "$VIZ" = 1 ] && { EXTRAS+=",viz"; EXTRA+=" + visualization"; }
 [ "$GCS" = 1 ] && { EXTRAS+=",gcs"; EXTRA+=" + Google Cloud Storage"; }
-echo "==> installing PyJetscape (editable, $PYJETSCAPE) and the analysis packages$EXTRA"
-pip_install -e "$PYJETSCAPE[$EXTRAS]"
+echo "==> installing the readers (editable, $PKG) and the analysis packages$EXTRA"
+pip_install -e "$PKG[$EXTRAS]"
 # analysis-only additions: what js-analysis needs beyond js-contrib's lists
 if grep -qvE '^[[:space:]]*(#|$)' "$HERE/requirements_extra.txt" 2>/dev/null; then
     echo "==> js-analysis's own additions (requirements_extra.txt)"
     pip_install -r "$HERE/requirements_extra.txt"
 fi
 
-extra_list() {  # extra_list NAME: the requirements of PyJetscape's extra NAME, one per line
-    "$VPY" - "$PYJETSCAPE/pyproject.toml" "$1" <<'PY'
+extra_list() {  # extra_list NAME: the requirements of the package's extra NAME, one per line
+    "$VPY" - "$PKG/pyproject.toml" "$1" <<'PY'
 import sys
 try:
     import tomllib as toml
@@ -239,6 +266,7 @@ open(os.path.join(site, "_js_analysis_fastjet_preload.pth"), "w").write(
 PY
 
 if [ "$FASTHYDRO" = 1 ]; then
+    glacier_contrib
     echo "==> installing FastHydro (editable, $CONTRIBS/FastHydro)"
     pip_install -e "$CONTRIBS/FastHydro[viz]"
 fi
@@ -343,12 +371,12 @@ cat <<EOF
 Done. Use it with
 
     source $VENV/bin/activate
-    cd $PYJETSCAPE/example/prod_AuAu_0_10_jet
+    cd $EXDIR/prod_AuAu_0_10_jet
     python run_h5toROOT.py out -j 4                  # hadron files -> ROOT (uproot)
     python $HERE/check_env.py out     # open a production directory
     jupyter notebook jet_wake.ipynb
 EOF
-[ "$VIZ" = 1 ] && cat <<EOF
+[ "$VIZ" = 1 ] && [ -d "$CONTRIBS/Visualization" ] && cat <<EOF
     cd $CONTRIBS/Visualization
     python hydro_jet_particles_pyvista.py --file <out>/<stem>.h5 --movie jet_particles.mp4
     python wake_pyvista.py --file <out>/<stem>.h5 --movie wake.mp4
