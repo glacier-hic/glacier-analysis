@@ -91,8 +91,9 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   (`HADRON_DIR`, `WAKE_HAD`, `WAKE_OBS`, ...); most stop with the variable's name when it is unset.
 - **ROOT files:** js-contrib's `run_h5toROOT.py` (section 5 for where it is); O+O campaigns with
   `--tags bulk_bg,jet_frag`.
-- **Rivet:** HepMC3 files from js-contrib's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`; for a
-  two-stage campaign add `--beams Au,Au,200` (its stage-2 hadron files don't name the system;
+- **Rivet:** HepMC3 files from js-contrib's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`; when the
+  hadrons were made afterwards by `hadronize.py` / `run_hadronize.py` (stage 2 of the two-stage
+  production; not about the two hydro legs) add `--beams Au,Au,200` (those files don't name the system;
   without beams Rivet stops with `Could not identify beam particles`). Then, in the `rivet`
   environment, `rivet_ana/README.md`.
 
