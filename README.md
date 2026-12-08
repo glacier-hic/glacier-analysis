@@ -11,6 +11,14 @@ R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, t
 readers and the Rivet analyses. Split from js-contrib with its history (2026-12); it will
 become `glacier-analysis` when the project moves to the glacier-hic organization.
 
+**This repository analyses the files; [js-contrib](https://github.com/jhputschke/js-contrib)
+produces them.** To run the simulations and the productions that write the files (the drivers,
+campaigns, the second stage, clusters), use js-contrib: its examples (`xscape-examples` in the
+container and the Mac wheel) and the website's [Run](https://jhputschke.github.io/js-contrib/run/)
+section, starting with [Your first event](https://jhputschke.github.io/js-contrib/run/first-event/).
+Published productions to analyse without running one are on the
+[OSDF](https://jhputschke.github.io/js-contrib/run/osdf/).
+
 The analyses only read production files, through js-contrib's readers (the `jetscape`
 package), so they need neither X-SCAPE nor a GPU, and they change at their own pace while
 js-contrib takes bug fixes only.
