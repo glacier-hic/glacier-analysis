@@ -32,9 +32,9 @@
 #                        and glacier-contrib (FastHydro, Visualization) from its manifest
 #                        (default: $GLACIER; else a clone of glacier at $GLACIER_REF, default
 #                        main, kept in VENV_DIR/src/glacier)
-#   --js-contrib DIR     instead, a js-contrib (up to v1.9) whose PyJetscape and FastHydro are
-#                        installed: a checkout, or an X-SCAPE tree's external_packages/js-contrib
-#                        ($JS_CONTRIB does the same)
+#   --js-contrib DIR     js-contrib up to v1.9 (the package jetscape): not with this js-analysis,
+#                        whose analyses import pyglacier; check out js-analysis's tag v1.9 and
+#                        run its setup_analysis_env.sh ($JS_CONTRIB the same)
 #   --kernel NAME        also register a Jupyter kernel NAME for this venv (in ~/.local)
 #   --check DIR          after installing, open the production files in DIR (check_env.py)
 #   -h, --help           this text
@@ -88,6 +88,7 @@ while [ $# -gt 0 ]; do
         *)                 VENV="$1"; shift ;;
     esac
 done
+[ -z "$JSC_DIR" ] || die "js-analysis's main runs on GLACIER (its analyses import pyglacier). For js-contrib up to v1.9 (the package jetscape): git checkout v1.9 in this js-analysis clone, then run its env/setup_analysis_env.sh with --js-contrib $JSC_DIR"
 
 # ── the venv ────────────────────────────────────────────────────────────────────────────
 command -v "$PY" >/dev/null || die "no interpreter '$PY' (use --python)"

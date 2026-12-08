@@ -22,12 +22,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))       # jetcorr
 sys.path.insert(0, os.path.dirname(HERE))                        # zjet_wake.py
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:                                              # the source tree
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "python"))
 import zjet_wake as zw                                           # noqa: E402
 from jetcorr import runs                                         # noqa: E402
-from jetscape.hadrons_h5 import HadronFileReader                 # noqa: E402
+from pyglacier.hadrons_h5 import HadronFileReader                 # noqa: E402
 
 PT = np.asarray(zw.PT_CLASSES)                    # 1-2, 2-4, 4-10 GeV
 DETA = np.linspace(-4.8, 4.8, 25)                 # 0.4: |eta|, |y_Z| < 2.4

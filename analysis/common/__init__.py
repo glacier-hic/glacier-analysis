@@ -3,12 +3,12 @@ decay level of the hadrons read and its passing to worker processes (decay.py), 
 analyses' inputs and stitching rule (inputs.py, stitch_rule.py), conventions (defaults.py) and
 the weighted statistics (hstat.py) and the jet prescriptions (jets.py: the hole subtraction,
 the leading track, the hard partons and the quark/gluon tag; GLACIER step 5).  The generic parts
-live in js-contrib's ``jetscape`` package: hadrons_h5 (read_units, unit_momenta, CHARGED_ABS,
+live in GLACIER's ``pyglacier`` package: hadrons_h5 (read_units, unit_momenta, CHARGED_ABS,
 the oversample layout), kinematics, stitching and anti-kT (jets.antikt).
 
-Importing it puts js-contrib's PyJetscape python/ first on sys.path when it is not there
-(js_contrib_paths: $JS_EXAMPLE, or the installed jetscape package's) and checks that this
-jetscape has those modules (js-contrib main from 2026-12-08, v1.9).
+Importing it puts the glacier checkout's python/ first on sys.path when it is not there
+(js_contrib_paths: $JS_EXAMPLE, or the installed package's) and checks that this pyglacier
+has those modules.  js-analysis's tag v1.9 is the one for js-contrib v1.9 (``jetscape``).
 
     sys.path.insert(0, str(<analysis>))      # the scripts do this
     from common import decay as D
@@ -23,34 +23,34 @@ if str(_ANALYSIS) not in sys.path:
     sys.path.insert(0, str(_ANALYSIS))
 
 
-def _jetscape_on_path():
-    """js-contrib's PyJetscape python/ (where js_contrib_paths finds js-contrib) first on
-    sys.path, as oo_bias.py did before reading: the jetscape of the same js-contrib whose
-    drivers made the data."""
+def _package_on_path():
+    """The glacier checkout's python/ (where js_contrib_paths finds the drivers) first on
+    sys.path: the pyglacier of the same checkout whose drivers made the data."""
     try:
         from js_contrib_paths import pyjetscape_dir
         py = pyjetscape_dir() / "python"
-    except Exception:        # no js-contrib found: an installed jetscape may still do
+    except Exception:        # no checkout found: an installed pyglacier may still do
         return
-    if (py / "jetscape").is_dir() and str(py) not in sys.path:
+    if (py / "pyglacier").is_dir() and str(py) not in sys.path:
         sys.path.insert(0, str(py))
 
 
-_jetscape_on_path()
+_package_on_path()
 
 try:
-    import jetscape.hadrons_h5 as _H
+    import pyglacier.hadrons_h5 as _H
     _NEW = hasattr(_H, "read_units")
-    from jetscape import jets as _J, kinematics as _K, stitching as _S  # noqa: E401,F401
+    from pyglacier import jets as _J, kinematics as _K, stitching as _S  # noqa: E401,F401
 except ImportError:
     _NEW = False
 if not _NEW:
     try:
-        import jetscape as _js
+        import pyglacier as _js
         _where = Path(_js.__file__).parent
     except ImportError:
         _where = "nowhere (not importable)"
-    raise SystemExit("js-analysis needs js-contrib with jetscape.hadrons_h5.read_units and the "
-                     "modules jetscape.kinematics, jets and stitching (js-contrib main from "
-                     f"2026-12-08, v1.9 on); the jetscape found is {_where}.  Point $JS_EXAMPLE "
-                     "or env/use_tree.sh at such a js-contrib, or update it.")
+    raise SystemExit("js-analysis needs GLACIER's pyglacier (hadrons_h5.read_units, kinematics, "
+                     f"jets, stitching); the pyglacier found is {_where}.  Point $JS_EXAMPLE or "
+                     "env/use_tree.sh at a glacier checkout, or install pyglacier "
+                     "(env/setup_analysis_env.sh).  For js-contrib v1.9 (the package jetscape) "
+                     "use js-analysis's tag v1.9.")

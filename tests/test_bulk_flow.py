@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "analysis" / "bulk"))
 
 import bulk_obs  # noqa: E402
 import flow  # noqa: E402
-from jetscape.hadrons_h5 import HadronFileReader, HadronH5Writer  # noqa: E402
+from pyglacier.hadrons_h5 import HadronFileReader, HadronH5Writer  # noqa: E402
 
 
 def _hadrons(pt, eta, phi, pid):

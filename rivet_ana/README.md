@@ -32,7 +32,7 @@ list the folders and run the R<sub>AA</sub> from them.
 
 ## Decay history: which HepMC3 files have it
 
-At present **only the files made with `hadrons_to_hepmc3.py`** (`jetscape.hepmc3_out`) carry
+At present **only the files made with `hadrons_to_hepmc3.py`** (`pyglacier.hepmc3_out`) carry
 the full decay history. In those files every decayed hadron has status 2 (holes: 121), a decay
 vertex and its daughters. Bulk and jet hadrons are decayed in the same way, when the files are
 read, down to the level `--decay-to` sets.
@@ -80,7 +80,7 @@ and Rivet stops with `Could not identify beam particles`.
 - **One HepMC3 event per physical event**: bulk sample 0 plus fragmentation sample 0, the pair
   that looks like one experimental event. Oversamples and further fragmentations are not
   written. They are not events, and Rivet would count them as events (errors too small).
-  Analyses that use them stay with the h5 files and `jetscape.hadrons_h5`.
+  Analyses that use them stay with the h5 files and `pyglacier.hadrons_h5`.
 - **`--decay-to`** (default `standard`: stable at cτ > 10 mm, what most Rivet analyses expect)
   sets the decay level: `standard`, `base` (as stored), `pi0_stable`, `alice_primary`, or a list
   of pids that stay stable. Only `base` and `standard` are tested.

@@ -100,9 +100,9 @@ def replay(new_path, old_path, build, tree, work):
     """Hadronize NEW's partons with OLD's settings and seeds; compare with OLD's hadrons -> (ok, detail)."""
     sys.path.insert(0, os.path.join(tree, "external_packages/js-contrib/contribs/PyJetscape/python"))
     os.environ["JETSCAPE_BUILD"] = build
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
-    from jetscape.hadrons_h5 import pseudorapidity
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.hadrons_h5 import pseudorapidity
     f, g = h5py.File(old_path, "r"), h5py.File(new_path, "r")
     a = f.attrs
     had = a["hadronize_xml"]

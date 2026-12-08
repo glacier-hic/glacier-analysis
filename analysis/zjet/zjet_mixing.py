@@ -233,8 +233,8 @@ def file_pool(stem, local_events, global_events, weights, backgrounds, *, seed=0
     (an extra_frag file and ``extras``) the full event and its one oversample include the
     extras' fragments, the Z-correlated contents do not, and ``bgw_R_extra`` holds the extras'
     lab density per (background, window) (module docstring).  ``decay_to``: the readers' decay
-    level (jetscape.hadrons_h5)."""
-    from jetscape.hadrons_h5 import EventHadrons, HadronFile, HadronFileReader, Hadrons
+    level (pyglacier.hadrons_h5)."""
+    from pyglacier.hadrons_h5 import EventHadrons, HadronFile, HadronFileReader, Hadrons
 
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from jetcorr import weights as jw

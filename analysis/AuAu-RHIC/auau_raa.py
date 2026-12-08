@@ -68,9 +68,9 @@ from common import decay as D  # noqa: E402            (the decay level, reading
 from common import inputs as I  # noqa: E402           (finished files, the recorded glob)
 from common import stitch_rule as R  # noqa: E402      (the stitching rule, spectra)
 from common.defaults import CONST_PTMIN, DROP_FLAG, INVISIBLE  # noqa: E402
-import jetscape.hadrons_h5 as H  # noqa: E402          (charged species, oversample layout)
+import pyglacier.hadrons_h5 as H  # noqa: E402          (charged species, oversample layout)
 from common import jets as J  # noqa: E402                (anti-kT, the hole subtraction, leading track)
-from jetscape import kinematics as K, stitching as S  # noqa: E402
+from pyglacier import kinematics as K, stitching as S  # noqa: E402
 
 #: the default inputs: run 1 and PP19 as run_validation.sh writes them (OUT/run1/<part>, OUT/pp19/<part>)
 AUAU_RUN1 = os.environ.get("AUAU_RUN1", "")
@@ -111,7 +111,7 @@ files = I.files
 
 
 def lead_ok(je, jeta, jphi, ev_c, pt_c, eta_c, phi_c, R):
-    """A charged hadron above LEAD GeV within dR < R of each jet axis (jetscape.jets.has_leading_track)."""
+    """A charged hadron above LEAD GeV within dR < R of each jet axis (pyglacier.jets.has_leading_track)."""
     return J.has_leading_track(je, jeta, jphi, ev_c, pt_c, eta_c, phi_c, R, LEAD)
 
 

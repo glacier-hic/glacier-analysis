@@ -23,7 +23,7 @@ media of the one-leg jet driver, against PHOBOS 0-10 %.
   (refs/phobos_auau200/phobos_auau200_dndeta.json), 0-10 % as the average of the 0-3, 3-6 and
   6-10 % bins weighted by their widths (3, 3, 4).
 
-Charged: jetscape.hadrons_h5.CHARGED, the stable charged species after iSS's decays (the SMASH list,
+Charged: pyglacier.hadrons_h5.CHARGED, the stable charged species after iSS's decays (the SMASH list,
 decay_smash_list 1 in config/hadronize.xml), the same in both media.  No hadronic afterburner.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ AUAU = HERE.parent
 sys.path.insert(0, str(AUAU.parent))                        # analysis: js_contrib_paths
 from js_contrib_paths import pyjetscape_dir  # noqa: E402
 sys.path.insert(0, str(pyjetscape_dir() / "python"))       # js-contrib's jetscape
-from jetscape.hadrons_h5 import CHARGED  # noqa: E402
+from pyglacier.hadrons_h5 import CHARGED  # noqa: E402
 
 CH = np.asarray(sorted({abs(int(x)) for x in CHARGED}))
 EDGES = np.linspace(-5.4, 5.4, 55)                          # 0.2 wide

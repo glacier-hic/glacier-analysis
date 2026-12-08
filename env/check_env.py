@@ -22,11 +22,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "analysis"))   # js_contrib_paths
-from js_contrib_paths import contribs_dir  # noqa: E402
-CONTRIBS = str(contribs_dir())                     # js-contrib's contribs
-PYJETSCAPE_PY = os.path.join(CONTRIBS, "PyJetscape", "python")
+from js_contrib_paths import contribs_dir, example_dir, pyjetscape_dir  # noqa: E402
+CONTRIBS = str(contribs_dir())                     # glacier-contrib's contribs
+PYJETSCAPE_PY = str(pyjetscape_dir() / "python")   # the glacier checkout's python/: pyglacier
 VISUALIZATION = os.path.join(CONTRIBS, "Visualization")
-ROOT_EXPORT = os.path.join(CONTRIBS, "PyJetscape", "example", "prod_AuAu_0_10_jet", "root_export")
+ROOT_EXPORT = str(example_dir() / "prod_AuAu_0_10_jet" / "root_export")
 if PYJETSCAPE_PY not in sys.path:
     sys.path.insert(0, PYJETSCAPE_PY)
 
@@ -83,10 +83,10 @@ def check_packages():
         fail("HDF5 Blosc filter not available: the production files will not open")
 
     try:
-        import jetscape
-        from jetscape.hadrons_h5 import HadronFileReader  # noqa: F401
-        ok(f"jetscape from {os.path.dirname(jetscape.__file__)}")
-        if jetscape.HAS_CORE:
+        import pyglacier
+        from pyglacier.hadrons_h5 import HadronFileReader  # noqa: F401
+        ok(f"jetscape from {os.path.dirname(pyglacier.__file__)}")
+        if pyglacier.HAS_CORE:
             ok("pyjetscape_core is importable (not needed here)")
         else:
             warn("pyjetscape_core not importable (expected: only running X-SCAPE needs it)")
@@ -207,7 +207,7 @@ def check_dir(d):
 
     if glob.glob(os.path.join(d, "*_particlize.h5")) or glob.glob(os.path.join(d, "*_hadrons_*.h5")):
         try:                            # with particlize files, or hadrons made in the job
-            from jetscape.hadrons_h5 import HadronFileReader
+            from pyglacier.hadrons_h5 import HadronFileReader
             with HadronFileReader(d) as r:
                 ok(f"HadronFileReader: {r.n_files} files, {r.n_events} events, tags {r.tags()}")
         except Exception as exc:  # noqa: BLE001

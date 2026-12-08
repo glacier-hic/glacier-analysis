@@ -15,11 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))       # jetcorr
 sys.path.insert(0, os.path.dirname(HERE))                        # zjet_wake.py, cms2507.py
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:                                              # the source tree
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "python"))
 import numpy as np, yaml, fastjet
-import jetscape.h5_compression  # noqa: F401
+import pyglacier.h5_compression  # noqa: F401
 import h5py
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt

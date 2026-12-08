@@ -123,7 +123,7 @@ def jet_axis(ini):
 
 def unit_observables(h, u, phi_j, y_j):
     """Per-sample means of one unit of a Hadrons object."""
-    from jetscape.hadrons_h5 import EventHadrons
+    from pyglacier.hadrons_h5 import EventHadrons
 
     ev = EventHadrons(h, u)
     ns = max(ev.n_samples, 1)
@@ -182,15 +182,15 @@ def hadron_attrs(path):
 
 
 # ── surfaces ────────────────────────────────────────────────────────────────────
-# surface_observables and its bins are jetscape.surface_summary (GLACIER step 4(c))
-from jetscape.surface_summary import (ETAS_EDGES, TAU_EDGES, UR_EDGES,  # noqa: E402,F401
+# surface_observables and its bins are pyglacier.surface_summary (GLACIER step 4(c))
+from pyglacier.surface_summary import (ETAS_EDGES, TAU_EDGES, UR_EDGES,  # noqa: E402,F401
                                       surface_observables)
 
 
 def main(argv=None):
     a = parse_args(argv)
-    from jetscape.hadrons_h5 import Hadrons, HadronFile
-    from jetscape.particlize_h5 import ParticlizeFile
+    from pyglacier.hadrons_h5 import Hadrons, HadronFile
+    from pyglacier.particlize_h5 import ParticlizeFile
 
     stems = stems_of(variant_dir(a, "ref"))
     for v in a.variants:

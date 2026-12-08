@@ -26,7 +26,7 @@ def rms(x, w):
 
 
 def analyse(stem, sigma_r=None):
-    from jetscape import wake2d
+    from pyglacier import wake2d
     sigma_r = wake2d.SIGMA_R_DEFAULT if sigma_r is None else sigma_r
     z = np.load(stem + "_diag_width.npz")
     d = R.load_case([stem], sigma_r)

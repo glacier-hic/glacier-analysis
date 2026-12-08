@@ -59,7 +59,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))                        # jetcorr
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
 import zjet_wake as zw  # noqa: E402
@@ -124,13 +124,13 @@ def main():
                          "B (default 1); 0 leaves them out")
     ap.add_argument("--no-extras", dest="extras", action="store_const", const=0,
                     help="the same as --extras 0")
-    from jetscape.hadrons_h5 import add_decay_to_option
+    from pyglacier.hadrons_h5 import add_decay_to_option
     add_decay_to_option(ap)
     a = ap.parse_args()
     import awkward as ak
     import fastjet as fj
     import uproot
-    from jetscape.hadrons_h5 import EventHadrons, HadronFileReader, Hadrons
+    from pyglacier.hadrons_h5 import EventHadrons, HadronFileReader, Hadrons
 
     r = HadronFileReader(a.h5, decay_to=a.decay_to)
     zw.refuse_minimum_bias(r, "zjet_jets_map.py")

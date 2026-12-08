@@ -1,8 +1,8 @@
 """The decay level of the hadrons the analyses read (after js-contrib v1.7), set once per script
 from --decay-to and passed to worker processes.  "auto" (the default: base-level files decayed
 to "standard", stable at c*tau > 10 mm; older files as stored), None (as stored), a level, pids
-or a dict per file type, as jetscape.hadrons_h5's readers take it.  The reading itself is
-jetscape.hadrons_h5.read_units / unit_momenta (the readers' decays, so the same hadrons as
+or a dict per file type, as pyglacier.hadrons_h5's readers take it.  The reading itself is
+pyglacier.hadrons_h5.read_units / unit_momenta (the readers' decays, so the same hadrons as
 HadronFileReader and the HepMC3 converter).
 
     D.add_decay_to_option(parser); a = parser.parse_args(); D.set_decay_to(a)
@@ -11,7 +11,7 @@ HadronFileReader and the HepMC3 converter).
 """
 from __future__ import annotations
 
-import jetscape.hadrons_h5 as H
+import pyglacier.hadrons_h5 as H
 
 #: the scripts' level (set_decay_to); the workers get it through pool_kwargs
 DECAY_TO = "auto"
@@ -57,10 +57,10 @@ def decay_level(f, decay_to=_MODULE):
 
 
 def read_hadrons(f, n, decay_to=_MODULE):
-    """jetscape.hadrons_h5.read_units at DECAY_TO (or the level given)."""
+    """pyglacier.hadrons_h5.read_units at DECAY_TO (or the level given)."""
     return H.read_units(f, n, DECAY_TO if decay_to is _MODULE else decay_to)
 
 
 def units(f, n, charged=True, with_pid=False, decay_to=_MODULE):
-    """jetscape.hadrons_h5.unit_momenta at DECAY_TO (or the level given)."""
+    """pyglacier.hadrons_h5.unit_momenta at DECAY_TO (or the level given)."""
     return H.unit_momenta(f, n, charged, with_pid, DECAY_TO if decay_to is _MODULE else decay_to)

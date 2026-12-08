@@ -1,6 +1,6 @@
 """The analyses that read hadron files with h5py (after v1.7): oo_bias.read_hadrons / _units
 (used by oo_bias, oo_bias_jets, oo_analysis_rhic, auau_raa) and wake_hadrons.Unit decay base-level
-files exactly as the jetscape.hadrons_h5 readers do, and read older files as before.
+files exactly as the pyglacier.hadrons_h5 readers do, and read older files as before.
 
 Run:  python -m pytest contribs/PyJetscape/tests/test_analysis_decay_to.py -q
 """
@@ -20,7 +20,7 @@ sys.path.insert(0, str(ANA / "OO-RHIC"))
 sys.path.insert(0, str(ANA))
 
 import test_read_decays as T  # noqa: E402  (a decay backend, _write)
-from jetscape.hadrons_h5 import Hadrons  # noqa: E402
+from pyglacier.hadrons_h5 import Hadrons  # noqa: E402
 
 h5py = pytest.importorskip("h5py")
 

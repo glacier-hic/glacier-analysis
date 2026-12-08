@@ -81,7 +81,7 @@ def event_axes(stem, refresh=False):
         if len(z["phi"]) == n:
             return {k: (z[k] if k != "kind" else str(z[k])) for k in z.files}
     import fastjet
-    from jetscape.hadrons_h5 import HadronFile
+    from pyglacier.hadrons_h5 import HadronFile
     out = {k: np.full(n, np.nan) for k in ("phi", "y", "pt", "phi_parton", "y_parton",
                                             "pt_parton")}
     jd = fastjet.JetDefinition(fastjet.antikt_algorithm, JET_R)
@@ -203,7 +203,7 @@ def load_case(stems, sigma_r=None):
     """Everything of one case (one or more jobs): info, 3D and 2D moments, maps, smooth hadron
     observables per route."""
     import h5py
-    from jetscape import wake2d
+    from pyglacier import wake2d
     sigma_r = wake2d.SIGMA_R_DEFAULT if sigma_r is None else sigma_r
     d = {"stems": stems, "sigma_r": sigma_r, "info": [], "M3": {0: [], 1: [], 2: []},
          "maps3": [], "S2": [], "maps2": [], "W": {r: [] for r in ROUTES}}

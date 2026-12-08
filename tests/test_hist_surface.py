@@ -23,8 +23,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-core = pytest.importorskip("jetscape.pyjetscape_core")
-from jetscape.particlize_h5 import SURFACE_COLUMNS  # noqa: E402
+core = pytest.importorskip("pyglacier.pyjetscape_core")
+from pyglacier.particlize_h5 import SURFACE_COLUMNS  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "make_surfaces", ROOT / "validation" / "hydro_hist_vs_surface" / "make_surfaces.py")

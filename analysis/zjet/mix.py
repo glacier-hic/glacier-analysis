@@ -62,7 +62,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))                        # jetcorr
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:                                              # the source tree
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
 import zjet_mixing as zm                                         # noqa: E402
@@ -76,7 +76,7 @@ COLORS = {"factorized": "C3", "all": "C0", "cms10": "C2", "strict": "C1"}
 
 # ── the map step ─────────────────────────────────────────────────────────────────
 def _pool_job(stem, local, glob_, w, bg, seed, path, rec, extras=True, decay_to="auto"):
-    from jetscape.hadrons_h5 import quiet_auto_info
+    from pyglacier.hadrons_h5 import quiet_auto_info
     quiet_auto_info()                                  # the parent has said it
     t0 = time.time()
     d = zm.file_pool(stem, local, glob_, w, bg, seed=seed, record=rec, extras=extras,
@@ -91,7 +91,7 @@ def build_pools(src, outdir, jobs, seed, rebuild, extras=True, decay_to="auto"):
     One campaign per ``src``: the pools of several combine at load time
     (zjet_mixing.Pool.load).  ``extras``: the extra hard scatterings' fragments in the full
     event, when the files have them."""
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
     from jetcorr import weights as jw
 
     r = HadronFileReader(src, decay_to=decay_to)
@@ -267,7 +267,7 @@ def main():
     ap.add_argument("--tag", default="", help="suffix of the output names")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--rebuild", action="store_true", help="remake the pools")
-    from jetscape.hadrons_h5 import add_decay_to_option
+    from pyglacier.hadrons_h5 import add_decay_to_option
     add_decay_to_option(ap)                            # the pools record it; another level rebuilds them
     ap.add_argument("--no-extras", dest="extras", action="store_false",
                     help="build the pools without the extra hard scatterings' fragments "

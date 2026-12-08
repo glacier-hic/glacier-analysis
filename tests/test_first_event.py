@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis" / "tutorials"))
 pytest.importorskip("fastjet")
 import first_event
-from jetscape.hadrons_h5 import HadronH5Writer
+from pyglacier.hadrons_h5 import HadronH5Writer
 
 
 def _hadrons(pt, eta, phi, pid, pstat=None):

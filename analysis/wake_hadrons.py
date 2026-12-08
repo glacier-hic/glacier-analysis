@@ -140,12 +140,12 @@ _QUIET = []          # a worker: no "auto" info line (the parent printed it)
 
 
 def _hadrons_h5():
-    """jetscape.hadrons_h5 (the checkout's, else the installed one), imported only when hadrons are
+    """pyglacier.hadrons_h5 (the checkout's, else the installed one), imported only when hadrons are
     decayed when read or --decay-to is given: reading stored files needs no jetscape import."""
     py = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "python")
     if os.path.isdir(os.path.join(py, "jetscape")) and py not in sys.path:
         sys.path.insert(0, py)
-    import jetscape.hadrons_h5 as H
+    import pyglacier.hadrons_h5 as H
     if _QUIET:
         H.quiet_auto_info()
     return H
@@ -153,7 +153,7 @@ def _hadrons_h5():
 
 def file_decay(f, decay_to):
     """How the open hadron file f is read (after v1.7): None (as stored) or (level, units table, tag)
-    for decaying its samples as every jetscape.hadrons_h5 reader does (decay_to "auto": base-level
+    for decaying its samples as every pyglacier.hadrons_h5 reader does (decay_to "auto": base-level
     files decayed to "standard", older files as stored)."""
     if decay_to is None or (decay_to == "auto" and str(f.attrs.get("decay_level", "")) != "base"):
         return None
@@ -174,7 +174,7 @@ TAG_OF = {"jet": "bulk_jet", "bg": "bulk_bg", "frag": "jet_frag"}
 HOT_FACTOR = 1.5            # as wake_observables.py: last frame hotter than 1.5 e_fo
 RATIO_MAX = 1.2             # bg / jet multiplicity and cell count outside [1/1.2, 1.2]
 NEUTRINOS = (12, 14, 16)
-# |pid| of the charged particles after iSS's decays, as jetscape.hadrons_h5.CHARGED (not
+# |pid| of the charged particles after iSS's decays, as pyglacier.hadrons_h5.CHARGED (not
 # imported: the jetscape package loads pyjetscape_core, which is not needed here)
 CHARGED = (211, 321, 2212, 3222, 3112, 3312, 3334, 11, 13)
 

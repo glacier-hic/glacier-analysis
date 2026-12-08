@@ -19,7 +19,7 @@ import sys
 import numpy as np
 import pytest
 
-core = pytest.importorskip("jetscape.pyjetscape_core")
+core = pytest.importorskip("pyglacier.pyjetscape_core")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "validation", "liquefier_frame_test"))

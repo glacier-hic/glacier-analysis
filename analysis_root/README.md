@@ -28,7 +28,7 @@ system headers (`'assert.h' file not found`).
 
 ## 1. `HadronFileReader.h`
 
-The C++ counterpart of `jetscape.hadrons_h5.HadronFileReader`, for the ROOT files. One
+The C++ counterpart of `pyglacier.hadrons_h5.HadronFileReader`, for the ROOT files. One
 entry of a hadron ntuple is one oversample; the reader finds the entries of an event in all
 three ntuples and returns their hadrons:
 
@@ -105,7 +105,7 @@ for (long e : r.select_events()) {         // hadronized events, flagged ones le
 
 **`Hadron`**: `pid`, `pstat`, `E`, `px`, `py`, `pz` (GeV), `t`, `x`, `y`, `z` (fm), `origin`;
 `pt()`, `p()`, `eta()`, `rapidity()`, `phi()`, `mass()`, `charged()` and `p4()`, a
-`ROOT::Math::PxPyPzEVector`. η is `jetscape.hadrons_h5`'s definition (±690 along the
+`ROOT::Math::PxPyPzEVector`. η is `pyglacier.hadrons_h5`'s definition (±690 along the
 beam), `charged()` its `CHARGED` list. For FastJet: `fastjet::PseudoJet(h.px, h.py, h.pz,
 h.E)`.
 

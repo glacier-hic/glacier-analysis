@@ -18,12 +18,12 @@ ANALYSIS = Path(__file__).resolve().parents[1] / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 
 from common import jets as J  # noqa: E402
-from jetscape import kinematics as K  # noqa: E402
+from pyglacier import kinematics as K  # noqa: E402
 
 
 def test_antikt_is_the_packages():
-    import jetscape.jets
-    assert J.antikt is jetscape.jets.antikt
+    import pyglacier.jets
+    assert J.antikt is pyglacier.jets.antikt
 
 
 def _jets_and_negatives(rng, nev=6, nj=20, nneg=60):

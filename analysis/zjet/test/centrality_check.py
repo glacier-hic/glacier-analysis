@@ -27,8 +27,8 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-try:      # the build: jetscape.paths ($JETSCAPE_BUILD, $XSCAPE, the checkout; the container)
-    from jetscape import paths as _paths
+try:      # the build: pyglacier.paths ($JETSCAPE_BUILD, $XSCAPE, the checkout; the container)
+    from pyglacier import paths as _paths
     BUILD = str(_paths.build_dir())
 except (ImportError, FileNotFoundError):
     BUILD = os.path.join(os.environ.get("XSCAPE", os.path.normpath(os.path.join(HERE, *[".."] * 8))),

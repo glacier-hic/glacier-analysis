@@ -8,7 +8,7 @@ the azimuth relative to the parton, for both routes of the second moment.
 Input: the job's <stem>_surfaces.h5 (run_prod_wake_2d.py --write-surfaces).  Per event and leg
 the boost-invariant emission dN/(dy pT dpT dphi) per unit eta_s is computed once against
 y - eta_s (smooth_phi.spectra_phi at the azimuths phi_gun + dphi), then folded with the legs'
-weights (jetscape.wake2d.fold_2d) of each route: calibrated (M2 = (C - bg) + sigma_r^2 M0) and,
+weights (pyglacier.wake2d.fold_2d) of each route: calibrated (M2 = (C - bg) + sigma_r^2 M0) and,
 for a job made with --m2 both, the solver's (M2 = C_s - bg).
 
 Output <stem>_smooth2d.npz: wake_calibrated [, wake_solver] (events, y, species, pT, dphi),
@@ -41,7 +41,7 @@ DPHI = np.arange(-11, 13) * np.pi / 12
 def main(argv=None):
     import h5py
 
-    from jetscape import wake2d
+    from pyglacier import wake2d
 
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("stem")

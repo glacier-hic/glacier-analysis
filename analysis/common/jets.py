@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from jetscape.jets import antikt  # noqa: F401  (anti-kT per event: the package's)
-from jetscape.kinematics import delta_phi, pt_eta_phi
+from pyglacier.jets import antikt  # noqa: F401  (anti-kT per event: the package's)
+from pyglacier.kinematics import delta_phi, pt_eta_phi
 
 __all__ = ["antikt", "hard_partons", "jet_flavour", "negative_partons", "CHARGED_FRAC",
            "subtract_negatives", "has_leading_track"]

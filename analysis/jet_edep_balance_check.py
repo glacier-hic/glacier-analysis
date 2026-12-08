@@ -9,7 +9,7 @@ PairH5Writer files from ``run_prod_jet.py`` and checks, per event, the three ide
 (b) the droplet table = E(-11) + E(-13) - E(-17) + free-streaming droplets
 (c) E_ini = E_surviving + sum E_droplet - E_double
 
-pstat as the liquefier leaves it (jetscape.particlize_h5.PSTAT_NOTE): 0 shower parton,
+pstat as the liquefier leaves it (pyglacier.particlize_h5.PSTAT_NOTE): 0 shower parton,
 1 recoil, 22 photon, -1 hole not absorbed (counts negative), -11 absorbed, -13 missing
 four-momentum of a vertex, -17 absorbed hole (enters its droplet with -E).
 

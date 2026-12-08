@@ -25,7 +25,7 @@ ZJET = os.path.dirname(HERE)
 sys.path.insert(0, ZJET)
 sys.path.insert(0, os.path.dirname(ZJET))                        # jetcorr
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:
     sys.path.insert(0, os.path.join(ZJET, "..", "..", "..", "python"))
 BAD = []
@@ -38,7 +38,7 @@ def report(ok, what):
 
 
 def stems(src):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
     return list(HadronFileReader(src).stems)
 
 

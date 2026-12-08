@@ -49,7 +49,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))                        # jetcorr
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
 import zjet_wake as zw  # noqa: E402
@@ -130,8 +130,8 @@ def qa_file(stem, file_index, local_events, global_events, w_s, n_coll, bgid, ou
             extras=True, decay_to="auto"):
     """The map step for one production file -> ``out`` (.npz).  ``extras``: the extra hard
     scatterings' fragments in the full event and their own histograms and columns, when the
-    file has them.  ``decay_to``: the readers' decay level (jetscape.hadrons_h5)."""
-    from jetscape.hadrons_h5 import EventHadrons, HadronFileReader, Hadrons, quiet_auto_info
+    file has them.  ``decay_to``: the readers' decay level (pyglacier.hadrons_h5)."""
+    from pyglacier.hadrons_h5 import EventHadrons, HadronFileReader, Hadrons, quiet_auto_info
     quiet_auto_info()                                  # the parent has said it
     t0 = time.time()
     r = HadronFileReader([stem], decay_to=decay_to)
@@ -226,7 +226,7 @@ def qa_file(stem, file_index, local_events, global_events, w_s, n_coll, bgid, ou
 
 
 def cmd_map(a):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
     r = HadronFileReader(a.source, decay_to=a.decay_to)
     zw.refuse_minimum_bias(r, "qa.py")
     n = r.n_events
@@ -507,7 +507,7 @@ def main():
     m.add_argument("--no-extras", dest="extras", action="store_false",
                    help="leave the extra hard scatterings' fragments out (files with "
                         "extra_frag; default: in the full event, and their own histograms)")
-    from jetscape.hadrons_h5 import add_decay_to_option
+    from pyglacier.hadrons_h5 import add_decay_to_option
     add_decay_to_option(m)
     p = sub.add_parser("plot", help="the figures and the summary")
     p.add_argument("--pbpb", required=True, help="the map step's Pb+Pb outputs (.npz or .root)")

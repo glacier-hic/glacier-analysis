@@ -63,7 +63,7 @@ def gun_of(pair):
 def _point_hadrons(job):
     """One frame directory's hadron-level wake at one point -> (d, kp, dict)."""
     d, kp, y, evs, phi_gun = job
-    from jetscape.hadrons_h5 import CHARGED, HadronFileReader
+    from pyglacier.hadrons_h5 import CHARGED, HadronFileReader
     r = HadronFileReader(d)
 
     def charged(ev, info):

@@ -228,7 +228,7 @@ def test_z_analyses_refuse_minimum_bias(prods, tmp_path):
     import mix
     import wake_iso as wi
     import zjet_wake as zw
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
     src = os.path.dirname(prods["m"])
     zw.refuse_minimum_bias(HadronFileReader(os.path.dirname(prods["x"])), "x")   # passes
     with pytest.raises(SystemExit, match="minimum bias"):

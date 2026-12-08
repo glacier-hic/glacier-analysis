@@ -181,12 +181,12 @@ README; reading needs no login). They are the jet files (`*_hadrons_jet_frag.h5`
 | `pp_PP19_nfrag10/` | PP19 with its 5–9 GeV extension: 24 files, 288,000 p+p events, 10 fragmentations per event | 2.3 GB | `PP19_ROOT` |
 | `pp_pythia8/default/`, `pp_pythia8/detroit/` | Pythia 8 Monash and STAR's Detroit tune: 8 files and 160,000 events each | 137 MB, 123 MB | `PYTHIA_REFS` (= `pp_pythia8`) |
 
-With js-contrib's OSDF tool (`tools/remote_transfer/js_osdf.py`, found through `jetscape.paths` in
+With js-contrib's OSDF tool (`tools/remote_transfer/js_osdf.py`, found through `pyglacier.paths` in
 any setup; it makes its own Python environment on its first run; in the Mac wheel the same command is
 `xscape-osdf`), then from the js-analysis clone:
 
 ```bash
-U=$(python -c 'from jetscape import paths; print(paths.utils_dir())')   # js-contrib's utils/, in any setup
+U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())')   # js-contrib's utils/, in any setup
 python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to /data      # everything, 7.7 GB
 python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data   # or one folder
 V=/data/AuAu200_eloss_validation
@@ -308,7 +308,7 @@ are the unmodified background event. Two ways to get them, both iSS in the job o
   1) independent iSS samples per jet event: iSS samples each MUSIC event `reuse` times and jet event i gets
   sample i mod reuse (further passes over the same surface, with their own seeds, for B > 1), so jet events
   that share a hydro event have independently sampled bulk hadrons from the same medium. The jet file's
-  `units/bg_unit` pairs the two files in `jetscape.hadrons_h5.HadronFileReader` (`background_event`,
+  `units/bg_unit` pairs the two files in `pyglacier.hadrons_h5.HadronFileReader` (`background_event`,
   `hist("bulk_bg", ...)`). The bulk file gets the jet file's acceptance unless `--bulk-eta-max` says
   otherwise (\|η\| < 1.5 with the run-1 settings; `0` for full acceptance). Pairing with F fragmentations
   (`--n-frag`): combined sample k uses fragmentation k mod F and bulk sample k mod B. The bulk leaves the jet

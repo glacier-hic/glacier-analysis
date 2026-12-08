@@ -15,9 +15,9 @@ for d in (ANALYSIS, ANALYSIS / "OO-RHIC", ANALYSIS / "AuAu-RHIC", ANALYSIS / "Pb
     sys.path.insert(0, str(d))
 
 from common import decay as D, stitch_rule as R  # noqa: E402,E401
-import jetscape.hadrons_h5 as H  # noqa: E402
+import pyglacier.hadrons_h5 as H  # noqa: E402
 from common import jets as J  # noqa: E402              (the jet prescriptions, GLACIER step 5)
-from jetscape import kinematics as K, stitching as S  # noqa: E402,E401
+from pyglacier import kinematics as K, stitching as S  # noqa: E402,E401
 
 
 def test_old_names_are_the_shared_code():
