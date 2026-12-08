@@ -65,17 +65,17 @@ environment is not used here.
 
 ```bash
 cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
-python hadrons_to_hepmc3.py OUT/out --out auau.hepmc.gz --centrality 5   # Au+Au 0-10 %
-python hadrons_to_hepmc3.py OUT/vacuum --out pp.hepmc.gz                     # p+p reference
-python hadrons_to_hepmc3.py OUT/out --out test.hepmc --events 0:20 --one-file   # a quick look
+python hadrons_to_hepmc3.py OUT/out --out auau.hepmc.gz --centrality 5 --beams Au,Au,200   # Au+Au 0-10 %
+python hadrons_to_hepmc3.py OUT/vacuum --out pp.hepmc.gz --beams p,p,200   # p+p reference
+python hadrons_to_hepmc3.py OUT/out --out test.hepmc --events 0:20 --one-file --beams Au,Au,200   # a quick look
 ```
 
-**The beams** come from the files' collision system. The hadron files of `hadronize.py` /
+**The beams:** give the campaign's collision with `--beams` (best practice): it takes the place
+of anything the files say. Without it they come from the files' collision system. The hadron files of `hadronize.py` /
 `run_hadronize.py` (stage 2 of the two-stage production) don't name it; the converter (js-contrib
 v1.9 and later) then takes it from the particlize or pair file next to them. When it finds none
 (hadrons written elsewhere with `--out-dir`, or a converter of 1.8), it warns and writes no beams,
-and Rivet stops with `Could not identify beam particles`: add `--beams Au,Au,200` (the campaign's
-collision).
+and Rivet stops with `Could not identify beam particles`.
 
 - **One HepMC3 event per physical event**: bulk sample 0 plus fragmentation sample 0, the pair
   that looks like one experimental event. Oversamples and further fragmentations are not

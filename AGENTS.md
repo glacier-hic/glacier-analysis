@@ -91,10 +91,10 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   (`HADRON_DIR`, `WAKE_HAD`, `WAKE_OBS`, ...); most stop with the variable's name when it is unset.
 - **ROOT files:** js-contrib's `run_h5toROOT.py` (section 5 for where it is); O+O campaigns with
   `--tags bulk_bg,jet_frag`.
-- **Rivet:** HepMC3 files from js-contrib's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`. It
-  writes the beams from the files' collision system (for `hadronize.py`'s hadron files: from
-  the particlize or pair file next to them); when it warns that it found none, add
-  `--beams Au,Au,200` (without beams Rivet stops with `Could not identify beam particles`).
+- **Rivet:** HepMC3 files from js-contrib's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`, always
+  with the campaign's collision, `--beams Au,Au,200` (best practice; without beams Rivet stops
+  with `Could not identify beam particles`). Without `--beams` the converter takes the collision
+  from the files and warns when it finds none.
   Then, in the `rivet` environment, `rivet_ana/README.md`.
 
 ## 5. Making input files: js-contrib's productions
