@@ -1,9 +1,10 @@
 """analysis/common -- what the analyses of several folders share (GLACIER plan step 4(a)): the
 decay level of the hadrons read and its passing to worker processes (decay.py), the R_AA
 analyses' inputs and stitching rule (inputs.py, stitch_rule.py), conventions (defaults.py) and
-the weighted statistics (hstat.py).  The generic parts live in js-contrib's ``jetscape``
-package: hadrons_h5 (read_units, unit_momenta, CHARGED_ABS, the oversample layout),
-kinematics, jets and stitching.
+the weighted statistics (hstat.py) and the jet prescriptions (jets.py: the hole subtraction,
+the leading track, the hard partons and the quark/gluon tag; GLACIER step 5).  The generic parts
+live in js-contrib's ``jetscape`` package: hadrons_h5 (read_units, unit_momenta, CHARGED_ABS,
+the oversample layout), kinematics, stitching and anti-kT (jets.antikt).
 
 Importing it puts js-contrib's PyJetscape python/ first on sys.path when it is not there
 (js_contrib_paths: $JS_EXAMPLE, or the installed jetscape package's) and checks that this

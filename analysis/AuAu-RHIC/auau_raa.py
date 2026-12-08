@@ -69,7 +69,8 @@ from common import inputs as I  # noqa: E402           (finished files, the reco
 from common import stitch_rule as R  # noqa: E402      (the stitching rule, spectra)
 from common.defaults import CONST_PTMIN, DROP_FLAG, INVISIBLE  # noqa: E402
 import jetscape.hadrons_h5 as H  # noqa: E402          (charged species, oversample layout)
-from jetscape import jets as J, kinematics as K, stitching as S  # noqa: E402
+from common import jets as J  # noqa: E402                (anti-kT, the hole subtraction, leading track)
+from jetscape import kinematics as K, stitching as S  # noqa: E402
 
 #: the default inputs: run 1 and PP19 as run_validation.sh writes them (OUT/run1/<part>, OUT/pp19/<part>)
 AUAU_RUN1 = os.environ.get("AUAU_RUN1", "")

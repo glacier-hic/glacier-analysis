@@ -83,8 +83,9 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
 ```
 
 - **A script of your own** builds on the readers' blocks: `jetscape.hadrons_h5.read_units`
-  (the hadrons of a file's events at a decay level), `jetscape.kinematics`, `jetscape.jets`
-  (anti-k<sub>T</sub>, holes subtracted), `jetscape.stitching` (p&#770;<sub>T</sub> windows and
+  (the hadrons of a file's events at a decay level), `jetscape.kinematics`, `jetscape.stitching`,
+  and for jets `analysis/common/jets.py` (anti-k<sub>T</sub> from the package, the hole subtraction,
+  the leading track, quark/gluon) (p&#770;<sub>T</sub> windows and
   errors). Page: <https://jhputschke.github.io/js-contrib/analysis/writing/>. Start from
   `analysis/tutorials/first_event.py` or the R<sub>AA</sub> example on that page.
 - **Decay levels.** Productions store the hadrons at the base level (π⁰, η, Σ⁰, K⁰ undecayed).
