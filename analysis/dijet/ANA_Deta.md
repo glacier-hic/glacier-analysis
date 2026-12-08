@@ -3,7 +3,7 @@
 CMS HIN-25-012 ([arXiv:2602.19431](https://arxiv.org/abs/2602.19431), HEPData ins3123406)
 observed the diffusion wake by comparing dijet–hadron correlations for dijets with a large
 rapidity gap (R_asym) and a small one (R_sym). The Z+jet campaigns carry the same analysis
-with the Z as jet1: the plan is [`docs/Plans/PLAN_dijet_deta_wake.md`](../../../../../docs/Plans/PLAN_dijet_deta_wake.md)
+with the Z as jet1: the plan is [`docs/Plans/PLAN_dijet_deta_wake.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_dijet_deta_wake.md)
 (its decisions in §6), the library [`../jetcorr/deta_asym.py`](../jetcorr/deta_asym.py), the
 final stage [`deta.py`](deta.py). The Z+jet steps it builds on: [ANA_Zhadron.md](../zjet/ANA_Zhadron.md),
 [ANA_Zjet.md](../zjet/ANA_Zjet.md).
@@ -36,7 +36,7 @@ event the fraction of its 40 oversamples in each class weighs its contents:
 ## Extra hard scatterings
 
 Productions with `run_prod_jet.py --extra-hard`
-([`docs/Plans/PLAN_multi_hard.md`](../../../../../docs/Plans/PLAN_multi_hard.md)) have the
+([`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md)) have the
 event's other hard scatterings above p₀ in `<stem>_hadrons_extra_frag.h5`; they belong to the
 event, not to the trigger. `deta.py` takes everything from the jet map step and the pools,
 which include them by default (`../zjet/ANA_Zjet.md` and `../zjet/ANA_Zhadron.md`, *Extra hard

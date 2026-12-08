@@ -17,7 +17,7 @@
 #   python dndeta.py --data DIR      # -> results/bulk_2d_vs_3d.json, read by bulk_2d_vs_3d.ipynb
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EX="$(cd "$HERE/../../.." && pwd)"
+. "$HERE/../../js_example.sh"            # EX: js-contrib's example folder
 OUT=; BUILD=${XSCAPE_BUILD:-}; N2D=1000; N3D=300; J2D=10; FS=(--fs-gpu); YMAX=1
 while [ $# -gt 0 ]; do
   case $1 in

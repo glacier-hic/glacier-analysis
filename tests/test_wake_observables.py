@@ -11,8 +11,7 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "python"))
-sys.path.insert(0, str(HERE.parent / "example" / "analysis"))
+sys.path.insert(0, str(HERE.parent / "analysis"))
 
 pytest.importorskip("h5py")
 pytest.importorskip("scipy")

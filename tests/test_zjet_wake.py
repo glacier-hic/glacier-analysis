@@ -9,9 +9,8 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "python"))
-sys.path.insert(0, str(HERE.parent / "example" / "analysis"))           # jetcorr
-sys.path.insert(0, str(HERE.parent / "example" / "analysis" / "zjet"))
+sys.path.insert(0, str(HERE.parent / "analysis"))           # jetcorr
+sys.path.insert(0, str(HERE.parent / "analysis" / "zjet"))
 
 import zjet_wake as zw  # noqa: E402
 

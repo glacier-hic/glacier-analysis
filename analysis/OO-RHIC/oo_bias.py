@@ -52,7 +52,9 @@ sys.path.insert(0, str(HERE))
 import _paths  # noqa: E402,F401  (analysis/OO-RHIC on sys.path)
 import hstat as H  # noqa: E402,F401  (oo_bias_jets.py and oo_analysis_rhic.py use it through this module)
 
-EXAMPLE = HERE.parents[1]                       # contribs/PyJetscape/example
+sys.path.insert(0, str(HERE.parent))            # analysis: js_contrib_paths
+from js_contrib_paths import example_dir  # noqa: E402
+EXAMPLE = example_dir()                         # js-contrib's contribs/PyJetscape/example
 DRIVER = EXAMPLE / "prod_OO_isr" / "run_prod_oo_isr.py"
 OUT = Path(os.environ.get("OO_RHIC_OO_PROD", Path.home() / "prod" / "OO-RHIC_OO")) / "bias"
 OO_XML = EXAMPLE / "config" / "OO_MCGlauber_MUSIC_isr_rhictune.xml"

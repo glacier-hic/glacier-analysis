@@ -11,13 +11,12 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "python"))
-sys.path.insert(0, str(HERE.parent / "example" / "analysis"))           # jetcorr
-sys.path.insert(0, str(HERE.parent / "example" / "analysis" / "zjet"))
+sys.path.insert(0, str(HERE.parent / "analysis"))           # jetcorr
+sys.path.insert(0, str(HERE.parent / "analysis" / "zjet"))
 
 import wake_iso as wi  # noqa: E402
 
-sys.path.insert(0, str(HERE.parent / "example" / "analysis" / "zjet" / "wake_scan"))
+sys.path.insert(0, str(HERE.parent / "analysis" / "zjet" / "wake_scan"))
 import make_xml  # noqa: E402
 
 

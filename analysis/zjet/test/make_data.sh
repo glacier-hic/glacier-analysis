@@ -17,9 +17,10 @@
 # 17 GB for the event, 1.5 min for the two renders.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-PROD=$HERE/../../../prod_AuAu_0_10_jet         # run_prod_jet.py, run_prod_vacuum.py, hadronize.py
-CONFIG=$HERE/../../../config                   # PbPb_0_30_ZJet.xml, grid_PbPb.yaml
-VIS=$HERE/../../../../../Visualization         # wake_pyvista.py, hydro_jet_particles_pyvista.py
+. "$HERE/../../js_example.sh"                   # EX: js-contrib's example folder
+PROD=$EX/prod_AuAu_0_10_jet                    # run_prod_jet.py, run_prod_vacuum.py, hadronize.py
+CONFIG=$EX/config                              # PbPb_0_30_ZJet.xml, grid_PbPb.yaml
+VIS=$EX/../../Visualization                    # wake_pyvista.py, hydro_jet_particles_pyvista.py
 OUT=${OUT:-$HERE/../../runs/zjet_test/data}
 WHAT=${1:-all}
 WINDOWS=20-30,30-40,40-60,60-80,80-120,120-200        # the test's (the campaigns' until 2026-10-16)

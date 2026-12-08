@@ -41,7 +41,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 AUAU = HERE.parent
-sys.path.insert(0, str(AUAU.parents[2] / "python"))        # contribs/PyJetscape/python
+sys.path.insert(0, str(AUAU.parent))                        # analysis: js_contrib_paths
+from js_contrib_paths import pyjetscape_dir  # noqa: E402
+sys.path.insert(0, str(pyjetscape_dir() / "python"))       # js-contrib's jetscape
 from jetscape.hadrons_h5 import CHARGED  # noqa: E402
 
 CH = np.asarray(sorted({abs(int(x)) for x in CHARGED}))

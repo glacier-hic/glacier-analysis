@@ -25,7 +25,7 @@
 #              LBT_TABLE_CACHE; unset: LBT parses its tables).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EXAMPLE_HOST="$(cd "$HERE/../.." && pwd)"
+. "$HERE/../js_example.sh"; EXAMPLE_HOST=$EX          # js-contrib's example folder
 EXAMPLE_IMG=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
 IMAGE=${IMAGE:-jhputschke/xscape-prod:cu124-oo_rhic_run}
 GPUS=${GPUS:-"0 1"}

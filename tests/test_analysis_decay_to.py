@@ -14,8 +14,7 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent
-ANA = HERE.parent / "example" / "analysis"
-sys.path.insert(0, str(HERE.parent / "python"))
+ANA = HERE.parent / "analysis"
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ANA / "OO-RHIC"))
 sys.path.insert(0, str(ANA))

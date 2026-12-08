@@ -21,7 +21,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ZJET=$(dirname "$HERE")
 ANA=$(dirname "$ZJET")
-EX=$(dirname "$ANA")
+. "$ANA/js_example.sh"                 # EX: js-contrib's example folder
 OUT=${OUT:-$ANA/runs/pp_comp}
 DATA=$OUT/data
 LOGS=$DATA/logs

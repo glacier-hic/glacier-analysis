@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "example" / "analysis"))           # jetcorr
+sys.path.insert(0, str(HERE.parent / "analysis"))           # jetcorr
 
 from jetcorr import deta_asym as da  # noqa: E402
 from jetcorr import weights as jw  # noqa: E402

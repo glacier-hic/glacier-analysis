@@ -1,0 +1,12 @@
+# compiled ROOT macros (root 'macro.C+') and Rivet plugins
+*.so
+*.pcm
+*.rootmap
+*_C.d
+*_cxx.d
+*_cpp.d
+# ROOT files the analyses write
+*.root
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/

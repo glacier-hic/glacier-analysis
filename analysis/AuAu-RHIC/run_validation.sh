@@ -53,7 +53,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # CUDA MPS shares the one GPU between the jobs; macOS (Metal) has no such service: run_jobs.sh --mps stops there
 MPS=--mps; [ "$(uname -s)" = Darwin ] && MPS=
-EX="$(cd "$HERE/../.." && pwd)"
+. "$HERE/../js_example.sh"               # EX: js-contrib's example folder
 OUT=${OUT:-}; XB=${XSCAPE_BUILD:-}; J_AA=6; J_PP=10; NJOBS=; FIRST=0; DRY=0; bulk=(); BULK=0; NFRAG=1; MEDIUM=3d
 usage() { sed -n '2,51p' "$0"; exit 2; }
 parts=(); extra=()

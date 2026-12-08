@@ -21,9 +21,9 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "python"))
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent / "example" / "prod_AuAu_0_10_jet"))
+from js_contrib_paths import example_dir  # noqa: E402
+sys.path.insert(0, str(example_dir() / "prod_AuAu_0_10_jet"))
 
 h5py = pytest.importorskip("h5py")
 uproot = pytest.importorskip("uproot")
@@ -33,7 +33,7 @@ import run_h5toROOT as r2r  # noqa: E402
 from jetscape.hadrons_h5 import HadronFileReader  # noqa: E402
 from test_run_h5toROOT import SIGMA, _writers, campaign, extras_campaign  # noqa: E402,F401
 
-HEADER = HERE.parent / "example" / "analysis_root" / "HadronFileReader.h"
+HEADER = HERE.parent / "analysis_root" / "HadronFileReader.h"
 
 #: ROOT on macOS (Apple Silicon; Homebrew and conda-forge 6.36) cannot unwind a C++
 #: exception thrown from cling-JIT code, not even into a try/catch in an un-compiled macro:

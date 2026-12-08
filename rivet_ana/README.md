@@ -3,7 +3,7 @@
 This example shows how someone who has only the HepMC3 files analyses them with
 [Rivet](https://rivet.hepforge.org): no X-SCAPE and no `jetscape` package, just Rivet. The files
 come from a production's hadron files through
-[`../prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](../prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
+[`../prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
 
 To try it without a production: the Au+Au validation's run 1, its p+p reference PP19 and the
 π⁰ example are public on the OSDF as HepMC3 files (1.3 GB, no login needed), with js-contrib's
@@ -60,7 +60,7 @@ also work.
 
 This step runs in an environment with `jetscape` and `pyhepmc`: the production container, or
 the analysis environment plus `pip install pyhepmc`
-([`utils/analysis_env/README.md`](../../../../utils/analysis_env/README.md)). The `rivet`
+([`utils/analysis_env/README.md`](../env/README.md)). The `rivet`
 environment is not used here.
 
 ```bash

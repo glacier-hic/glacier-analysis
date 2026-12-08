@@ -49,7 +49,7 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-EX=$(cd "$HERE/../.." && pwd)                       # contribs/PyJetscape/example
+. "$HERE/../js_example.sh"                         # EX: js-contrib's example folder
 PROD=$EX/prod_AuAu_0_10_jet
 # the validated Au+Au tune of run 1 (analysis/AuAu-RHIC): MUSIC's grid +-13 fm; its <Liquefier> and
 # MUSIC_2 blocks are the two-leg chain's.  <Eloss><tStart> is not in it: 0.6 fm/c from the main XML

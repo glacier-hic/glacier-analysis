@@ -20,7 +20,9 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONTRIBS = os.path.normpath(os.path.join(HERE, "..", "..", "contribs"))
+sys.path.insert(0, os.path.join(HERE, "..", "analysis"))   # js_contrib_paths
+from js_contrib_paths import contribs_dir  # noqa: E402
+CONTRIBS = str(contribs_dir())                     # js-contrib's contribs
 PYJETSCAPE_PY = os.path.join(CONTRIBS, "PyJetscape", "python")
 VISUALIZATION = os.path.join(CONTRIBS, "Visualization")
 ROOT_EXPORT = os.path.join(CONTRIBS, "PyJetscape", "example", "prod_AuAu_0_10_jet", "root_export")

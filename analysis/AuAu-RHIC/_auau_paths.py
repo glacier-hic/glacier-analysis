@@ -14,7 +14,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent                 # analysis/AuAu-RHIC
 OO = ROOT.parent / "OO-RHIC"                            # analysis/OO-RHIC
-EXAMPLE = ROOT.parents[1]                               # contribs/PyJetscape/example
 RESULTS = ROOT / "results"
 DATA_DIR = ROOT / "data"
 REFS = ROOT / "refs"
@@ -23,3 +22,13 @@ for _d in (OO, ROOT):
     if str(_d) not in sys.path:
         sys.path.insert(0, str(_d))
 import _paths  # noqa: E402,F401  (analysis/OO-RHIC's own paths)
+
+
+def __getattr__(name):
+    """EXAMPLE: js-contrib's contribs/PyJetscape/example (js_contrib_paths), looked up when
+    used: the analyses live in js-analysis, the drivers and configs in js-contrib."""
+    if name == "EXAMPLE":
+        sys.path.insert(0, str(ROOT.parent))
+        from js_contrib_paths import example_dir
+        return example_dir()
+    raise AttributeError(name)

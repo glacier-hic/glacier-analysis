@@ -1,0 +1,49 @@
+# js-analysis
+
+The physics analyses of the [js-contrib](https://github.com/jhputschke/js-contrib) productions:
+R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, the C++ ROOT
+readers and the Rivet analyses. Split from js-contrib with its history (2026-12); it will
+become `glacier-analysis` when the project moves to the glacier-hic organization.
+
+The analyses only read production files, through js-contrib's readers (the `jetscape`
+package), so they need neither X-SCAPE nor a GPU, and they change at their own pace while
+js-contrib takes bug fixes only.
+
+| Folder | What |
+|---|---|
+| `analysis/` | the analyses by system and observable: `AuAu-RHIC`, `OO-RHIC`, `PbPb-LHC`, `zjet`, `jetcorr`, `bulk`, `dijet`, `liquefier-scan`, the wake scripts and notebooks |
+| `analysis_root/` | the C++ reader `HadronFileReader.h` and ROOT macros |
+| `rivet_ana/` | the Rivet analyses, on HepMC3 files from js-contrib's converter |
+| `env/` | the analysis environment: `setup_analysis_env.sh`, the requirement lists, `check_env.py` |
+| `tests/` | the analyses' tests |
+
+## Environment
+
+```bash
+env/setup_analysis_env.sh ~/.venvs/js_analysis                     # js-contrib cloned into the venv
+env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # or a checkout of yours
+```
+
+The readers come from js-contrib's PyJetscape (without its compiled core); `--help` lists the
+options (visualization, Pythia, FastHydro, OSDF/GCS access, a Jupyter kernel).
+
+## Where js-contrib is
+
+Most analyses only need the `jetscape` readers. The scripts that also make their input files
+(`AuAu-RHIC/run_validation.sh`, the `make_data.sh` scripts, `liquefier-scan/run_scan.sh`,
+`OO-RHIC/oo_bias.py`, ...) run js-contrib's drivers, found in its
+`contribs/PyJetscape/example` folder: `$JS_EXAMPLE`, else the installed `jetscape` package's
+(`analysis/js_contrib_paths.py`, `analysis/js_example.sh`).
+
+```bash
+export JS_EXAMPLE=~/JetScape/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+```
+
+## Tests
+
+```bash
+JS_EXAMPLE=<js-contrib>/contribs/PyJetscape/example python -m pytest tests
+```
+
+They also use js-contrib's test helpers (small synthetic production files), from the same
+js-contrib.

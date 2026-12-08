@@ -2,12 +2,12 @@
 
 A Python venv for people who get the files of a production and want to analyse or look at
 them, but don't run X-SCAPE. How to read the files in it, FastJet, ROOT and the notebooks:
-[`docs/README_analysis.md`](../../docs/README_analysis.md). It needs this js-contrib checkout and a Python ≥ 3.10. It
+[`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). It needs this js-contrib checkout and a Python ≥ 3.10. It
 doesn't need X-SCAPE, MUSIC, ROOT, conda or the compiled `pyjetscape_core`.
 
 **Or the container:** the production image carries the same packages (since 2026-10-28, not
 the `-slim` tags) and runs these analyses with Docker or Apptainer, without a GPU:
-[`README_Container_Usage.md`](../README_Container_Usage.md#3-analysis-only).
+[`README_Container_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md#3-analysis-only).
 
 ```bash
 git clone https://github.com/jhputschke/js-contrib.git
@@ -20,7 +20,7 @@ python utils/analysis_env/check_env.py /path/to/out  # opens every file in a pro
 **On a Mac** `python3` is often Apple's 3.9: pass a newer one,
 `./utils/analysis_env/setup_analysis_env.sh --python /opt/homebrew/bin/python3`. This venv is
 also the way to the **3D visualization** on a Mac: the xscape wheel has no PyVista, while this
-venv installs it by default ([`contribs/Visualization`](../../contribs/Visualization/README.md#environment);
+venv installs it by default ([`contribs/Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md#environment);
 tested on an M3 Max, 2026-10-29).
 
 | file | purpose |
@@ -39,17 +39,17 @@ tested on an M3 Max, 2026-10-29).
 | | files it reads |
 |---|---|
 | `jetscape.hadrons_h5` (`HadronFileReader`, `HadronFile`), `jetscape.particlize_h5`, `jetscape.showers` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, `<stem>.h5` |
-| [`run_h5toROOT.py`](../../contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
+| [`run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
 | the ROOT files, read with uproot (`uproot.open(...)["bulk_jet"].arrays()`) | `*_hadrons.root`, `campaign_*.root` |
-| [`jet_wake.ipynb`](../../contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file and its hadron files |
-| [`PyJetscape/example/analysis`](../../contribs/PyJetscape/example/analysis/README.md): `jet_edep_balance_check.py`, `wake_observables.py`, `wake_hadrons.py`, their notebooks, `tutorials/hadron_distributions.ipynb`, `tutorials/jet_fastjet*.ipynb` | a production directory |
-| [`Visualization`](../../contribs/Visualization/README.md): `hydro_jet_particles_pyvista.py`, `wake_pyvista.py` (`--movie`, `--vtk-dir`) | a pair file (+ its hadron files) |
+| [`jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file and its hadron files |
+| [`PyJetscape/example/analysis`](../analysis/README.md): `jet_edep_balance_check.py`, `wake_observables.py`, `wake_hadrons.py`, their notebooks, `tutorials/hadron_distributions.ipynb`, `tutorials/jet_fastjet*.ipynb` | a production directory |
+| [`Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md): `hydro_jet_particles_pyvista.py`, `wake_pyvista.py` (`--movie`, `--vtk-dir`) | a pair file (+ its hadron files) |
 
 **What doesn't work in it:** anything that runs X-SCAPE, i.e. `run_prod_jet.py`,
 `run_jobs.sh`, `hadronize.py`/`run_hadronize.py` (iSS and the Pythia fragmentation are in
 `pyjetscape_core`), and `hydro_pyvista.py`/`hydro_jet_pyvista.py` without `--file`, which
 evolve a live event. The ROOT macros and the C++ reader in
-[`analysis_root`](../../contribs/PyJetscape/example/analysis_root/README.md) need ROOT itself
+[`analysis_root`](../analysis_root/README.md) need ROOT itself
 ([With ROOT](#with-root)); the distributions of `hadron_distributions.C` are also in
 `analysis/tutorials/hadron_distributions.ipynb`.
 
@@ -75,9 +75,9 @@ the wheel's `PYTHIA8DATA` does not interfere. Rivet itself is not on PyPI: conda
 
 **Fallback and override: the container.** Where a by-hand install is not possible or not
 wanted, run the analysis in the production image
-([analysis only](../README_Container_Usage.md#3-analysis-only)); an image older than these
+([analysis only](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md#3-analysis-only)); an image older than these
 packages gets `pyhepmc` from a shared folder, installed once with the image's own Python
-([Python packages that are not in the image](../README_Container_Usage.md#23-python-packages-that-are-not-in-the-image)):
+([Python packages that are not in the image](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md#23-python-packages-that-are-not-in-the-image)):
 `pip install --target /work/pylib pyhepmc`, then `PYTHONPATH=/work/pylib:...`.
 
 Check: `python -c "from jetscape.decays import Decayer; print(Decayer('standard').info())"`
@@ -97,7 +97,7 @@ Check: `python -c "from jetscape.decays import Decayer; print(Decayer('standard'
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env with ROOT ([With ROOT](#with-root)). On an existing venv, it switches this on. |
 | `--no-viz` | skip `requirements_viz.txt` (pyvista/vtk/ffmpeg: ~0.6 GB of the ~1.6 GB) |
 | `--no-pythia` | skip `requirements_pythia.txt` (Pythia 8, `pythia8mc`) |
-| `--with-fasthydro` | also install [FastHydro](../../contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_AuAu_0_10_jet` files**; the visualization falls back to `jetscape.showers` without it. The FastHydro solver also needs `pip install torch`. |
+| `--with-fasthydro` | also install [FastHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_AuAu_0_10_jet` files**; the visualization falls back to `jetscape.showers` without it. The FastHydro solver also needs `pip install torch`. |
 | `--with-gcs` | also install the Google Cloud Storage interfaces, `requirements_gcs.txt`: gcsfs (`gs://` URLs for fsspec, h5py and uproot) and Google's `google-cloud-storage` client |
 | `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs for fsspec, h5py and uproot) is in `requirements.txt` since 2026-11 |
 | `--eos-table PATH` | copy MUSIC's hotQCD tables from `PATH` (an `EOS/hotQCD` directory of a MUSIC or X-SCAPE build, or one of its `.dat` files) instead of downloading them; a table not found there is downloaded |
@@ -247,7 +247,7 @@ fs.get("BUCKET/campaign/*_particlize.h5", "out/")         # HadronFileReader nee
 
 The command-line tools do the same: `gcloud storage cp -r gs://BUCKET/campaign out/`, and
 `pelican object get osdf:///NAMESPACE/campaign/FILE out/`.
-[`utils/remote_transfer`](../remote_transfer/README.md) has two command-line tools for
+[`utils/remote_transfer`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/README.md) has two command-line tools for
 whole production directories, single files or patterns: `js_gcs.py` for a GCS bucket (with
 a service-account key) and `js_osdf.py` for a Pelican/OSDF namespace (pelicanfs, with a
 token). Both pick files by kind (`--what pair|h5|root|all`), skip the files already there,

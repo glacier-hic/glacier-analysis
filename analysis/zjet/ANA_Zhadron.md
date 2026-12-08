@@ -25,9 +25,9 @@ below; the repository's `../runs/zjet_test/figures/` is git-ignored for the same
 
 100 jobs × 96 events = 4 hydro backgrounds × 6 p̂T windows × 4 Z's per job, 400 backgrounds;
 ~35 GB. The pp reference is `run_prod_vacuum.py --events 12000 --seed 900001 --campaign zjet_pp
-… --n-frag 40 --eta-max 2.6 --no-x` (the command in [`utils/zjet/README.md`](../../../../../utils/zjet/README.md#pp-reference)),
+… --n-frag 40 --eta-max 2.6 --no-x` (the command in [`utils/zjet/README.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/zjet/README.md#pp-reference)),
 minutes on any CPU. What the stored hadrons are (η and Σ⁰ stable in the bulk, no weak decays):
-the "Read first" note of [`docs/Plans/PLAN_ZJET_CMS10x.md`](../../../../../docs/Plans/PLAN_ZJET_CMS10x.md).
+the "Read first" note of [`docs/Plans/PLAN_ZJET_CMS10x.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_ZJET_CMS10x.md).
 
 **No `/data/zjet_pp` yet (on the GB10): `vacuum_all/`.** Until the 40-fragmentation pp reference
 is made, `../runs/zjet_test/data/vacuum_all/` (`cd test && ./make_data.sh vacuum_all`, ~8 min on
@@ -209,7 +209,7 @@ per campaign file and ~100 MB per campaign (estimated), against the campaign's ~
 ## Extra hard scatterings
 
 Productions with `run_prod_jet.py --extra-hard`
-([`docs/Plans/PLAN_multi_hard.md`](../../../../../docs/Plans/PLAN_multi_hard.md)) also have the
+([`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md)) also have the
 event's other hard scatterings above p₀: their hadrons are in `<stem>_hadrons_extra_frag.h5`
 (ROOT: the `extra_frag` ntuple), `jet_frag` stays the trigger's. **The extras belong to the
 event, not to the trigger**, so with an `extra_frag` file both map steps (`mix.py`'s
@@ -254,7 +254,7 @@ mkdir -p $ANA/logs
 ```
 
 - **Python**: numpy, h5py, PyYAML, matplotlib, hdf5plugin (the files' Blosc filter), and for
-  route B uproot and awkward: the venv of [`utils/analysis_env`](../../../../../utils/analysis_env/README.md),
+  route B uproot and awkward: the venv of [`utils/analysis_env`](../../env/README.md),
   or the conda env `js_fno` on the GB10. The scripts find `jetscape` in the checkout.
 - **ROOT ≥ 6.34** (route B; RNTuple) with `root-config` on `PATH`.
 - **CMS's HEPData record** (once, into `../runs/hepdata/`, git-ignored, shared by every run):

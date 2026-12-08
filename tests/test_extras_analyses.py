@@ -24,8 +24,8 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent
-ANALYSIS = HERE.parent / "example" / "analysis"
-sys.path.insert(0, str(HERE.parent / "python"))
+ANALYSIS = HERE.parent / "analysis"
+from js_contrib_paths import pyjetscape_dir  # noqa: E402
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ANALYSIS))                                   # jetcorr
 sys.path.insert(0, str(ANALYSIS / "zjet"))
@@ -149,7 +149,7 @@ def test_wake_iso_noise_takes_the_extras(prods):
 
 # ── the jet map step ─────────────────────────────────────────────────────────────
 def _map(src, out, *args):
-    env = dict(os.environ, PYTHONPATH=str(HERE.parent / "python"))
+    env = dict(os.environ, PYTHONPATH=str(pyjetscape_dir() / "python"))
     return subprocess.run([sys.executable, str(ANALYSIS / "zjet" / "zjet_jets_map.py"), src,
                            str(out), "--samples", "2", *args], capture_output=True, text=True,
                           env=env)
@@ -202,7 +202,7 @@ def test_jets_qa_takes_b_with_the_extras(prods, tmp_path):
     pytest.importorskip("fastjet")
     pytest.importorskip("uproot")
     pytest.importorskip("matplotlib")
-    env = dict(os.environ, PYTHONPATH=str(HERE.parent / "python"))
+    env = dict(os.environ, PYTHONPATH=str(pyjetscape_dir() / "python"))
     out = {}
     for name, stem in (("on", prods["x"]), ("no", prods["n"])):
         assert _map(os.path.dirname(stem), tmp_path / name).returncode == 0

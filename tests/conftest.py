@@ -1,0 +1,16 @@
+"""js-analysis tests: the analysis folders on sys.path, and js-contrib's jetscape package and test
+helpers (extras_campaign.py, test_particlize_h5.py, which make small synthetic production
+files) from the js-contrib that analysis/js_contrib_paths.py finds: $JS_EXAMPLE's, else the
+installed jetscape's."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+
+from js_contrib_paths import pyjetscape_dir  # noqa: E402
+
+for _d in (pyjetscape_dir() / "python", pyjetscape_dir() / "tests"):
+    if _d.is_dir() and str(_d) not in sys.path:
+        sys.path.append(str(_d))

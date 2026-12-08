@@ -28,6 +28,10 @@
 #   --no-eos             neither download nor copy them (no e -> T: the visualization uses a
 #                        conformal EoS, jet_wake.ipynb skips the contours, analysis/wake_*.py
 #                        need --eos)
+#   --js-contrib DIR     the js-contrib whose PyJetscape (the readers) and FastHydro are
+#                        installed: a checkout, or an X-SCAPE tree's external_packages/js-contrib
+#                        (default: $JS_CONTRIB; else a clone of js-contrib at $JS_CONTRIB_REF,
+#                        default main, kept in VENV_DIR/src/js-contrib)
 #   --kernel NAME        also register a Jupyter kernel NAME for this venv (in ~/.local)
 #   --check DIR          after installing, open the production files in DIR (check_env.py)
 #   -h, --help           this text
@@ -37,9 +41,9 @@
 # is then False, and everything that reads files works.
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONTRIBS="$(cd "$HERE/../../contribs" && pwd)"      # utils/analysis_env -> contribs
-PYJETSCAPE="$CONTRIBS/PyJetscape"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # js-analysis/env
+JSC_DIR="${JS_CONTRIB:-}"                               # js-contrib: --js-contrib, $JS_CONTRIB
+JSC_REF="${JS_CONTRIB_REF:-main}"                       # or a clone at this ref
 
 VENV="$HOME/.venvs/js_analysis"
 PY=python3
@@ -71,6 +75,7 @@ while [ $# -gt 0 ]; do
         --with-pelican)    PELICAN=1; shift ;;   # the default; old command lines
         --eos-table)       EOS=copy; EOS_SRC="${2:?--eos-table needs a path}"; shift 2 ;;
         --no-eos)          EOS=none; shift ;;
+        --js-contrib)      JSC_DIR="${2:?--js-contrib needs a directory}"; shift 2 ;;
         --kernel)          KERNEL="${2:?--kernel needs a name}"; shift 2 ;;
         --check)           CHECK_DIR="${2:?--check needs a directory}"; shift 2 ;;
         -h|--help)         usage; exit 0 ;;
@@ -110,6 +115,21 @@ if [ "$SYSSITE" = 1 ]; then
     echo "    it sees the site-packages of the Python in $base"
 fi
 VPY="$VENV/bin/python"
+
+# ── js-contrib (the readers come from its PyJetscape) ───────────────────────────────────
+if [ -z "$JSC_DIR" ]; then
+    JSC_DIR="$VENV/src/js-contrib"
+    if [ ! -d "$JSC_DIR/.git" ]; then
+        echo "==> cloning js-contrib into $JSC_DIR"
+        git clone -q https://github.com/jhputschke/js-contrib.git "$JSC_DIR"
+    fi
+    git -C "$JSC_DIR" fetch -q --tags origin
+    git -C "$JSC_DIR" checkout -q "$JSC_REF"
+    git -C "$JSC_DIR" merge -q --ff-only "origin/$JSC_REF" 2>/dev/null || true   # a branch
+    echo "    js-contrib at $JSC_REF ($(git -C "$JSC_DIR" rev-parse --short HEAD))"
+fi
+CONTRIBS="$(cd "$JSC_DIR/contribs" && pwd)" || die "$JSC_DIR is not a js-contrib checkout"
+PYJETSCAPE="$CONTRIBS/PyJetscape"
 
 pip_install() {
     if [ "$USE_UV" = 1 ]; then uv pip install --python "$VPY" "$@"

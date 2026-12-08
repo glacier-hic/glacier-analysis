@@ -3,21 +3,21 @@
 Per event charged multiplicity, mean transverse momentum and two-particle flow with an η gap,
 for the whole event, its parts and the paired difference to the jet-free background; class
 averages with jackknife errors. This is the minimal set of
-[`PLAN_multi_hard.md`](../../../../../docs/Plans/PLAN_multi_hard.md) (D15, §3.10), enough for
+[`PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md) (D15, §3.10), enough for
 its check V5: what the extra hard scatterings (and the trigger's wake) do to Nch, [p_T] and
 v_n{2}, in Pb+Pb, Au+Au, O+O, Ne+Ne and minimum-bias files. How to produce those files and
-what the extras are: [`docs/README_extra_hard.md`](../../../../../docs/README_extra_hard.md).
+what the extras are: [`docs/README_extra_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_extra_hard.md).
 
 > [!WARNING]
 > **Work in progress.** The analysis scripts and notebooks described here are work in progress
 > and need further vetting; they are meant mainly as examples of how to use the simulation
-> outputs. See the [note on the analyses](../../../../../docs/README_analysis.md).
+> outputs. See the [note on the analyses](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md).
 
 | file | |
 |---|---|
 | [`flow.py`](flow.py) | the library: `Cuts`, `event_table(reader, cuts)`, `select(...)`, `class_averages(table, mask)`; the definitions are in its docstring |
 | [`bulk_obs.py`](bulk_obs.py) | the command line: a table per N_coll class, `--out` (.json / .npz), `--table` (per-event .npz), `--workers` (processes) |
-| [`../../../tests/test_bulk_flow.py`](../../../tests/test_bulk_flow.py) | synthetic events with an imposed v₂, v₃ and [p_T] spread |
+| [`../../../tests/test_bulk_flow.py`](../../tests/test_bulk_flow.py) | synthetic events with an imposed v₂, v₃ and [p_T] spread |
 | [`extra_hard_hists.py`](extra_hard_hists.py) | one pass over a minimum-bias extras campaign (`--prod`, default `~/prod/PbPb_0_10_v2x`): per event η, φ, φ − Ψ₂ and p_T of the charged hadrons, anti-kT R = 0.4 jets without subtraction (charged and all hadrons), the extras' scatterings and initiators, and the sums of v₂(p_T) (ALICE's v₂{2, |Δη| > 1}, |Δη| > 1.5, and relative to the background's Ψ₂), for bulk, bulk + wakes and bulk + extras → `../runs/pbpb_extra_hard/data/extra_hard_hists.npz` (`--out`); `--workers` (default 12) processes on contiguous event ranges, about `--chunks-per-worker` (4) per process, the same output as one range per file (`0`); 1,000 Pb+Pb events × 40 oversamples: 302 s with 20 workers on the GB10 |
 | [`extra_hard_bulk_jets.ipynb`](extra_hard_bulk_jets.ipynb) | its figures and ratios, jackknife over the hydro backgrounds (numpy + matplotlib); §5 v₂(p_T) of 0–5 % and 5–10 % (N_coll halves) against ALICE v₂{2, \|Δη\| > 1} (1804.02944) and CMS v₂{SP} to 100 GeV (1702.00630) |
 | [`v2pt.py`](v2pt.py) | v₂(p_T) from those sums (`estimator`, the event-plane `resolution`, `ncoll_classes`) and the HEPData tables (`alice`, `cms`) |

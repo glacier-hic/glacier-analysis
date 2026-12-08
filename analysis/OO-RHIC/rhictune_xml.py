@@ -25,7 +25,9 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-CONFIG = Path(__file__).resolve().parents[2] / "config"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # analysis: js_contrib_paths
+from js_contrib_paths import example_dir  # noqa: E402
+CONFIG = example_dir() / "config"                              # js-contrib's configs
 OO = CONFIG / "OO_MCGlauber_MUSIC_isr_rhictune.xml"
 PP = CONFIG / "pp200_isr_rhictune.xml"
 #: the only elements in which the p+p file differs from the O+O file: path -> p+p value
