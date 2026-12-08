@@ -93,6 +93,9 @@ esac
 DECAYS=(--line "111:mayDecay = on" --line "221:mayDecay = on" --line "ParticleDecays:limitTau0 = on"
         --line "ParticleDecays:tau0Max = 10.0")
 run() { echo "+ $*"; [ $DRY = 1 ] || "$@"; }
+# where a part writes its job command lines: DIR/commands.txt, in a dry run a temporary file
+TMPC=$(mktemp -d); trap 'rm -rf "$TMPC"' EXIT
+cmdfile() { if [ $DRY = 1 ]; then echo "$TMPC/$(echo "$1" | tr / _).txt"; else echo "$1/commands.txt"; fi; }
 count() { local n=$1; [ -n "$NJOBS" ] && [ "$NJOBS" -lt $((n - FIRST)) ] && n=$((FIRST + NJOBS)); echo $((n - FIRST)); }
 # run the command lines of FILE (one job each, already quoted), N at a time; each job writes its own log
 parallel() { local file=$1 n=$2
@@ -105,7 +108,7 @@ parallel() { local file=$1 n=$2
 auau() {   # part njobs events first_seed reuse windows [outdir]
   local part=$1 n=$2 ev=$3 seed0=$4 reuse=$5 win=$6 dir=${7:-$OUT/$RUN1/$1}
   local nj; nj=$(count "$n"); [ "$nj" -gt 0 ] || return 0
-  mkdir -p "$dir"
+  [ $DRY = 1 ] || mkdir -p "$dir"
   local nfrag_aa=(); [ "$NFRAG" = 1 ] || nfrag_aa=(--n-frag "$NFRAG")   # default: the command as run 1's
   ( cd "$EX/prod_AuAu_0_10_jet"
     export PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed OMP_NUM_THREADS=3
@@ -117,7 +120,7 @@ auau() {   # part njobs events first_seed reuse windows [outdir]
 pp19() {   # tag njobs events first_seed windows [outdir]
   local tag=$1 n=$2 ev=$3 seed0=$4 win=$5 dir=${6:-$OUT/pp19/$1}
   local nj; nj=$(count "$n"); [ "$nj" -gt 0 ] || return 0
-  mkdir -p "$dir"
+  [ $DRY = 1 ] || mkdir -p "$dir"
   local s
   for s in $(seq $((seed0 + FIRST)) $((seed0 + FIRST + nj - 1))); do
     [ -f "$dir/vacuum_jet_seed$s.json" ] && continue
@@ -127,13 +130,13 @@ pp19() {   # tag njobs events first_seed windows [outdir]
       --seed-registry none --outdir "$dir" --workdir "$dir/work/$s" ${build[@]+"${build[@]}"} \
       ${extra[@]+"${extra[@]}"}
     printf '> %q 2>&1 # %s\n' "$dir/vacuum_jet_seed$s.log" "$s"
-  done > "$dir/commands.txt"
-  parallel "$dir/commands.txt" "$J_PP"
+  done > "$(cmdfile "$dir")"
+  parallel "$(cmdfile "$dir")" "$J_PP"
 }
 pythia() {   # tune njobs events first_seed [outdir]
   local tune=$1 n=$2 ev=$3 seed0=$4 dir=${5:-$OUT/pythia/pythia8_$1_icdecays}
   local nj; nj=$(count "$n"); [ "$nj" -gt 0 ] || return 0
-  mkdir -p "$dir"
+  [ $DRY = 1 ] || mkdir -p "$dir"
   local s stem
   for s in $(seq $((seed0 + FIRST)) $((seed0 + FIRST + nj - 1))); do
     stem="$dir/pythia8_${tune}_icdecays_seed${s}_hadrons_jet_frag"
@@ -141,8 +144,8 @@ pythia() {   # tune njobs events first_seed [outdir]
     printf '%q ' python "$HERE/refs/pythia_ref.py" --tune "$tune" --events "$ev" --seed "$s" --out "$stem.h5" \
       "${DECAYS[@]}"
     printf '> %q 2>&1 # %s\n' "$stem.log" "$s"
-  done > "$dir/commands.txt"
-  parallel "$dir/commands.txt" "$J_PP"
+  done > "$(cmdfile "$dir")"
+  parallel "$(cmdfile "$dir")" "$J_PP"
 }
 
 expanded=()

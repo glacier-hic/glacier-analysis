@@ -69,12 +69,14 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LFT = os.path.normpath(os.path.join(HERE, "..", "..", "liquefier_frame_test"))
 ANA = os.path.normpath(os.path.join(HERE, ".."))
-PYJ = os.path.normpath(os.path.join(HERE, "..", "..", "..", "python"))      # the jetscape package
-for p in (LFT, ANA) + ((PYJ,) if os.path.isdir(os.path.join(PYJ, "jetscape")) else ()):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+if ANA not in sys.path:
+    sys.path.insert(0, ANA)
+from js_contrib_paths import example_dir  # noqa: E402  (js-contrib's example folder)
+
+LFT = str(example_dir() / "liquefier_frame_test")   # smooth_cf.py, frame_summary.py (js-contrib's)
+if LFT not in sys.path:
+    sys.path.insert(0, LFT)
 
 PROF_TAUS = (2.0, 4.0, 8.0)
 ETA_WIDE = 2.5            # |eta_s - y_gun| window of the wake's E, Pz and energy centroid

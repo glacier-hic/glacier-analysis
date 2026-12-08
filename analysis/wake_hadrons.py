@@ -357,7 +357,7 @@ def axis_of(ini):
 def last_frame_hot(pair, n_ev, eos_path):
     """Per event (jet, bg): the hottest cell of each leg's last stored frame [GeV/fm^3] and
     e_fo, from the pair file -- the test of wake_observables.py. None without a pair file."""
-    if not pair or not os.path.exists(pair):
+    if not pair or not os.path.isfile(pair):       # --particlize-only campaigns: no pair file
         return None
     eos = EoS(eos_path)
     with h5py.File(pair, "r") as f:
@@ -581,7 +581,7 @@ def main(argv=None):
         wo.update(wake_obs_flags(p))
     with h5py.File(f"{stems[0]}_particlize.h5", "r") as pf:
         pair = os.path.join(os.path.dirname(stems[0]), str(pf.attrs.get("pair_file", "")))
-    attrs = h5py.File(pair, "r").attrs if os.path.exists(pair) else {}
+    attrs = h5py.File(pair, "r").attrs if os.path.isfile(pair) else {}
     eos_path = find_eos(dict(attrs), args.eos) if attrs else ""
 
     with h5py.File(f"{stems[0]}_hadrons_{TAG_OF['jet']}.h5", "r") as f0:

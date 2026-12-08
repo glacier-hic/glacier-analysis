@@ -16,6 +16,7 @@ import glob
 import importlib
 import os
 import platform
+import re
 import subprocess
 import sys
 
@@ -182,7 +183,10 @@ def check_dir(d):
     import hdf5plugin  # noqa: F401
 
     h5 = sorted(glob.glob(os.path.join(d, "*.h5")))
-    pairs = [p for p in h5 if not p.endswith(SUFFIXES)]
+    # a pair file is <stem>.h5: not a hadron file of any tag (_primary, extra_frag, the 2+1D wake's
+    # moment legs _m1p, ...), not a particlize file
+    pairs = [p for p in h5 if not p.endswith(SUFFIXES) and "_hadrons_" not in os.path.basename(p)
+             and not re.search(r"_m\d[a-z]?\.h5$", p)]
     for p in pairs:
         try:
             with h5py.File(p, "r") as f:
@@ -195,15 +199,15 @@ def check_dir(d):
     if not pairs:
         warn("no pair files (<stem>.h5)")
 
-    if glob.glob(os.path.join(d, "*_particlize.h5")):
-        try:
+    if glob.glob(os.path.join(d, "*_particlize.h5")) or glob.glob(os.path.join(d, "*_hadrons_*.h5")):
+        try:                            # with particlize files, or hadrons made in the job
             from jetscape.hadrons_h5 import HadronFileReader
             with HadronFileReader(d) as r:
                 ok(f"HadronFileReader: {r.n_files} files, {r.n_events} events, tags {r.tags()}")
         except Exception as exc:  # noqa: BLE001
             fail(f"HadronFileReader: {exc}")
     else:
-        warn("no *_particlize.h5 (hadron-level files)")
+        warn("no *_particlize.h5 or *_hadrons_*.h5 (hadron-level files)")
 
     import uproot
     for p in sorted(glob.glob(os.path.join(d, "*.root"))):

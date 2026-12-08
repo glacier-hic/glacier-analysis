@@ -3,7 +3,7 @@
 
 X-SCAPE selects centrality on the impact parameter only (MCGlauberWrapper samples b on
 [b_min, b_max] with P(b) ~ b; cenMin/cenMax are ignored, see the <MCGlauber> comment of
-../../config/PbPb_0_30_ZJet.xml).  This runs the standalone 3dMCGlb.e of an X-SCAPE build with
+js-contrib's config/PbPb_0_30_ZJet.xml).  This runs the standalone 3dMCGlb.e of an X-SCAPE build with
 the XML's <MCGlauber> settings on top of the build's mcglauber.input, minimum bias (b < 20 fm,
 only the event summary), and compares:
 * the model's own sigma_inel (from the b distribution: every b below ~10 fm collides, so
@@ -13,7 +13,7 @@ only the event summary), and compares:
   standalone code's own centrality cut), N_part, N_coll and a two-component mix.
 
     python centrality_check.py                       # PbPb_0_30_ZJet.xml, 4 x 50,000 events
-    python centrality_check.py --xml ../../config/PbPb_0_10_jet.xml --percent 10
+    python centrality_check.py --xml $JS_EXAMPLE/config/PbPb_0_10_jet.xml --percent 10
 
 ~8 min on the GB10 for 200,000 events (4 processes); output in data/glauber_mb/
 (summary.txt)."""
@@ -22,6 +22,7 @@ import glob
 import os
 import re
 import subprocess
+import sys
 
 import numpy as np
 
@@ -33,6 +34,9 @@ except (ImportError, FileNotFoundError):
     BUILD = os.path.join(os.environ.get("XSCAPE", os.path.normpath(os.path.join(HERE, *[".."] * 8))),
                          "build_gpu")
 RUNS = os.path.join(HERE, "..", "..", "runs")   # jetcorr.runs.RUNS
+sys.path.insert(0, os.path.join(HERE, "..", ".."))   # analysis/: js_contrib_paths
+from js_contrib_paths import example_dir  # noqa: E402  (js-contrib's example folder)
+CONFIG = example_dir() / "config"
 
 
 def make_input(xml, base, path):
@@ -62,7 +66,8 @@ def make_input(xml, base, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--xml", default=os.path.join(HERE, "..", "..", "..", "config", "PbPb_0_30_ZJet.xml"))
+    ap.add_argument("--xml", default=str(CONFIG / "PbPb_0_30_ZJet.xml"),
+                    help="the user XML (default: js-contrib's config/PbPb_0_30_ZJet.xml)")
     ap.add_argument("--percent", type=float, default=30.0, help="the class the XML's b_max means")
     ap.add_argument("--build", default=BUILD)
     ap.add_argument("--events", type=int, default=50000, help="per seed")

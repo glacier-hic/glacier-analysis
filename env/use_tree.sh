@@ -3,8 +3,9 @@
 #   conda activate js_fno                                   # the env the tree was built in
 #   source ~/JetScape/js-analysis/env/use_tree.sh ~/JetScape/X-SCAPE [BUILD_DIR]
 #
-# A source build's environment does not install the jetscape package: this points the
-# current shell at one tree's js-contrib, the readers and the drivers the analyses use:
+# A source build's install script installs its tree's jetscape package (editable) into the env;
+# this overrides it for the current shell, with one tree's js-contrib (another tree, a glacier
+# tree, a worktree): the readers and the drivers the analyses use:
 #   PYTHONPATH      += <tree>/external_packages/js-contrib/contribs/{PyJetscape,FastHydro}/python
 #   JS_EXAMPLE       = <tree>/external_packages/js-contrib/contribs/PyJetscape/example
 #   JETSCAPE_BUILD   = BUILD_DIR, default <tree>/build_gpu
@@ -25,15 +26,15 @@ _jsa_jsc="$_jsa_tree/external_packages/js-contrib/contribs"
 
 # drop the python/ folders of a tree set before, then put this tree's first
 _jsa_clean=""
-_jsa_old_ifs=$IFS; IFS=:
-for _jsa_p in ${PYTHONPATH:-}; do
+while IFS= read -r _jsa_p; do                    # one path per line: the same in bash and zsh
     case "$_jsa_p" in
         */external_packages/js-contrib/contribs/PyJetscape/python|*/external_packages/js-contrib/contribs/FastHydro/python) ;;
         "") ;;
         *) _jsa_clean="${_jsa_clean:+$_jsa_clean:}$_jsa_p" ;;
     esac
-done
-IFS=$_jsa_old_ifs
+done <<_JSA_EOF
+$(printf '%s\n' "${PYTHONPATH:-}" | tr ':' '\n')
+_JSA_EOF
 export PYTHONPATH="$_jsa_jsc/PyJetscape/python:$_jsa_jsc/FastHydro/python${_jsa_clean:+:$_jsa_clean}"
 export JS_EXAMPLE="$_jsa_jsc/PyJetscape/example"
 export JETSCAPE_BUILD="${2:-$_jsa_tree/build_gpu}"
