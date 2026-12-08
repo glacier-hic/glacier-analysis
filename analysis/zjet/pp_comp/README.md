@@ -1,6 +1,6 @@
 # pp_comp: the campaign's pp reference against JETSCAPE's PP19 tune
 
-The Z+jet campaigns' pp reference (`run_prod_vacuum.py` with `../../../config/PbPb_0_30_ZJet.xml`,
+The Z+jet campaigns' pp reference (`run_prod_vacuum.py` with js-contrib's `config/PbPb_0_30_ZJet.xml`,
 [utils/zjet/README.md](https://github.com/jhputschke/js-contrib/blob/main/utils/zjet/README.md) "pp reference") against JETSCAPE's
 pp tune PP19 ([arXiv:1910.05481](https://arxiv.org/abs/1910.05481), Table I and §II.E), both in
 CMS's pp Z–hadron (2507.09307) and Z+jet (1702.01060) observables and against each other.
@@ -18,7 +18,7 @@ PP19 and the campaign's pp differ in **Matter's Q0 alone**:
 | Matter Q_ini | 0.5 p_T (`vir_factor` 0.25) | the main XML's 0.25 | the same |
 | Λ_QCD | 0.2 GeV | the main XML's 0.2 | the same |
 | **Matter Q0** | **1 GeV** | **2 GeV** (the Matter → LBT handover of the Pb+Pb runs) | **1.0** |
-| hadronization | Colored and Colorless (the JETSCAPE repo's PP19 file: Colorless) | Colorless | Colorless, `../../../config/hadronize.xml` |
+| hadronization | Colored and Colorless (the JETSCAPE repo's PP19 file: Colorless) | Colorless | Colorless, js-contrib's `config/hadronize.xml` |
 | decays | cτ < 1 cm | `tau0Max` 10 mm | the same |
 
 Colored hadronization is left out (2026-10-19 decision): the tune does not require it.

@@ -35,7 +35,7 @@ Z–hadron wake, CMS 2507.09307) and [`ANA_Zjet.md`](zjet/ANA_Zjet.md) (Z+jet, C
 | `runs/<run>/` | `data/` and `figures/` of each campaign or test set (git-ignored) |
 
 Everything here runs without X-SCAPE, in the venv of
-[`utils/analysis_env`](../env/README.md).
+[`env/`](../env/README.md).
 
 Both scripts read the pair files that `run_prod_jet.py` writes (`<stem>.h5`), and the fix
 script also reads the `<stem>_particlize.h5` next to each one.
@@ -55,7 +55,7 @@ script also reads the `<stem>_particlize.h5` next to each one.
 > would report differences.
 
 The balance was first checked in §11 of
-[`../prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb); that is where
+js-contrib's [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb); that is where
 the bug was found. The notebook works one event at a time, and the scripts do the same checks
 for a whole production.
 
@@ -187,7 +187,7 @@ python jet_edep_balance_check.py DIR/*_[0-9][0-9][0-9][0-9].h5    # has it the b
 python fix_lbt_double_counting.py DIR                              # what would change
 python fix_lbt_double_counting.py DIR --apply
 python jet_edep_balance_check.py DIR/*_[0-9][0-9][0-9][0-9].h5    # now 0 double-counted
-cd ../prod_AuAu_0_10_jet && python hadronize.py DIR/<stem>_particlize.h5 ...
+cd $JS_EXAMPLE/prod_AuAu_0_10_jet && python hadronize.py DIR/<stem>_particlize.h5 ...
 ```
 
 After a repair, only `jet_frag` changes. `bulk_jet` and `bulk_bg` come from the surfaces, so
@@ -468,7 +468,7 @@ cut removes them.
 ## 8. In ROOT: [`../analysis_root`](../analysis_root/README.md)
 
 The ROOT analyses of the files of
-[`../prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) have their
+js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) have their
 own folder: `HadronFileReader.h`, a C++ reader that returns an event's background,
 background + deposition and whole jet event as vectors of hadrons; `read_hadrons.C`, an
 example; and `hadron_distributions.C`, the η, φ and pT distributions of every source and of

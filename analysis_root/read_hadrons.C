@@ -1,4 +1,4 @@
-// example/analysis_root/read_hadrons.C
+// analysis_root/read_hadrons.C
 //
 // HadronFileReader.h by example: a loop over the events and oversamples of a campaign
 // converted to ROOT (prod_AuAu_0_10_jet/run_h5toROOT.py), with the hadrons of each

@@ -2,7 +2,7 @@
 
 **Model results, not vetted.** Does X-SCAPE's Colorless close-pair shift (CPS) change the LHC R<sub>AA</sub>, as
 it does at RHIC? arXiv:2204.01163 (App. C) says the shift leaves single hadrons unchanged; the Au+Au 200 GeV
-study (branch `oo_rhic_run`, `analysis/OO-RHIC/hadronization/`) finds it lowers the hadron R<sub>AA</sub> 4–5× and
+study (the folder `hadronization/` of `analysis/OO-RHIC` on js-contrib's branch `oo_rhic_run`) finds it lowers the hadron R<sub>AA</sub> 4–5× and
 the charged-jet R<sub>AA</sub> 2.5–3.3×. This folder runs the same comparison on the paper's 2+1D chain at the LHC,
 for charged hadrons, charged jets and full jets, against CMS, ALICE and ATLAS. Its companion,
 `pbpb_validation.ipynb`, shows only the default (Colorless with the shift) as a physics check of the 2+1D AA22
@@ -22,10 +22,10 @@ source (its executed copy git-ignored in `results/`).
 | events | 900 × 280 = 252,000 | 50 × 8,400 = 420,000 |
 
 ```bash
-cd prod_AuAu_0_10_jet
+cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
 PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_AuAu_0_10/run_jobs.sh -j 12 --mps \
   900 280 1100001 OUT/aa --reuse 28 --pthat-bins 5-7,7-10,...,280-400 --user-xml ../config/PbPb_SIMS_2d_AA22.xml --fs-gpu \
-  --parton-ymax 1 --parton-y-mode any --hadronize-xml ../analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml \
+  --parton-ymax 1 --parton-y-mode any --hadronize-xml <js-analysis>/analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml \
   --eta-max 1.5 --seed-registry none --no-bulk-hadrons --decay-level legacy
 python run_prod_vacuum.py --events 8400 --seed S --user-xml ../config/pp19_5020.xml --pthat-bins ... \
   --parton-ymax 1 --parton-y-mode any --hadronize-xml ... --eta-max 1.5 --decay-level legacy --outdir OUT/pp

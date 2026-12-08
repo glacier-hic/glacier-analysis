@@ -49,7 +49,7 @@ reduce it.
 
 | file | |
 |---|---|
-| `make_xml.py` | a variant of the campaign XML (`../../../config/PbPb_0_30_ZJet.xml`) with one leaf changed in the text (comments and layout kept); the leaf's tag must occur once (`tau_delay`, `e_threshold`; not `alphas`); `--line "KEY = VALUE"` changes one line of PythiaGun's `<LinesToRead>` (`PartonLevel:MPI = off`) |
+| `make_xml.py` | a variant of the campaign XML (js-contrib's `config/PbPb_0_30_ZJet.xml`) with one leaf changed in the text (comments and layout kept); the leaf's tag must occur once (`tau_delay`, `e_threshold`; not `alphas`); `--line "KEY = VALUE"` changes one line of PythiaGun's `<LinesToRead>` (`PartonLevel:MPI = off`) |
 | `check_settings.py` | two XMLs differ in the allowed setting(s) alone: the variant XMLs against the campaign's, the job XMLs value against baseline |
 | `check_pairing.py` | two same-seed jet files share events, partons and droplets (`--level jets`), events and initiators (`events`), or only the hydro backgrounds (`backgrounds`: other Pythia settings) |
 | `make_data.sh` | `xml`, `prod` (then `check`), `check`, `pools`, `compare`, `pp` (a `VARIANT`'s pp reference), `iso`, or `all`; several steps in one call |

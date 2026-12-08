@@ -1,7 +1,7 @@
-// example/analysis_root/common/AnaCommon.h
+// analysis_root/common/AnaCommon.h
 //
 // What the C++ map steps of every hadron-correlation analysis share (zjet/, later dijet/), the
-// C++ mirror of example/analysis/jetcorr: the binning (numpy's conventions, so that the C++
+// C++ mirror of analysis/jetcorr: the binning (numpy's conventions, so that the C++
 // and Python map steps bin every track alike), angles, the portable random choices
 // (jetcorr.keys), the event weights and background ids (jetcorr.weights), the outputs'
 // bookkeeping records (jetcorr.mapio: file_info, run_info), and the command line.  Nothing

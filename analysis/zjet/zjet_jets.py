@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Z+jet against CMS 1702.01060 (HEPData ins1512112): the final stage of the jets of a Pb+Pb and a
-pp sample, from either map step (example/analysis_root/zjet/zjets or zjet_jets_map.py).
+pp sample, from either map step (analysis_root/zjet/zjets or zjet_jets_map.py).
 
     python zjet_jets.py --pbpb data/jets_cxx/pbpb_campaign --pp data/jets_cxx/vacuum_all
     python zjet_jets.py ... --tag _c00 --blocks 100 [--n-mixed 40] [--n-nearest 20]

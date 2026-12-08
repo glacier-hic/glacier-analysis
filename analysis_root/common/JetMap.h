@@ -1,6 +1,6 @@
-// example/analysis_root/common/JetMap.h
+// analysis_root/common/JetMap.h
 //
-// Jets on hadron lists with fastjet, the C++ twin of example/analysis/jetcorr/jetmap.py:
+// Jets on hadron lists with fastjet, the C++ twin of analysis/jetcorr/jetmap.py:
 // anti-k_T (R = 0.3 by default, Clusterer(R)), E scheme, p_T,raw > 1 GeV, |eta| < 2.  Pb+Pb:
 // active areas with explicit ghosts on a fixed grid (|y| < 2.6, area 0.01, no scatter: the
 // same jets as the Python map step) and rho(jet) the median p_T / area of the k_T R = 0.4

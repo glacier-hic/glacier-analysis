@@ -15,7 +15,7 @@ step: [`ANA_Zhadron.md`](ANA_Zhadron.md) (QA, the pools, event mixing, the ROOT 
 ## Layout
 
 ```
-example/analysis/
+analysis/
   jetcorr/            what zjet/ and dijet/ share: run paths, keys, weights, jets, figure data
   zjet/               this folder: the workflow
     test/             the first 96-event test and the campaign set-up checks (test/README.md);
@@ -29,8 +29,8 @@ example/analysis/
                       ANA_Deta.md, gap_count.py)
   runs/<run>/         data/ and figures/ of one campaign or test set (git-ignored)
   runs/hepdata/       the CMS HEPData records every run compares with (get_hepdata.sh)
-example/analysis_root/zjet/   the C++ map steps (zqa, zhadron_pools, zjets; README.md there)
-example/analysis_root/common/ what they share with later analyses (AnaCommon.h, JetMap.h)
+analysis_root/zjet/   the C++ map steps (zqa, zhadron_pools, zjets; README.md there)
+analysis_root/common/ what they share with later analyses (AnaCommon.h, JetMap.h)
 ```
 
 ## The workflow
@@ -44,7 +44,7 @@ example/analysis_root/common/ what they share with later analyses (AnaCommon.h, 
 | 2. final: Z+jet | `zjet_jets.py`, `zjet_jets_qa.py` | the same, on `zjets`' output | against CMS 1702.01060; the jet QA |
 | check | `check_cxx.py pools / jets / qa` | | C++ = Python, 0 differences |
 
-Route B converts the hadron files once (`../../prod_AuAu_0_10_jet/run_h5toROOT.py`).
+Route B converts the hadron files once (js-contrib's `prod_AuAu_0_10_jet/run_h5toROOT.py`).
 
 | file | |
 |---|---|

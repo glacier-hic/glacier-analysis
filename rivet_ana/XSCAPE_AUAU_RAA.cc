@@ -1,4 +1,4 @@
-// example/rivet_ana/XSCAPE_AUAU_RAA.cc
+// rivet_ana/XSCAPE_AUAU_RAA.cc
 //
 // The Au+Au 200 GeV (0-10 %) R_AA observables of the one-stage validation
 // (example/analysis/AuAu-RHIC/auau_raa.py) as a Rivet analysis, with JETSCAPE's hadron-level

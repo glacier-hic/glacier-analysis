@@ -24,7 +24,7 @@ sub-sample per p̂<sub>T</sub> window, and runs them:
 | `pp_med_w*` | p+p, the jet in p+p's own medium | consistent reference |
 
 ```bash
-cd contribs/PyJetscape/example/analysis/OO-RHIC
+cd analysis/OO-RHIC                     # in the js-analysis clone
 python oo_bias.py run phys3 --list --out /data/OO-RHIC_phys          # the jobs and their commands
 python oo_bias.py run phys1 -j 8 --mps --out /data/OO-RHIC_phys       # phys_mb
 python oo_bias.py run phys3 -j 8 --mps --out /data/OO-RHIC_phys       # oo_vac, oo_med, pp_ref
@@ -91,7 +91,7 @@ Outputs go to `results/` (git-ignored); executed notebooks with `--output-dir re
 
 ## Environment
 
-The analyses need the analysis environment (`utils/analysis_env`, `pyjetscape[analysis]`: numpy, scipy,
+The analyses need the analysis environment ([`env/`](../../env/README.md), `pyjetscape[analysis]`: numpy, scipy,
 h5py, hdf5plugin, awkward, fastjet, hist, pyyaml, matplotlib, jupyter); running events needs X-SCAPE (the
 production container or a source build).
 

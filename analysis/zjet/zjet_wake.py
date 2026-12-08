@@ -42,7 +42,7 @@ import numpy as np
 
 try:
     import jetcorr  # noqa: F401
-except ImportError:                                   # example/analysis not on sys.path
+except ImportError:                                   # analysis/ not on sys.path
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from jetcorr.keys import (event_key, fnv1a64, key_index, key_uniform,  # noqa: E402,F401
                           splitmix64, wrap_dphi)

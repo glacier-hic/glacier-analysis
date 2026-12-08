@@ -1,4 +1,4 @@
-// example/rivet_ana/XSCAPE_PI0_TRACE.cc
+// rivet_ana/XSCAPE_PI0_TRACE.cc
 //
 // Shows that a pi0 can be traced in X-SCAPE HepMC3 files with the decay history
 // (hadrons_to_hepmc3.py --decay-to standard on base-level hadron files): the pi0 is in the

@@ -119,7 +119,7 @@ def _h5_compression():
         pkg = importlib.util.find_spec("jetscape")
         if pkg is None or not pkg.submodule_search_locations:
             raise ImportError("wake_hadrons.py: jetscape/h5_compression.py not found: run it "
-                              "from js-contrib's example/analysis, or install pyjetscape")
+                              "with env/use_tree.sh, or install pyjetscape")
         path = os.path.join(list(pkg.submodule_search_locations)[0], "h5_compression.py")
     spec = importlib.util.spec_from_file_location("_js_h5_compression", path)
     mod = importlib.util.module_from_spec(spec)
@@ -357,7 +357,7 @@ def axis_of(ini):
 def last_frame_hot(pair, n_ev, eos_path):
     """Per event (jet, bg): the hottest cell of each leg's last stored frame [GeV/fm^3] and
     e_fo, from the pair file -- the test of wake_observables.py. None without a pair file."""
-    if not pair or not os.path.exists(pair):
+    if not pair or not os.path.isfile(pair):       # --particlize-only campaigns: no pair file
         return None
     eos = EoS(eos_path)
     with h5py.File(pair, "r") as f:
@@ -581,7 +581,7 @@ def main(argv=None):
         wo.update(wake_obs_flags(p))
     with h5py.File(f"{stems[0]}_particlize.h5", "r") as pf:
         pair = os.path.join(os.path.dirname(stems[0]), str(pf.attrs.get("pair_file", "")))
-    attrs = h5py.File(pair, "r").attrs if os.path.exists(pair) else {}
+    attrs = h5py.File(pair, "r").attrs if os.path.isfile(pair) else {}
     eos_path = find_eos(dict(attrs), args.eos) if attrs else ""
 
     with h5py.File(f"{stems[0]}_hadrons_{TAG_OF['jet']}.h5", "r") as f0:

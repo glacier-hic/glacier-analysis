@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/rivet_ana/merge_pthat_windows.py -- combine Rivet outputs of pTHat windows, from one or
+rivet_ana/merge_pthat_windows.py -- combine Rivet outputs of pTHat windows, from one or
 several campaigns, into one YODA file.  Runs in the Rivet environment (needs rivet-merge).
 
     python merge_pthat_windows.py OUT.yoda a/auau_pthat5-7.yoda a/auau_pthat7-9.yoda b/auau_pthat7-9.yoda ...

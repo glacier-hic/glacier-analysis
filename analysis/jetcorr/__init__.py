@@ -7,7 +7,7 @@
     figdata    every figure's data as .npz and .root next to its PNG
     replot     a figure redrawn from its .npz
 
-The C++ mirror is example/analysis_root/common (AnaCommon.h, JetMap.h).
+The C++ mirror is analysis_root/common (AnaCommon.h, JetMap.h).
 
-Scripts put example/analysis on sys.path and import ``from jetcorr import ...``.
+Scripts put analysis/ on sys.path and import ``from jetcorr import ...``.
 """

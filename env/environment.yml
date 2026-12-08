@@ -50,6 +50,9 @@ dependencies:
   # Pelican/OSDF: osdf:// and pelican:// for fsspec, h5py and uproot
   - pelicanfs>=1.4
   - aiowebdav2<1         # pelicanfs 1.5's listing and info fail with 1.0 (2026-11-02)
+  # decays when reading base-level files, and HepMC3 files
+  - pythia8              # Pythia's Python module (the readers' decayer without the compiled core)
+  - pyhepmc              # hadrons_to_hepmc3.py
   - pip:
       - fastjet>=3.4     # scikit-hep's, with the FastJet library in the wheel
       # PyJetscape: pip install --no-deps -e <js-contrib>/contribs/PyJetscape (see the top)

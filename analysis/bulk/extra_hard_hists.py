@@ -269,6 +269,10 @@ def event_ranges(stems, workers, per_worker=4):
         warnings.simplefilter("ignore")
         for st in stems:
             r = HadronFileReader(st)
+            if not r.has_extras():
+                r.close()
+                raise SystemExit(f"extra_hard_hists.py: {st}: no extra_frag files; this needs a campaign "
+                                 "made with --extra-hard")
             counts.append(r.n_events)
             r.close()
     size = max(1, int(np.ceil(sum(counts) / max(1, workers * per_worker))))

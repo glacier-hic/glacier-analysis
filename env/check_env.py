@@ -16,6 +16,7 @@ import glob
 import importlib
 import os
 import platform
+import re
 import subprocess
 import sys
 
@@ -29,9 +30,10 @@ ROOT_EXPORT = os.path.join(CONTRIBS, "PyJetscape", "example", "prod_AuAu_0_10_je
 if PYJETSCAPE_PY not in sys.path:
     sys.path.insert(0, PYJETSCAPE_PY)
 
-REQUIRED = ["numpy", "h5py", "hdf5plugin", "yaml", "uproot", "awkward", "scipy",
-            "matplotlib", "pandas", "fastjet", "vector", "particle", "hist", "mplhep", "notebook",
-            "ipykernel", "ipywidgets"]
+REQUIRED = ["numpy", "h5py", "hdf5plugin", "yaml", "uproot", "awkward", "scipy", "matplotlib",
+            "pandas", "fastjet", "vector", "particle", "hist", "mplhep"]
+# Jupyter: the notebooks only (a source build's env may lack them): reported, not a failure
+JUPYTER = ["notebook", "ipykernel", "ipywidgets"]
 VIZ = ["pyvista", "vtk", "imageio", "imageio_ffmpeg"]
 BLOSC = 32001                      # HDF5 filter id of Blosc, the default compression
 
@@ -67,6 +69,11 @@ def check_packages():
             ok(f"{name} {version(name)}")
         except Exception as exc:  # noqa: BLE001  (a broken install raises anything)
             fail(f"{name}: {exc}")
+    for name in JUPYTER:
+        try:
+            ok(f"{name} {version(name)}")
+        except Exception as exc:  # noqa: BLE001
+            warn(f"{name}: {exc} (only the notebooks need it)")
 
     import h5py
     import hdf5plugin  # noqa: F401  (registers the filters)
@@ -182,7 +189,10 @@ def check_dir(d):
     import hdf5plugin  # noqa: F401
 
     h5 = sorted(glob.glob(os.path.join(d, "*.h5")))
-    pairs = [p for p in h5 if not p.endswith(SUFFIXES)]
+    # a pair file is <stem>.h5: not a hadron file of any tag (_primary, extra_frag, the 2+1D wake's
+    # moment legs _m1p, ...), not a particlize file
+    pairs = [p for p in h5 if not p.endswith(SUFFIXES) and "_hadrons_" not in os.path.basename(p)
+             and not re.search(r"_m\d[a-z]?\.h5$", p)]
     for p in pairs:
         try:
             with h5py.File(p, "r") as f:
@@ -195,15 +205,15 @@ def check_dir(d):
     if not pairs:
         warn("no pair files (<stem>.h5)")
 
-    if glob.glob(os.path.join(d, "*_particlize.h5")):
-        try:
+    if glob.glob(os.path.join(d, "*_particlize.h5")) or glob.glob(os.path.join(d, "*_hadrons_*.h5")):
+        try:                            # with particlize files, or hadrons made in the job
             from jetscape.hadrons_h5 import HadronFileReader
             with HadronFileReader(d) as r:
                 ok(f"HadronFileReader: {r.n_files} files, {r.n_events} events, tags {r.tags()}")
         except Exception as exc:  # noqa: BLE001
             fail(f"HadronFileReader: {exc}")
     else:
-        warn("no *_particlize.h5 (hadron-level files)")
+        warn("no *_particlize.h5 or *_hadrons_*.h5 (hadron-level files)")
 
     import uproot
     for p in sorted(glob.glob(os.path.join(d, "*.root"))):

@@ -1,12 +1,12 @@
-// example/analysis_root/zjet/ZJetCommon.h
+// analysis_root/zjet/ZJetCommon.h
 //
-// What the Z+jet analyses share, the C++ mirror of example/analysis/zjet/zjet_wake.py and
+// What the Z+jet analyses share, the C++ mirror of analysis/zjet/zjet_wake.py and
 // zjet_mixing.py: the Z selection, the track mask, the Z frame and its grid.  The binning,
 // the event weights and the portable random choices are ../common/AnaCommon.h's (the mirror of
-// example/analysis/jetcorr), visible here through namespace zjet.
+// analysis/jetcorr), visible here through namespace zjet.
 //
 // The map steps here (zhadron_pools.cxx, zjets.cxx) write ROOT files; the final stage
-// (HEPData, chi^2, jackknife, figures) is the Python of example/analysis/zjet, shared
+// (HEPData, chi^2, jackknife, figures) is the Python of analysis/zjet, shared
 // with the Python map steps (README.md).
 
 #pragma once

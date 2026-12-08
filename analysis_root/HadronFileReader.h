@@ -1,4 +1,4 @@
-// example/analysis_root/HadronFileReader.h
+// analysis_root/HadronFileReader.h
 //
 // The ROOT files of a hadronized campaign (prod_AuAu_0_10_jet/run_h5toROOT.py), read event
 // by event as vectors of hadrons: the ROOT counterpart of jetscape.hadrons_h5's
