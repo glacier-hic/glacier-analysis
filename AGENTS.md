@@ -25,6 +25,10 @@ Ask the user if it is not clear; the commands differ.
 | **production container** | `docker` or `apptainer` on the host; this clone inside the folder mounted at `/work` (`$WORK/js-analysis`, `/work/js-analysis` inside) | wrapped: `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/js-analysis IMAGE python analysis/...` (no `--gpus` for analyses; Apptainer: `apptainer exec --pwd /work/js-analysis --bind "$WORK:/work" xscape_prod.sif python ...`) |
 | **X-SCAPE source build** | a conda env (`js_fno`) and an X-SCAPE tree with `build_gpu` | `conda activate js_fno; source env/use_tree.sh <X-SCAPE tree>`, then `python analysis/...` |
 
+On a Mac the user's Terminal runs zsh, which hands a pasted `# comment` on to the command unless
+`setopt interactivecomments` is on: give commands without trailing comments, or with that line
+first.
+
 Check it: `python env/check_env.py` (the packages), `python env/check_env.py OUTDIR` (also
 opens every file of a production). The analyses need js-contrib **v1.9 or later** (the readers'
 `read_units`, `jetscape.kinematics`, `jets`, `stitching`): with an older installation they fail
