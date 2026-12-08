@@ -72,9 +72,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ANA = os.path.normpath(os.path.join(HERE, ".."))
 if ANA not in sys.path:
     sys.path.insert(0, ANA)
-from js_contrib_paths import example_dir  # noqa: E402  (js-contrib's example folder)
-
-LFT = str(example_dir() / "liquefier_frame_test")   # smooth_cf.py, frame_summary.py (js-contrib's)
+# smooth_cf.py, frame_summary.py: the validation study, js-analysis's own (validation/, GLACIER step 6)
+LFT = os.path.normpath(os.path.join(ANA, "..", "validation", "liquefier_frame_test"))
 if LFT not in sys.path:
     sys.path.insert(0, LFT)
 

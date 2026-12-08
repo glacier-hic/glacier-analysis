@@ -50,7 +50,7 @@ EXAMPLE = str(example_dir())                    # js-contrib's examples: the dri
 sys.path.insert(0, str(pyjetscape_dir() / "python"))
 sys.path.insert(0, HERE)
 _spec = importlib.util.spec_from_file_location(
-    "_replay", os.path.join(EXAMPLE, "liquefier_frame_test", "liquefier_replay.py"))
+    "_replay", os.path.join(HERE, "..", "liquefier_frame_test", "liquefier_replay.py"))
 lr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lr)
 

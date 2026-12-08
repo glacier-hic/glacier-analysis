@@ -45,7 +45,7 @@ EXAMPLE = str(example_dir())                    # js-contrib's examples: the dri
 sys.path.insert(0, str(pyjetscape_dir() / "python"))
 
 _spec = importlib.util.spec_from_file_location(
-    "_smooth_cf", os.path.join(EXAMPLE, "liquefier_frame_test", "smooth_cf.py"))
+    "_smooth_cf", os.path.join(HERE, "..", "liquefier_frame_test", "smooth_cf.py"))
 scf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scf)
 sys.path.insert(0, HERE)
@@ -53,7 +53,7 @@ from smooth2d import DPHI  # noqa: E402
 from smooth_phi import PT_GRID, GPUSurface, spectra_phi  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
-    "_replay", os.path.join(EXAMPLE, "liquefier_frame_test", "liquefier_replay.py"))
+    "_replay", os.path.join(HERE, "..", "liquefier_frame_test", "liquefier_replay.py"))
 lr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lr)
 
