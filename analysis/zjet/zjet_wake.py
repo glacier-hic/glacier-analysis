@@ -3,7 +3,7 @@
 The files are those of ``run_prod_jet.py`` with a Z+jet user XML (PythiaGun ``<trigger>Z``,
 ``example/config/PbPb_0_30_ZJet.xml``): ``--hadrons-only`` jobs, or ``--write-particlize``
 jobs hadronized by ``hadronize.py``.  ``HadronFileReader`` reads both, and gives each event's
-Z (``EventInfo.z``, ``jetscape.hadrons_h5.Z_COLUMNS``) and N_coll (``EventInfo.n_coll``).
+Z (``EventInfo.z``, ``pyglacier.hadrons_h5.Z_COLUMNS``) and N_coll (``EventInfo.n_coll``).
 
 The Z frame
 -----------
@@ -69,7 +69,7 @@ def event_table(reader):
     """-> dict of per-event arrays over the campaign: event, z_pt, z_y, z_phi, z_m,
     lep{1,2}_{pid,pt,eta,phi} (NaN / 0 without a Z), n_coll (NaN if not recorded),
     pthat_bin (-1 without windows), sigma_bin [mb] (the window's cross section)."""
-    from jetscape.hadrons_h5 import Z_COLUMNS
+    from pyglacier.hadrons_h5 import Z_COLUMNS
 
     n = reader.n_events
     cols = {k: np.full(n, np.nan) for k in Z_COLUMNS}
@@ -235,7 +235,7 @@ def transverse_wake(path, event, taus, eta_window=0.5):
     initiator that is not a lepton (initiators)."""
     import h5py
 
-    import jetscape.h5_compression  # noqa: F401  (the pair files' Blosc filter)
+    import pyglacier.h5_compression  # noqa: F401  (the pair files' Blosc filter)
 
     with h5py.File(str(path), "r") as f:
         x, y, eta, tau = pair_grid(f)

@@ -32,7 +32,7 @@ the user add `setopt interactivecomments` to `~/.zshrc` once.
 
 Check it: `python env/check_env.py` (the packages), `python env/check_env.py OUTDIR` (also
 opens every file of a production). The analyses need js-contrib **v1.9 or later** (the readers'
-`read_units`, `jetscape.kinematics`, `jets`, `stitching`): with an older installation they fail
+`read_units`, `pyglacier.kinematics`, `jets`, `stitching`): with an older installation they fail
 with `AttributeError: ... parse_decay_to` or a message from `analysis/common`.
 
 ## 2. First check: one event
@@ -71,21 +71,21 @@ On a production: `python env/check_env.py OUTDIR`, then the analysis of the user
 | file (in a production's OUTDIR) | content | reader |
 |---|---|---|
 | `<stem>.h5` | the hydro pair: `arr` (jet leg), `arr_bg` (background) | `h5py` (after `import hdf5plugin`) |
-| `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `jetscape.particlize_h5.ParticlizeFile` |
-| `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, extra hard scatterings | `jetscape.hadrons_h5.HadronFileReader` |
+| `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `pyglacier.particlize_h5.ParticlizeFile` |
+| `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, extra hard scatterings | `pyglacier.hadrons_h5.HadronFileReader` |
 | `<stem>_hadrons.root` | the hadrons as ROOT files (js-contrib's `run_h5toROOT.py`) | uproot, `analysis_root/HadronFileReader.h` |
 
 ```python
 import numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 with HadronFileReader("/path/to/campaign") as r:            # a directory, a file or a glob
     print(r.n_files, r.n_events, r.tags())
     dn, err = r.hist("bulk_bg", "pt", np.linspace(0, 4, 41), mask="charged")   # per event
     wake, werr = r.jet_minus_background("phi", np.linspace(-np.pi, np.pi, 33), mask="charged")
 ```
 
-- **A script of your own** builds on the readers' blocks: `jetscape.hadrons_h5.read_units`
-  (the hadrons of a file's events at a decay level), `jetscape.kinematics`, `jetscape.stitching`,
+- **A script of your own** builds on the readers' blocks: `pyglacier.hadrons_h5.read_units`
+  (the hadrons of a file's events at a decay level), `pyglacier.kinematics`, `pyglacier.stitching`,
   and for jets `analysis/common/jets.py` (anti-k<sub>T</sub> from the package, the hole subtraction,
   the leading track, quark/gluon) (p&#770;<sub>T</sub> windows and
   errors). Page: <https://jhputschke.github.io/js-contrib/analysis/writing/>. Start from
@@ -111,7 +111,7 @@ The productions are js-contrib's, not this repository's. Its drivers and tools a
 any environment:
 
 ```bash
-EX=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # js-contrib's examples
+EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's examples
 export JS_EXAMPLE=$EX                       # what the scripts here use (a source build: use_tree.sh sets it)
 ```
 

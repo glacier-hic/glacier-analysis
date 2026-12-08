@@ -267,7 +267,7 @@ python $REPO/utils/check_deposition.py $DATA          # every <stem>.json below 
 ls $DATA/gpu*/*_hadrons_jet_frag.h5 | wc -l           # 100
 python - <<EOF
 import sys; sys.path.insert(0, "$EX/../python")
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 r = HadronFileReader("$DATA/gpu*/*_hadrons_jet_frag.h5")
 print(r.n_files, "files,", r.n_events, "events, correlated", r.correlated)
 print("windows", r.pthat_bins, "duplicate backgrounds", r.duplicate_backgrounds())

@@ -63,12 +63,11 @@ the wheel or a source build, with a GPU. Step by step, per setup:
 ```bash
 env/setup_analysis_env.sh ~/.venvs/js_analysis                     # GLACIER cloned into the venv
 env/setup_analysis_env.sh ~/.venvs/js_analysis --glacier ~/glacier  # or a checkout of yours
-env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # js-contrib up to v1.9
 ```
 
 The readers come from GLACIER's pyglacier (without its compiled core; `import jetscape` is the
 same package) and the packages from its extras (`pyglacier[analysis]`, the same list as the
-production image and the Mac wheel); up to v1.9 they came from js-contrib's PyJetscape; `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
+production image and the Mac wheel); `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
 Jupyter kernel).
 
 The analyses run in the same three environments as before: this **analysis venv**, the
@@ -106,10 +105,13 @@ directory of yours (`--outdir`, run_jobs.sh's OUTDIR), or work in your `xscape-e
 ## Tests
 
 ```bash
-JS_EXAMPLE=<glacier>/production python -m pytest tests     # js-contrib up to v1.9: <js-contrib>/contribs/PyJetscape/example
+JS_EXAMPLE=<glacier>/production python -m pytest tests
 ```
 
-They also use js-contrib's test helpers (small synthetic production files), from the same
-js-contrib. The analyses need js-contrib main from 2026-12-08 (v1.9 on): `analysis/common`
-stops with a message when the `jetscape` found lacks `read_units` and the `kinematics`,
-`jets` and `stitching` modules.
+They also use the package's test helpers (small synthetic production files), from the same
+glacier checkout. The analyses import `pyglacier`: `analysis/common` stops with a message when
+it is missing or lacks `read_units` and the `kinematics`, `jets` and `stitching` modules.
+
+**js-contrib v1.9** (the package `jetscape`, the image `xscape-prod:*-v1.9`, the 1.9 Mac wheel):
+use js-analysis's tag `v1.9` (`git checkout v1.9`), the analyses as they were then; its
+`setup_analysis_env.sh` takes `--js-contrib DIR`.

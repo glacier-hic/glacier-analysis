@@ -53,7 +53,7 @@ def maps_of(h, y0, phi0):
 def job_maps(stem):
     import h5py
     import hdf5plugin  # noqa: F401
-    from jetscape.hadrons_h5 import Hadrons
+    from pyglacier.hadrons_h5 import Hadrons
     paths = {t: f"{stem}_hadrons_{t}.h5" for t in ("bulk_jet", "bulk_bg", "jet_frag")}
     units = {}
     for t, p in paths.items():

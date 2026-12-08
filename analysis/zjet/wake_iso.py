@@ -63,7 +63,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))                        # jetcorr
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:                                              # the source tree
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
 import zjet_wake as zw                                           # noqa: E402
@@ -244,8 +244,8 @@ def file_job(stem, local_events, weights, rec_eta, block, rec_pt=None, extras=Tr
     hard scatterings' fragments in the full event's noise (``nz*``), when the file has them."""
     import h5py
 
-    import jetscape.h5_compression  # noqa: F401  (Blosc)
-    from jetscape.hadrons_h5 import (EventHadrons, HadronFile, HadronFileReader, Hadrons,
+    import pyglacier.h5_compression  # noqa: F401  (Blosc)
+    from pyglacier.hadrons_h5 import (EventHadrons, HadronFile, HadronFileReader, Hadrons,
                                      quiet_auto_info)
 
     quiet_auto_info()                                  # the parent has said it
@@ -379,7 +379,7 @@ def _job(args):
 
 def stems_of(srcs):
     """The production stems of directories (every production file in them) or stems."""
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     out = []
     for s in srcs:
@@ -393,7 +393,7 @@ def build(srcs, out, jobs=4, rec_eta=1.0, block=60, rebuild=False, zpt=None, rec
     (.npz), cached: rebuilt when the files or the settings changed.  ``zpt``: (lo, hi) of p_T^Z
     instead of CMS 2507's 40-350 GeV; ``rec_pt``: (lo, hi) of the recoil's p_T (default any);
     ``extras``: the extra hard scatterings in the full event's noise (files with extra_frag)."""
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     stems = stems_of(srcs)
     r = HadronFileReader(stems, decay_to=decay_to)
@@ -622,7 +622,7 @@ def spectra(v, content, frame="Z"):
 def check(src, file_index=0, jobs=1):
     """The Z frame maps of one file against zjet_wake.z_frame_yields (the reader's paired
     difference): the same events and weights, the same bins -> max |difference|."""
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     stem = stems_of([src])[file_index]
     scratch = os.environ.get("TMPDIR") or os.path.dirname(os.path.abspath(stem))
@@ -674,7 +674,7 @@ def main():
     m.add_argument("--no-extras", dest="extras", action="store_false",
                    help="the full event's noise (nz*) without the extra hard scatterings' "
                         "fragments (files with extra_frag; default: with them)")
-    from jetscape.hadrons_h5 import add_decay_to_option
+    from pyglacier.hadrons_h5 import add_decay_to_option
     add_decay_to_option(m)                             # recorded in the maps' meta: another level rebuilds
     c = sub.add_parser("check", help="the Z frame of one file against zjet_wake.z_frame_yields")
     c.add_argument("--src", required=True)

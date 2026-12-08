@@ -110,9 +110,9 @@ def run(a):
           f" hydro {'ideal' if a.ideal else 'viscous (as produced)'}"
           + (f"; liquefier frame {a.frame}" if a.frame else ""))
 
-    import jetscape as js
-    from jetscape import pyjetscape_core as core
-    from jetscape.bulk_sources import event_array
+    import pyglacier as js
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.bulk_sources import event_array
 
     out = os.path.abspath(a.out)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

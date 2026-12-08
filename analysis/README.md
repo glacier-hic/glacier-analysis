@@ -41,7 +41,7 @@ Both scripts read the pair files that `run_prod_jet.py` writes (`<stem>.h5`), an
 script also reads the `<stem>_particlize.h5` next to each one.
 
 > **Multi-GPU output** (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …, `tools/launch_2gpu.sh`).
-> `jetscape.hadrons_h5.HadronFileReader(source)` looks only in a directory it is given, not in
+> `pyglacier.hadrons_h5.HadronFileReader(source)` looks only in a directory it is given, not in
 > its subdirectories, and a list must name files or stems, not directories (2026-10-16). For
 > the whole output pass a glob: `HadronFileReader("OUTBASE/gpu*/*_hadrons_jet_frag.h5")`
 > (`--hadrons-only` jobs; else `"OUTBASE/gpu*/*_particlize.h5"`). The same glob goes to the

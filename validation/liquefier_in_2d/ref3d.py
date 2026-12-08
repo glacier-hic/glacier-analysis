@@ -208,10 +208,10 @@ def main(argv=None):
     print(f"ref3d: {a.stem}: {n_ev} event(s), 3D grid |eta_s| < {a.eta_max:g} in {n_eta} cells "
           f"of {a.deta:g}")
 
-    import jetscape as js
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
-    from jetscape.bulk_sources import event_array
+    import pyglacier as js
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.bulk_sources import event_array
 
     out_dir = os.path.dirname(os.path.abspath(a.stem))
     work = tempfile.mkdtemp(prefix="ref3d_", dir=out_dir)

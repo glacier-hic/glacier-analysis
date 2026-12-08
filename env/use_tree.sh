@@ -59,7 +59,7 @@ export JETSCAPE_BUILD="${2:-$_jsa_tree/build_gpu}"
 echo "js-analysis uses $_jsa_tree"
 echo "  JS_EXAMPLE      $JS_EXAMPLE"
 echo "  JETSCAPE_BUILD  $JETSCAPE_BUILD"
-python -c 'import jetscape; print("  jetscape        " + jetscape.__file__.rsplit("/", 2)[0]
+python -c 'import pyglacier; print("  jetscape        " + jetscape.__file__.rsplit("/", 2)[0]
                                   + ("" if getattr(jetscape, "HAS_CORE", False)
                                      else "  (no compiled core: build the tree first)"))' \
     || echo "use_tree.sh: jetscape does not import from that tree (activate its environment?)" >&2

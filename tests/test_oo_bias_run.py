@@ -1,4 +1,4 @@
-"""oo_bias.py run launches through js-contrib's runner (jetscape.jobs.run_commands, GLACIER
+"""oo_bias.py run launches through GLACIER's runner (pyglacier.jobs.run_commands, GLACIER
 step 4(d)): the jobs run nproc at a time, each with its log OUT/<sample>/run_seed<seed>.log, in
 the driver's folder with OMP_NUM_THREADS, and are reported in job order, as before."""
 
@@ -15,7 +15,7 @@ for d in (ROOT, ROOT / "OO-RHIC"):
 
 
 def test_run_reports_in_job_order(tmp_path, monkeypatch, capsys):
-    pytest.importorskip("jetscape.jobs")
+    pytest.importorskip("pyglacier.jobs")
     import oo_bias as B
     script = ("import os, sys, time; time.sleep(float(sys.argv[1])); "
               "print(os.getcwd(), os.environ['OMP_NUM_THREADS']); sys.exit(int(sys.argv[2]))")

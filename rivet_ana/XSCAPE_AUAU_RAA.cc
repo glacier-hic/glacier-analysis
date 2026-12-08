@@ -24,7 +24,7 @@
 // observables, like the validation's, have no background subtraction other than the holes.
 //
 // DECAY HISTORY: at present only HepMC3 files made from the hadron files with
-// example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py (jetscape.hepmc3_out) carry the full decay
+// example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py (pyglacier.hepmc3_out) carry the full decay
 // history; the HepMC3 writers of the C++ X-SCAPE / JETSCAPE framework do not yet.  This
 // analysis uses final particles only.  Model results, not vetted.
 #include "Rivet/Analysis.hh"

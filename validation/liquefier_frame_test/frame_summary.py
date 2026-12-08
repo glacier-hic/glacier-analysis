@@ -248,7 +248,7 @@ def hadron_totals(r, charged_mid, charged_cms):
 
 
 def hadrons(d, totals_only=False):
-    from jetscape.hadrons_h5 import CHARGED, HadronFileReader
+    from pyglacier.hadrons_h5 import CHARGED, HadronFileReader
     r = HadronFileReader(d)
 
     def charged(ev, info):

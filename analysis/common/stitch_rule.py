@@ -1,11 +1,11 @@
 """The R_AA analyses' sums over pT-hat windows (AuAu-RHIC/auau_raa.py, PbPb-LHC/pbpb_raa.py): the
 collected rows ``raw`` (per event: weight ``w``, cut ``keep``, rule group ``gwin``, error group
 ``gidx``; windows ``wl``; observable rows ``rows[key]``), the minimum-entries stitching rule and
-the weighted spectra with their errors (jetscape.stitching.grouped_sum)."""
+the weighted spectra with their errors (pyglacier.stitching.grouped_sum)."""
 from __future__ import annotations
 
 import numpy as np
-from jetscape.stitching import grouped_sum
+from pyglacier.stitching import grouped_sum
 
 
 def entries(raw, key):

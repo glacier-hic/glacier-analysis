@@ -7,7 +7,7 @@ of N_coll.  The definitions are in flow.py's docstring and README.md.
                        [--out results.json | results.npz] [--table events.npz] [--workers N]
 
 Sources: a directory (every production file in it), a quoted glob of particlize or hadron
-files, or several of either (as jetscape.hadrons_h5.HadronFileReader reads them; a
+files, or several of either (as pyglacier.hadrons_h5.HadronFileReader reads them; a
 directory given among several sources contributes its ``*_hadrons_bulk_jet.h5``).  Works on
 Pb+Pb, Au+Au, O+O and Ne+Ne files, with or without extra hard scatterings, and on
 minimum-bias files (run_prod_jet.py --hard none: no jet_frag).
@@ -30,7 +30,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import flow  # noqa: E402
-from jetscape.hadrons_h5 import HadronFileReader, add_decay_to_option  # noqa: E402
+from pyglacier.hadrons_h5 import HadronFileReader, add_decay_to_option  # noqa: E402
 
 ROWS = ("nch", "dnch_deta", "pt", "sigma_pt", "sigma_pt_dyn", "sigma_pt_one")
 DROWS = ("dnch", "rdnch", "dpt")

@@ -49,9 +49,9 @@ from common import decay as D  # noqa: E402            (the decay level, reading
 from common import inputs as I  # noqa: E402           (finished files, the recorded glob)
 from common import stitch_rule as R  # noqa: E402      (spectra with their errors)
 from common.defaults import CONST_PTMIN, INVISIBLE  # noqa: E402
-import jetscape.hadrons_h5 as H  # noqa: E402          (charged species, oversample layout)
+import pyglacier.hadrons_h5 as H  # noqa: E402          (charged species, oversample layout)
 from common import jets as J  # noqa: E402                (anti-kT, the hole subtraction, leading track)
-from jetscape import kinematics as K, stitching as S  # noqa: E402
+from pyglacier import kinematics as K, stitching as S  # noqa: E402
 
 # CMS h+- bins (1611.01664) from 4.8 GeV to 250 GeV
 HAD_EDGES = np.array([4.8, 5.6, 6.4, 7.2, 9.6, 12.0, 14.4, 19.2, 24.0, 28.8, 35.2, 41.6, 48.0, 60.8, 73.6, 86.4,

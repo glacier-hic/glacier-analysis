@@ -116,12 +116,12 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:                       # js-contrib's, through $JS_EXAMPLE (js_contrib_paths)
     sys.path.insert(0, os.path.join(HERE, ".."))
     from js_contrib_paths import pyjetscape_dir
     sys.path.insert(0, str(pyjetscape_dir() / "python"))
-from jetscape.hadrons_h5 import CHARGED, ORIGIN, pseudorapidity  # noqa: E402
+from pyglacier.hadrons_h5 import CHARGED, ORIGIN, pseudorapidity  # noqa: E402
 
 #: the compositions of an event: name -> ORIGIN codes of jet_event() it adds up
 JET_COMPOSITIONS = {"full": ("bulk", "frag", "extra"), "no_extras": ("bulk", "frag"),
@@ -267,7 +267,7 @@ def _event_record(reader, e):
 
 
 def event_table(reader, cuts=None, events=None, progress=None, workers=1):
-    """One row per event of ``reader`` (a jetscape.hadrons_h5.HadronFileReader) -> dict of
+    """One row per event of ``reader`` (a pyglacier.hadrons_h5.HadronFileReader) -> dict of
     arrays: the event record (event, file_index, local_event, bg_unit (-1: unknown), n_coll
     (NaN: unknown), n_extra, extra_E, extra_pt: the extras' count and summed E and p_T from
     the extra_frag file's scatterings, 0 without), per composition the EVENT_COLUMNS as
@@ -375,8 +375,8 @@ def _chunks(reader, g, n_chunks):
 
 def _rows_of_files(args):
     """A worker process: its own reader of the parent's files, the rows of its events."""
-    import jetscape.hadrons_h5 as H
-    from jetscape.hadrons_h5 import HadronFileReader
+    import pyglacier.hadrons_h5 as H
+    from pyglacier.hadrons_h5 import HadronFileReader
     stems, cuts, g, decay_to = args
     H._AUTO_ANNOUNCED.append("parent")               # the parent's reader has said it already
     with warnings.catch_warnings():

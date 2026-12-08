@@ -4,7 +4,7 @@ A Python venv for people who get the files of a production and want to analyse o
 them, but don't run X-SCAPE. How to read the files in it, FastJet, ROOT and the notebooks:
 [`docs/README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md). It needs a Python ≥ 3.10 and GLACIER's readers, the
 package `pyglacier` (`setup_analysis_env.sh` clones the glacier repository into the venv, or
-takes yours with `--glacier DIR`; a js-contrib up to v1.9 with `--js-contrib DIR`); it doesn't
+takes yours with `--glacier DIR`; for js-contrib v1.9 use js-analysis's tag `v1.9`); it doesn't
 need X-SCAPE, MUSIC, ROOT, conda or the compiled `pyjetscape_core`. The analyses run in three environments, the same three as before the
 analyses had their own repository; each has the analysis packages (PyJetscape's `analysis`
 extra), and in each you work from a clone of js-analysis:
@@ -54,7 +54,7 @@ git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
 cd ~/js-analysis && python analysis/wake_hadrons.py ...
 ```
 
-The installed `jetscape` points the analyses at the wheel's drivers (`jetscape.paths`), so no
+The installed `jetscape` points the analyses at the wheel's drivers (`pyglacier.paths`), so no
 `JS_EXAMPLE` is needed; the scripts that make data run them with the wheel's X-SCAPE on the
 Mac's GPU. The wheel has no PyVista: for the 3D visualization, the analysis venv above.
 
@@ -104,7 +104,7 @@ conda activate js_fno
 pip install --no-deps -e ~/JetScape/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape
 ```
 
-Then `import jetscape` works in every shell of that env, and `jetscape.paths` gives the
+Then `import jetscape` works in every shell of that env, and `pyglacier.paths` gives the
 analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
 
 - `--no-deps`: without it pip installs PyJetscape's dependencies and may replace the numpy
@@ -117,7 +117,7 @@ analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
 
 | | files it reads |
 |---|---|
-| `jetscape.hadrons_h5` (`HadronFileReader`, `HadronFile`), `jetscape.particlize_h5`, `jetscape.showers` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, `<stem>.h5` |
+| `pyglacier.hadrons_h5` (`HadronFileReader`, `HadronFile`), `pyglacier.particlize_h5`, `pyglacier.showers` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, `<stem>.h5` |
 | [`run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
 | the ROOT files, read with uproot (`uproot.open(...)["bulk_jet"].arrays()`) | `*_hadrons.root`, `campaign_*.root` |
 | [`jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file and its hadron files |
@@ -134,13 +134,13 @@ evolve a live event. The ROOT macros and the C++ reader in
 
 ## Decays with history and HepMC3 files
 
-`jetscape.decays` decays stored hadrons to a chosen level (`"base"`, `"standard"`: stable at
+`pyglacier.decays` decays stored hadrons to a chosen level (`"base"`, `"standard"`: stable at
 c&tau; > 10 mm, ...) and records the mother of every product; the h5 &rarr; HepMC3 converter
 (decay-history work, after v1.7) writes HepMC3 files for Rivet. `setup_analysis_env.sh` installs
 `pyhepmc` with the analysis list (the `pyjetscape[analysis]` extra); the
 decays need Pythia's Python module where there is no compiled core:
 
-| environment | decays (`jetscape.decays`) | HepMC3 (`pyhepmc`) |
+| environment | decays (`pyglacier.decays`) | HepMC3 (`pyhepmc`) |
 |---|---|---|
 | this venv | Pythia's Python module, installed by the setup's default Pythia step: `pythia8mc` 8.312.1 on Linux x86_64 (the image's Pythia, Python up to 3.13), 8.318.3 on Apple-silicon macOS 15 or later (Python 3.9&ndash;3.14). Linux aarch64 has no wheel: use the production container there (building Pythia from source, about 12 min on a GB10, also works) | installed (`pyhepmc` 2.16: wheels for Linux x86_64 and aarch64, Apple-silicon macOS, Windows; Python 3.10&ndash;3.14) |
 | the Mac wheel (xscape) | nothing: `pyjetscape_core` carries the C++ decayer (`HadronDecayer`) from the js-contrib release that includes it on; its Pythia is the bundled 8.310, so decays differ from Linux's 8.312 (recorded as `decay_pythia_version`) | `pip install pyhepmc` until a wheel release includes it |
@@ -159,7 +159,7 @@ packages gets `pyhepmc` from a shared folder, installed once with the image's ow
 ([Python packages that are not in the image](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md#23-python-packages-that-are-not-in-the-image)):
 `pip install --target /work/pylib pyhepmc`, then `PYTHONPATH=/work/pylib:...`.
 
-Check: `python -c "from jetscape.decays import Decayer; print(Decayer('standard').info())"`
+Check: `python -c "from pyglacier.decays import Decayer; print(Decayer('standard').info())"`
 (prints the backend and Pythia version) and `python -c "import pyhepmc"`.
 
 ## Options
@@ -176,7 +176,7 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env with ROOT ([With ROOT](#with-root)). On an existing venv, it switches this on. |
 | `--no-viz` | skip the `viz` extra (pyvista/vtk/ffmpeg: ~0.6 GB of the ~1.6 GB) |
 | `--no-pythia` | skip the `pythia` extra (Pythia 8, `pythia8mc`) |
-| `--with-fasthydro` | also install [FastHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_AuAu_0_10_jet` files**; the visualization falls back to `jetscape.showers` without it. The FastHydro solver also needs `pip install torch`. |
+| `--with-fasthydro` | also install [FastHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_AuAu_0_10_jet` files**; the visualization falls back to `pyglacier.showers` without it. The FastHydro solver also needs `pip install torch`. |
 | `--with-gcs` | also install the Google Cloud Storage interfaces, the `gcs` extra: gcsfs (`gs://` URLs for fsspec, h5py and uproot) and Google's `google-cloud-storage` client |
 | `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs for fsspec, h5py and uproot) is in the analysis list since 2026-11 |
 | `--eos-table PATH` | copy MUSIC's hotQCD tables from `PATH` (an `EOS/hotQCD` directory of a MUSIC or X-SCAPE build, or one of its `.dat` files) instead of downloading them; a table not found there is downloaded |
@@ -185,7 +185,7 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--check DIR` | at the end, open the production files in `DIR` |
 
 PyJetscape is installed editable (`pip install -e contribs/PyJetscape --no-deps`), so
-`import jetscape` works from anywhere and follows this checkout. `jetscape.HAS_CORE` is
+`import jetscape` works from anywhere and follows this checkout. `pyglacier.HAS_CORE` is
 `False` in the venv; that is expected, and every reader works without the core.
 
 ## With ROOT
@@ -224,7 +224,7 @@ with ROOT`. Afterwards:
 
 ```bash
 source ~/.venvs/js_analysis_root/bin/activate      # PyROOT works from the venv alone
-EX=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # js-contrib's example/
+EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's example/
 python $EX/prod_AuAu_0_10_jet/run_h5toROOT.py /path/to/out -j 4
 
 conda activate root                                # the root prompt and compiled macros
@@ -376,7 +376,7 @@ Without the table, the visualization uses a conformal EoS and prints a warning,
 
 ```bash
 source ~/.venvs/js_analysis/bin/activate
-cd "$(python -c 'from jetscape import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
+cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
 jupyter notebook jet_wake.ipynb                    # js-contrib's notebook, in the venv's clone
 ```
 

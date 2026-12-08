@@ -27,7 +27,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                                         # zjet_mixing
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
 

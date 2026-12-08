@@ -34,14 +34,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
 from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
 sys.path.insert(0, str(pyjetscape_dir() / "python"))
-# the integral itself is jetscape.cooper_frye (GLACIER step 4(c)); its names stay here
-from jetscape import cooper_frye as _cf  # noqa: E402
-from jetscape.cooper_frye import (COLS, ETA_CUT, HBARC, NY, PT_GRID, SPECIES,  # noqa: E402,F401
+# the integral itself is pyglacier.cooper_frye (GLACIER step 4(c)); its names stay here
+from pyglacier import cooper_frye as _cf  # noqa: E402
+from pyglacier.cooper_frye import (COLS, ETA_CUT, HBARC, NY, PT_GRID, SPECIES,  # noqa: E402,F401
                                   Y_HALF, _cuda)
 
 
 def spectra(cells, yc, chunk=None, backend="auto"):
-    """jetscape.cooper_frye.spectra with this module's Y_HALF, ETA_CUT, NY and PT_GRID, read at the
+    """pyglacier.cooper_frye.spectra with this module's Y_HALF, ETA_CUT, NY and PT_GRID, read at the
     call: the studies that load this script set them (liquefier_in_2d/smooth_phi.py)."""
     return _cf.spectra(cells, yc, chunk, backend, y_half=Y_HALF, eta_cut=ETA_CUT, ny=NY,
                        pt_grid=PT_GRID)

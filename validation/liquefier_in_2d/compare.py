@@ -67,7 +67,7 @@ def wrap(dphi):
 
 
 def charged_mask(pid):
-    from jetscape.hadrons_h5 import CHARGED
+    from pyglacier.hadrons_h5 import CHARGED
     return np.isin(np.abs(pid), CHARGED)
 
 
@@ -112,7 +112,7 @@ class Hists:
 
 
 def hadrons_3d(stem, info, H):
-    from jetscape.hadrons_h5 import HadronFile
+    from pyglacier.hadrons_h5 import HadronFile
     fj = HadronFile(stem + "_ref3d_hadrons_bulk_jet.h5")
     fb = HadronFile(stem + "_ref3d_hadrons_bulk_bg.h5")
     for e in [int(u) for u in fj.units["unit"]]:
@@ -132,7 +132,7 @@ def hadrons_3d(stem, info, H):
 
 
 def hadrons_2d(stem, m2, sigma_r, H, axes):
-    from jetscape.wake2d import Wake2D
+    from pyglacier.wake2d import Wake2D
     with Wake2D(stem, sigma_r=sigma_r, m2=m2) as w:
         for e in w.events():
             if not np.isfinite(axes["phi"][e]):
@@ -257,7 +257,7 @@ def main(argv=None):
     p.add_argument("--sigma-r", type=float, default=None, dest="sigma_r",
                    help="the calibrated route's sigma_r (default jetscape.wake2d's)")
     a, extra = p.parse_known_args(argv)
-    from jetscape import wake2d
+    from pyglacier import wake2d
     sigma_r = wake2d.SIGMA_R_DEFAULT if a.sigma_r is None else a.sigma_r
     # cases: NAME=STEM (repeat the name to group jobs); a plain stem is its own case,
     # named by its directory

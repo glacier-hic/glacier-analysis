@@ -188,10 +188,10 @@ def job_list(names, events=None, shard=(0, 1), limit=None, sequential=False):
 
 
 def run(names, nproc, mps, omp, events=None, shard=(0, 1), limit=None, sequential=False, stagger=0):
-    """Run the pending jobs, nproc at a time, through js-contrib's runner (jetscape.jobs,
+    """Run the pending jobs, nproc at a time, through GLACIER's runner (pyglacier.jobs,
     GLACIER 4(d)): the CUDA MPS daemon, the stagger and Ctrl-C as run_jobs.sh has them; each
     job's output in OUT/<sample>/run_seed<seed>.log; reported in job order."""
-    from jetscape import jobs as J
+    from pyglacier import jobs as J
     todo = job_list(names, events, shard, limit, sequential)
     print(f"oo_bias.py: {len(todo)} jobs" + (f" (shard {shard[0]}/{shard[1]})" if shard[1] > 1 else "")
           + f", {nproc} at a time, OMP_NUM_THREADS {omp}"
@@ -232,11 +232,11 @@ def run(names, nproc, mps, omp, events=None, shard=(0, 1), limit=None, sequentia
 
 
 # ── analysis ────────────────────────────────────────────────────────────────────────────────
-# Reading at a decay level is analysis/common/decay.py and js-contrib's jetscape.hadrons_h5
+# Reading at a decay level is analysis/common/decay.py and GLACIER's pyglacier.hadrons_h5
 # (read_units, unit_momenta, CHARGED_ABS; GLACIER step 4(a)); the names below stay for the
 # scripts and notebooks that use them through this module.  DECAY_TO is common.decay's.
 from common import decay as D  # noqa: E402
-import jetscape.hadrons_h5 as _H  # noqa: E402
+import pyglacier.hadrons_h5 as _H  # noqa: E402
 
 add_decay_to_option = D.add_decay_to_option
 set_decay_to = D.set_decay_to
@@ -247,12 +247,12 @@ _units = D.units
 
 
 def charged_ids():
-    """|PDG id| of the charged final-state particles (jetscape.hadrons_h5.CHARGED_ABS)."""
+    """|PDG id| of the charged final-state particles (pyglacier.hadrons_h5.CHARGED_ABS)."""
     return _H.CHARGED_ABS
 
 
 def _hadrons_h5():
-    """jetscape.hadrons_h5 (common puts js-contrib's PyJetscape python/ on sys.path)."""
+    """pyglacier.hadrons_h5 (common puts js-contrib's PyJetscape python/ on sys.path)."""
     return _H
 
 

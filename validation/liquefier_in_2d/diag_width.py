@@ -65,9 +65,9 @@ def main(argv=None):
     n_ev = min(a.events, len(ev["event"]))
     out = a.out or a.stem + "_diag_width.npz"
 
-    import jetscape as js
-    from jetscape import pyjetscape_core as core
-    from jetscape.bulk_sources import event_array
+    import pyglacier as js
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.bulk_sources import event_array
 
     work = tempfile.mkdtemp(prefix="diag_", dir=os.path.dirname(os.path.abspath(a.stem)))
     root = ET.fromstring(ref3d.replay_xml(job_xml, n_eta, a.deta))

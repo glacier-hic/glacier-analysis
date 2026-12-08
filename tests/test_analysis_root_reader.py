@@ -4,7 +4,7 @@ tests/test_analysis_root_reader.py
 analysis_root/HadronFileReader.h (C++, through PyROOT) on the small --pthat-bins
 campaign of test_run_h5toROOT.py, converted by run_h5toROOT.py: every event, oversample
 and source (bkg, bkg_dep, frag, bkg_dep_frag) gives the hadrons that
-jetscape.hadrons_h5.HadronFileReader reads from the HDF5 files, for RNTuple and TTree,
+pyglacier.hadrons_h5.HadronFileReader reads from the HDF5 files, for RNTuple and TTree,
 both writers, truncated floats and files without positions.  With extra hard scatterings
 (extras_campaign.py): extra, bkg_dep_frag with and without them, bkg_extra, set_extras, the
 scatterings and the extras' initiators.  Skipped without PyROOT.
@@ -30,7 +30,7 @@ uproot = pytest.importorskip("uproot")
 ROOT = pytest.importorskip("ROOT")
 
 import run_h5toROOT as r2r  # noqa: E402
-from jetscape.hadrons_h5 import HadronFileReader  # noqa: E402
+from pyglacier.hadrons_h5 import HadronFileReader  # noqa: E402
 from test_run_h5toROOT import SIGMA, _writers, campaign, extras_campaign  # noqa: E402,F401
 
 HEADER = HERE.parent / "analysis_root" / "HadronFileReader.h"
@@ -216,7 +216,7 @@ def test_reader_with_extras(extras_campaign, tmp_path, cxx, fmt):  # noqa: F811
     """A (extra_frag) and B (none): the full event takes the extras where the file has them,
     B (bkg_extra) is bulk_bg + the event's extras; set_extras(false) and extras = false
     read every event as without them."""
-    from jetscape.hadrons_h5 import HadronFile
+    from pyglacier.hadrons_h5 import HadronFile
 
     out = tmp_path / "root"
     assert r2r.main([str(extras_campaign), "--out-dir", str(out), "--format", fmt,

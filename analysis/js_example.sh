@@ -6,7 +6,7 @@
 if [ -n "${JS_EXAMPLE:-}" ]; then
   EX=$(cd "$JS_EXAMPLE" && pwd)
 else
-  EX=$(python -c 'from jetscape import paths; print(getattr(paths, "production_dir", paths.examples_dir)())' 2>/dev/null) || {
+  EX=$(python -c 'from pyglacier import paths; print(getattr(paths, "production_dir", paths.examples_dir)())' 2>/dev/null) || {
     echo "set JS_EXAMPLE to js-contrib's contribs/PyJetscape/example (or install jetscape)" >&2
     exit 1
   }

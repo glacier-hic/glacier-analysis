@@ -77,7 +77,7 @@ OVERSAMPLE=${OVERSAMPLE:-100}
 NFRAG=${NFRAG:-20}
 SHARED_SEEDS=${SHARED_SEEDS:-1}
 CONDA_ENV=${CONDA_ENV-xscape-dev}
-export JETSCAPE_BUILD=${XSCAPE_BUILD:-${JETSCAPE_BUILD:-$(python -c 'from jetscape import paths; print(paths.build_dir())')}}   # a source tree, the image or the Mac wheel
+export JETSCAPE_BUILD=${XSCAPE_BUILD:-${JETSCAPE_BUILD:-$(python -c 'from pyglacier import paths; print(paths.build_dir())')}}   # a source tree, the image or the Mac wheel
 export LBT_TABLE_CACHE=${LBT_TABLE_CACHE:-$HOME/prod_test/lbt_cache/lbt_tables_v1.bin}
 export MUSIC_CUDA_SYNC=${MUSIC_CUDA_SYNC:-block} OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0
 

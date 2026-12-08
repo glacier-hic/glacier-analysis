@@ -91,7 +91,7 @@ def eos_table_of(attrs):
         eos = m.group(1) if m else "9"
     if eos not in EOS_TABLES:
         sys.exit(f"the pair file ran MUSIC EOS {eos}: no hotQCD table for it (pass --eos)")
-    from jetscape import paths      # $JETSCAPE_BUILD, else build_gpu
+    from pyglacier import paths      # $JETSCAPE_BUILD, else build_gpu
     return os.path.join(str(paths.build_dir()), "EOS", "hotQCD", EOS_TABLES[eos])
 #: MUSIC's lower cut of the low-temperature freeze-out (evolve.cpp: epsFO_low = 0.05/hbarc)
 E_CAP_LOW = 0.05
@@ -279,8 +279,8 @@ def event_range(spec, n):
 def process(a, src, core, eos):
     import h5py
 
-    from jetscape.h5_compression import h5_filter_kwargs
-    from jetscape.particlize_h5 import ParticlizeFile
+    from pyglacier.h5_compression import h5_filter_kwargs
+    from pyglacier.particlize_h5 import ParticlizeFile
 
     out = os.path.join(a.out_dir, os.path.basename(src))
     if os.path.exists(out):
@@ -423,7 +423,7 @@ def process(a, src, core, eos):
 def main(argv=None):
     global COL
     a = parse_args(argv)
-    from jetscape.particlize_h5 import SURFACE_COLUMNS
+    from pyglacier.particlize_h5 import SURFACE_COLUMNS
     COL = {n: i for i, n in enumerate(SURFACE_COLUMNS)}
     srcs = find_inputs(a.inputs)
     if not srcs:
@@ -435,7 +435,7 @@ def main(argv=None):
     os.makedirs(a.out_dir, exist_ok=True)
     core = eos = None
     if a.variant == "hist":
-        from jetscape import pyjetscape_core as core
+        from pyglacier import pyjetscape_core as core
         eos = Eos(a.eos) if a.eos else None     # else per input: its pair file's EOS
         if tuple(core.SURFACE_CELL_COLUMNS) != tuple(COL):
             sys.exit("make_surfaces.py: pyjetscape_core's surface columns differ from "

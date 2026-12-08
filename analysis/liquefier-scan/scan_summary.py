@@ -357,7 +357,7 @@ def _mean_err(x):
 def hadron_part(stem, gun_y, gun_phi):
     import h5py
     import hdf5plugin  # noqa: F401
-    from jetscape.hadrons_h5 import Hadrons
+    from pyglacier.hadrons_h5 import Hadrons
     paths = {t: f"{stem}_hadrons_{t}.h5" for t in ("bulk_jet", "bulk_bg", "jet_frag")}
     for t, p in paths.items():
         if not os.path.exists(p):

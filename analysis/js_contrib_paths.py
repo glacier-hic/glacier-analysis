@@ -1,16 +1,15 @@
-"""Where js-contrib's production pieces are, seen from js-analysis.
+"""Where GLACIER's production pieces are, seen from js-analysis.
 
-The analyses read production files; a few also make them, with js-contrib's drivers, configs
-and tools.  Those live in js-contrib's ``contribs/PyJetscape/example`` folder (or the copy the
-Mac wheel installs).  It is found, in this order:
+The analyses read production files; a few also make them, with GLACIER's drivers, configs and
+tools: a glacier checkout's ``production/`` (or the copy ``xscape-examples`` makes, or the
+installed tree's).  It is found, in this order:
 
-1. ``$JS_EXAMPLE``: that folder of a js-contrib checkout (or of an X-SCAPE tree's
-   external_packages/js-contrib), e.g. ``JS_EXAMPLE=~/JetScape/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example``;
-2. the installed ``jetscape`` package's own: ``paths.production_dir()`` in GLACIER (its
-   production/), ``paths.examples_dir()`` up to js-contrib v1.9.
+1. ``$JS_EXAMPLE``: that folder, e.g. ``JS_EXAMPLE=~/glacier/production`` (env/use_tree.sh
+   sets it);
+2. the installed package's own: ``pyglacier.paths.production_dir()``.
 
-In GLACIER the drivers and configs are glacier's ``production/`` and the package glacier's
-``python/``; ``$JS_EXAMPLE`` then names ``production/`` (env/use_tree.sh sets it).
+The names are js-contrib's (up to v1.9 these were its ``contribs/PyJetscape/example`` and the
+package ``jetscape``): js-analysis's tag ``v1.9`` is the one for js-contrib v1.9.
 """
 
 from __future__ import annotations
@@ -20,27 +19,31 @@ from pathlib import Path
 
 
 def example_dir() -> Path:
-    """js-contrib's contribs/PyJetscape/example: the drivers (prod_*), config/, ..."""
+    """GLACIER's production/: the drivers (prod_*), config/, ..."""
     env = os.environ.get("JS_EXAMPLE")
     if env:
         return Path(env).expanduser().resolve()
     try:
-        from jetscape import paths
+        from pyglacier import paths
     except ImportError as exc:
-        raise RuntimeError("set $JS_EXAMPLE to js-contrib's contribs/PyJetscape/example, or "
-                           "install jetscape (pyjetscape)") from exc
-    return paths.production_dir() if hasattr(paths, "production_dir") else paths.examples_dir()
+        raise RuntimeError("set $JS_EXAMPLE to a glacier checkout's production/, or install "
+                           "pyglacier (js-analysis's tag v1.9 is the one for js-contrib v1.9)") from exc
+    return paths.production_dir()
 
 
 def pyjetscape_dir() -> Path:
-    """js-contrib's contribs/PyJetscape (python/, tests/); in GLACIER the glacier checkout
-    (python/, production/), the folder above production/."""
+    """The glacier checkout (python/: pyglacier; production/; tests/), the folder above
+    production/ (js-contrib's contribs/PyJetscape up to v1.9, hence the name)."""
     return example_dir().parent
 
 
 def contribs_dir() -> Path:
-    """js-contrib's contribs (FastHydro, Visualization, ...)."""
-    return pyjetscape_dir().parent
+    """glacier-contrib's contribs/ (FastHydro, Visualization, ...): where tools/glacier fetch
+    and env/setup_analysis_env.sh put it, external/xscape/external_packages/js-contrib in the
+    glacier checkout; js-contrib's contribs/ up to v1.9."""
+    root = pyjetscape_dir()
+    fetched = root / "external" / "xscape" / "external_packages" / "js-contrib" / "contribs"
+    return fetched if fetched.is_dir() else root.parent
 
 
 def tutorials_dir() -> Path:

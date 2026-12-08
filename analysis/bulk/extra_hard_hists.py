@@ -66,13 +66,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:                       # js-contrib's, through $JS_EXAMPLE (js_contrib_paths)
     sys.path.insert(0, os.path.join(HERE, ".."))
     from js_contrib_paths import pyjetscape_dir
     sys.path.insert(0, str(pyjetscape_dir() / "python"))
 
-from jetscape.hadrons_h5 import CHARGED, HadronFileReader  # noqa: E402
+from pyglacier.hadrons_h5 import CHARGED, HadronFileReader  # noqa: E402
 
 PROD = os.path.expanduser("~/prod/PbPb_0_10_v2x")
 RUN = os.path.join(HERE, "..", "runs", "pbpb_extra_hard")      # git-ignored results

@@ -8,7 +8,7 @@
 // are counted here but not subtracted.  An example, not a vetted analysis.
 //
 // DECAY HISTORY: at present only HepMC3 files made from the hadron files with
-// example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py (jetscape.hepmc3_out) carry the full decay
+// example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py (pyglacier.hepmc3_out) carry the full decay
 // history: every decayed hadron (status 2 / 121) with its decay vertex and daughters, the
 // decays done when reading (--decay-to, default standard: stable at c*tau > 10 mm).  The
 // HepMC3 writers of the C++ X-SCAPE / JETSCAPE framework (JetScapeWriterHepMC, also in a

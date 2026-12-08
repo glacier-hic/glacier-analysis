@@ -9,7 +9,7 @@ OUT_DIR holds <stem>_hadrons_bulk_bg.h5 (the medium: iSS on the freeze-out surfa
 per oversample) and <stem>_hadrons_jet_frag.h5 (the jet's hadrons; with recoils, the holes'
 hadrons have pstat < 0), as the one-stage driver and pythonic/oo_workflow.py write them.  Without
 --name the stem is found in OUT_DIR when it holds one jet file.  The script uses js-contrib's
-readers (jetscape.HadronArray, jetscape.select) and the jet tools of analysis/common/jets.py
+readers (pyglacier.HadronArray, pyglacier.select) and the jet tools of analysis/common/jets.py
 (antikt, subtract_negatives): a starting point for an analysis of your own (the website's
 "Writing an analysis").  No GPU and no X-SCAPE needed: any setup with the jetscape package.
 """
@@ -19,7 +19,7 @@ import os
 import sys
 
 import awkward as ak
-import jetscape as js
+import pyglacier as js
 import numpy as np
 
 # js-analysis's jet prescriptions (analysis/common/jets.py: anti-kT from the jetscape package,
