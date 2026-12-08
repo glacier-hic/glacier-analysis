@@ -26,8 +26,9 @@ Ask the user if it is not clear; the commands differ.
 | **X-SCAPE source build** | a conda env (`js_fno`) and an X-SCAPE tree with `build_gpu` | `conda activate js_fno; source env/use_tree.sh <X-SCAPE tree>`, then `python analysis/...` |
 
 On a Mac the user's Terminal runs zsh, which hands a pasted `# comment` on to the command unless
-`setopt interactivecomments` is on: give commands without trailing comments, or with that line
-first.
+`interactivecomments` is on, and then runs nothing of the pasted block (`zsh: number expected`):
+give commands without comments (a `setopt` as the block's first line comes too late), or have
+the user add `setopt interactivecomments` to `~/.zshrc` once.
 
 Check it: `python env/check_env.py` (the packages), `python env/check_env.py OUTDIR` (also
 opens every file of a production). The analyses need js-contrib **v1.9 or later** (the readers'
