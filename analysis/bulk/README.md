@@ -3,15 +3,15 @@
 Per event charged multiplicity, mean transverse momentum and two-particle flow with an η gap,
 for the whole event, its parts and the paired difference to the jet-free background; class
 averages with jackknife errors. This is the minimal set of
-[`PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md) (D15, §3.10), enough for
+[`PLAN_multi_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md) (D15, §3.10), enough for
 its check V5: what the extra hard scatterings (and the trigger's wake) do to Nch, [p_T] and
 v_n{2}, in Pb+Pb, Au+Au, O+O, Ne+Ne and minimum-bias files. How to produce those files and
-what the extras are: [`docs/README_extra_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_extra_hard.md).
+what the extras are: [`docs/README_extra_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_extra_hard.md).
 
 > [!WARNING]
 > **Work in progress.** The analysis scripts and notebooks described here are work in progress
 > and need further vetting; they are meant mainly as examples of how to use the simulation
-> outputs. See the [note on the analyses](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md).
+> outputs. See the [note on the analyses](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
 
 | file | |
 |---|---|

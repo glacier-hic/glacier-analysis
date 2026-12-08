@@ -2,10 +2,10 @@
 
 A Python venv for people who get the files of a production and want to analyse or look at
 them, but don't run X-SCAPE. How to read the files in it, FastJet, ROOT and the notebooks:
-[`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). It needs a Python ≥ 3.10 and js-contrib's readers
-(`setup_analysis_env.sh` clones js-contrib into the venv, or takes yours with
-`--js-contrib DIR`); it doesn't need X-SCAPE, MUSIC, ROOT, conda or the compiled
-`pyjetscape_core`. The analyses run in three environments, the same three as before the
+[`docs/README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md). It needs a Python ≥ 3.10 and GLACIER's readers, the
+package `pyglacier` (`setup_analysis_env.sh` clones the glacier repository into the venv, or
+takes yours with `--glacier DIR`; a js-contrib up to v1.9 with `--js-contrib DIR`); it doesn't
+need X-SCAPE, MUSIC, ROOT, conda or the compiled `pyjetscape_core`. The analyses run in three environments, the same three as before the
 analyses had their own repository; each has the analysis packages (PyJetscape's `analysis`
 extra), and in each you work from a clone of js-analysis:
 
@@ -21,7 +21,7 @@ environment: [below](#with-an-x-scape-source-build-conda).
 ```bash
 git clone https://github.com/jhputschke/js-analysis.git
 cd js-analysis
-env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (js-contrib cloned into it)
+env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (glacier cloned into it)
 source ~/.venvs/js_analysis/bin/activate
 python env/check_env.py /path/to/out  # opens every file in a production directory
 ```
@@ -35,7 +35,7 @@ tested on an M3 Max, 2026-10-29).
 | file | purpose |
 |---|---|
 | `setup_analysis_env.sh` | makes or updates the venv, gets MUSIC's EoS tables (EOS 9 and 91), runs `check_env.py` |
-| PyJetscape's extras (js-contrib's `contribs/PyJetscape/pyproject.toml`) | the package lists, one place for the venv, the production image and the Mac wheel: `analysis` (HDF5 readers, uproot, the analysis notebooks with fastjet, vector, particle, hist and mplhep, Jupyter, pelicanfs for the OSDF), `viz` (pyvista with vtk, imageio, imageio-ffmpeg for `contribs/Visualization`; installed by default, `--no-viz` skips it), `gcs` and `pythia` (below) |
+| PyJetscape's extras (js-contrib's glacier's `python/pyproject.toml`) | the package lists, one place for the venv, the production image and the Mac wheel: `analysis` (HDF5 readers, uproot, the analysis notebooks with fastjet, vector, particle, hist and mplhep, Jupyter, pelicanfs for the OSDF), `viz` (pyvista with vtk, imageio, imageio-ffmpeg for `contribs/Visualization`; installed by default, `--no-viz` skips it), `gcs` and `pythia` (below) |
 | `requirements_extra.txt` | js-analysis's own additions, what an analysis needs beyond those lists |
 | the `pythia` extra | Pythia 8 as the PyPI wheel `pythia8mc` (8.312, the image's version), for quick Pythia studies, the Pythia 8 references of `analysis/AuAu-RHIC` (`refs/pythia_ref.py`) and the string diagnostics of `analysis/OO-RHIC` on branch `oo_rhic_run`; installed by default as a separate, wheels-only step that never stops the setup: skipped with a note where there is no wheel (wheels: Linux x86_64 Python 3.9–3.13, Apple-silicon macOS ≥ 13 Python 3.9–3.12) and where a `pythia8` Python module already exists (a JETSCAPE or X-SCAPE build with Pythia's Python interface); `--no-pythia` skips it. Not for the production image, whose own Pythia shares the prefix. The Mac wheel (xscape-macos) bundles the C++ Pythia only (8.310 in version 1.5, with its own xmldoc inside the `xscape` package) and has no Python module: the wheel installs beside it, but `import jetscape` sets `PYTHIA8DATA` to the bundled xmldoc, so a `pythia8mc` Pythia in the same process needs its own xmldoc path |
 | the `gcs` extra | optional: Google Cloud Storage (gcsfs, google-cloud-storage), see [Remote files](#remote-files-google-cloud-storage-and-pelicanosdf) |
@@ -73,7 +73,7 @@ cd /work/js-analysis && python analysis/wake_hadrons.py ...
 Inside the container the installed `jetscape` points the analyses at the image's js-contrib,
 so no `JS_EXAMPLE` is needed; the scripts that make data run the image's drivers and write
 into `--out` / `$OUT` (your clone's `runs/`, or a mounted folder). With Apptainer, `--bind`
-instead of `-v`. More: [`README_Container_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md).
+instead of `-v`. More: [`README_Container_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md).
 
 ## With an X-SCAPE source build (conda)
 
@@ -83,14 +83,15 @@ one X-SCAPE tree. `use_tree.sh` points the current shell at it; nothing is insta
 
 ```bash
 conda activate js_fno
-source ~/JetScape/js-analysis/env/use_tree.sh ~/JetScape/X-SCAPE     # [BUILD_DIR], default build_gpu
+source ~/JetScape/js-analysis/env/use_tree.sh ~/glacier            # [BUILD_DIR], default external/xscape/build_gpu
 python analysis/wake_hadrons.py ...                                  # from your js-analysis clone
 ```
 
-It sets `PYTHONPATH` (the tree's PyJetscape and FastHydro `python/`), `JS_EXAMPLE` (its
-`contribs/PyJetscape/example`: the drivers and configs that the data-making scripts run) and
-`JETSCAPE_BUILD`. Source it again with another tree to switch (production, glacier, a
-worktree); it works in bash and zsh. The analysis packages come from that environment: add
+It sets `PYTHONPATH` (a glacier checkout's `python/` and glacier-contrib's FastHydro; an X-SCAPE
+tree of js-contrib v1.9: its PyJetscape and FastHydro `python/`), `JS_EXAMPLE` (the drivers and
+configs that the data-making scripts run: the checkout's `production/`, js-contrib's
+`contribs/PyJetscape/example`) and `JETSCAPE_BUILD`. Source it again with another checkout to
+switch (production, a worktree, a v1.9 tree); it works in bash and zsh. The analysis packages come from that environment: add
 missing ones with conda, not pip, which may replace the numpy the tree's `pyjetscape_core`
 is built against.
 
@@ -117,9 +118,9 @@ analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
 | | files it reads |
 |---|---|
 | `jetscape.hadrons_h5` (`HadronFileReader`, `HadronFile`), `jetscape.particlize_h5`, `jetscape.showers` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, `<stem>.h5` |
-| [`run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
+| [`run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
 | the ROOT files, read with uproot (`uproot.open(...)["bulk_jet"].arrays()`) | `*_hadrons.root`, `campaign_*.root` |
-| [`jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file and its hadron files |
+| [`jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file and its hadron files |
 | [`PyJetscape/example/analysis`](../analysis/README.md): `jet_edep_balance_check.py`, `wake_observables.py`, `wake_hadrons.py`, their notebooks, `tutorials/hadron_distributions.ipynb`, `tutorials/jet_fastjet*.ipynb` | a production directory |
 | [`Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md): `hydro_jet_particles_pyvista.py`, `wake_pyvista.py` (`--movie`, `--vtk-dir`) | a pair file (+ its hadron files) |
 
@@ -153,9 +154,9 @@ the wheel's `PYTHIA8DATA` does not interfere. Rivet itself is not on PyPI: conda
 
 **Fallback and override: the container.** Where a by-hand install is not possible or not
 wanted, run the analysis in the production image
-([analysis only](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md#3-analysis-only)); an image older than these
+([analysis only](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md#3-analysis-only)); an image older than these
 packages gets `pyhepmc` from a shared folder, installed once with the image's own Python
-([Python packages that are not in the image](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md#23-python-packages-that-are-not-in-the-image)):
+([Python packages that are not in the image](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md#23-python-packages-that-are-not-in-the-image)):
 `pip install --target /work/pylib pyhepmc`, then `PYTHONPATH=/work/pylib:...`.
 
 Check: `python -c "from jetscape.decays import Decayer; print(Decayer('standard').info())"`
@@ -326,7 +327,7 @@ fs.get("BUCKET/campaign/*_particlize.h5", "out/")         # HadronFileReader nee
 
 The command-line tools do the same: `gcloud storage cp -r gs://BUCKET/campaign out/`, and
 `pelican object get osdf:///NAMESPACE/campaign/FILE out/`.
-[`utils/remote_transfer`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/README.md) has two command-line tools for
+[`utils/remote_transfer`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md) has two command-line tools for
 whole production directories, single files or patterns: `js_gcs.py` for a GCS bucket (with
 a service-account key) and `js_osdf.py` for a Pelican/OSDF namespace (pelicanfs, with a
 token). Both pick files by kind (`--what pair|h5|root|all`), skip the files already there,

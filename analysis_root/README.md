@@ -1,15 +1,15 @@
 # analysis_root — the hadrons of a campaign in ROOT
 
 C++ analysis of the ROOT files that
-js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) writes from a
+js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py) writes from a
 hadronized campaign (layout in
-[`prod_AuAu_0_10_jet/root_export/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md)).
+[`prod_AuAu_0_10_jet/root_export/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md)).
 The Python analyses of the HDF5 files are in [`../analysis`](../analysis/README.md).
 
 > [!WARNING]
 > **Work in progress.** The analysis scripts and notebooks described here are work in progress
 > and need further vetting; they are meant mainly as examples of how to use the simulation
-> outputs. See the [note on the analyses](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md).
+> outputs. See the [note on the analyses](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
 
 | file | what it is for | writes? |
 |---|---|---|
@@ -92,7 +92,7 @@ for (long e : r.select_events()) {         // hadronized events, flagged ones le
   cut). `clear_filter()` turns it off.
 - Bad input throws: a missing file or ntuple, an event out of range, a sample that isn't
   there (`std::runtime_error`, `std::out_of_range`).
-- **Multi-GPU output** (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …, `utils/launch_2gpu.sh`): a
+- **Multi-GPU output** (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …, `tools/launch_2gpu.sh`): a
   directory is read without its subdirectories (2026-10-16), so `OUTBASE` itself has no
   files. Convert all subdirectories into one directory, `run_h5toROOT.py OUTBASE/gpu0
   OUTBASE/gpu1 --out-dir OUT` (the campaign file goes there too), and read `OUT`; or pass
@@ -157,7 +157,7 @@ event, not independent events. Average each event over its own samples: weigh a 
 Take errors per event, not per sample. For `--correlated` files, sample k of an event and
 sample k of its background are a pair, so `bkg_dep(e, k)` − `bkg(e, k)` cancels most of the
 background's fluctuations. More in the
-[ROOT export README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md), *Oversamples are not
+[ROOT export README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md), *Oversamples are not
 independent events*.
 
 **Compiling.**

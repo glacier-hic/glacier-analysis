@@ -61,13 +61,14 @@ the wheel or a source build, with a GPU. Step by step, per setup:
 ## Environment
 
 ```bash
-env/setup_analysis_env.sh ~/.venvs/js_analysis                     # js-contrib cloned into the venv
-env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # or a checkout of yours
+env/setup_analysis_env.sh ~/.venvs/js_analysis                     # GLACIER cloned into the venv
+env/setup_analysis_env.sh ~/.venvs/js_analysis --glacier ~/glacier  # or a checkout of yours
+env/setup_analysis_env.sh ~/.venvs/js_analysis --js-contrib ~/js-contrib   # js-contrib up to v1.9
 ```
 
-The readers come from js-contrib's PyJetscape (without its compiled core) and the packages
-from its extras (`pyjetscape[analysis]`, the same list as the production image and the Mac
-wheel); `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
+The readers come from GLACIER's pyglacier (without its compiled core; `import jetscape` is the
+same package) and the packages from its extras (`pyglacier[analysis]`, the same list as the
+production image and the Mac wheel); up to v1.9 they came from js-contrib's PyJetscape; `--help` lists the options (visualization, Pythia, FastHydro, OSDF/GCS access, a
 Jupyter kernel).
 
 The analyses run in the same three environments as before: this **analysis venv**, the
@@ -82,21 +83,21 @@ docker run --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis 
 An X-SCAPE source build (for developers) works from its conda environment with
 `source env/use_tree.sh <X-SCAPE tree>`.
 
-## Where js-contrib is
+## Where the production drivers are
 
-Most analyses only need the `jetscape` readers. The scripts that also make their input files
-(`AuAu-RHIC/run_validation.sh`, the `make_data.sh` scripts, `liquefier-scan/run_scan.sh`,
-`OO-RHIC/oo_bias.py`, ...) run js-contrib's drivers, found in its
-`contribs/PyJetscape/example` folder: `$JS_EXAMPLE`, else the installed `jetscape` package's
-(`analysis/js_contrib_paths.py`, `analysis/js_example.sh`).
+Most analyses only need the readers (`pyglacier`, or `jetscape`, the same package). The scripts
+that also make their input files (`AuAu-RHIC/run_validation.sh`, the `make_data.sh` scripts,
+`liquefier-scan/run_scan.sh`, `OO-RHIC/oo_bias.py`, ...) run GLACIER's drivers, found in its
+`production/` folder (js-contrib's `contribs/PyJetscape/example` up to v1.9): `$JS_EXAMPLE`,
+else the installed package's (`analysis/js_contrib_paths.py`, `analysis/js_example.sh`).
 
 The READMEs write that folder as `$JS_EXAMPLE` (e.g. `cd $JS_EXAMPLE/prod_AuAu_0_10_jet`). Set it
 once per shell:
 
 ```bash
-export JS_EXAMPLE=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # any setup
-export JS_EXAMPLE=~/xscape/examples          # or your xscape-examples copy (Mac wheel, container: /work/examples)
-source env/use_tree.sh ~/JetScape/X-SCAPE    # a source build: sets it to the tree's
+export JS_EXAMPLE=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # any GLACIER setup
+export JS_EXAMPLE=~/xscape/production        # or your xscape-examples copy (Mac wheel; container: /work/production)
+source env/use_tree.sh ~/glacier             # a source build: sets it to the checkout's
 ```
 
 The installed folder of the container and the wheel is read-only: give the productions an output
@@ -105,7 +106,7 @@ directory of yours (`--outdir`, run_jobs.sh's OUTDIR), or work in your `xscape-e
 ## Tests
 
 ```bash
-JS_EXAMPLE=<js-contrib>/contribs/PyJetscape/example python -m pytest tests
+JS_EXAMPLE=<glacier>/production python -m pytest tests     # js-contrib up to v1.9: <js-contrib>/contribs/PyJetscape/example
 ```
 
 They also use js-contrib's test helpers (small synthetic production files), from the same

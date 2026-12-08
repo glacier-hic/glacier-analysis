@@ -16,7 +16,7 @@ below; the repository's `../runs/zjet_test/figures/` is git-ignored for the same
 ## 0. What you have
 
 ```
-/data/zjet_c00/                  # OUT of utils/zjet/zjet_3090_campaign.sh 0
+/data/zjet_c00/                  # OUT of tools/zjet/zjet_3090_campaign.sh 0
   gpu0/PbPb_0_30_zjet_c00_seed0001 ... seed0050.*       # launch_2gpu.sh: GPU0 the first 50 seeds
   gpu1/PbPb_0_30_zjet_c00_seed0051 ... seed0100.*       #             GPU1 the next 50
         <stem>_hadrons_bulk_jet.h5, _hadrons_bulk_bg.h5, _hadrons_jet_frag.h5, <stem>.json, ...
@@ -25,9 +25,9 @@ below; the repository's `../runs/zjet_test/figures/` is git-ignored for the same
 
 100 jobs × 96 events = 4 hydro backgrounds × 6 p̂T windows × 4 Z's per job, 400 backgrounds;
 ~35 GB. The pp reference is `run_prod_vacuum.py --events 12000 --seed 900001 --campaign zjet_pp
-… --n-frag 40 --eta-max 2.6 --no-x` (the command in [`utils/zjet/README.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/zjet/README.md#pp-reference)),
+… --n-frag 40 --eta-max 2.6 --no-x` (the command in [`tools/zjet/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md#pp-reference)),
 minutes on any CPU. What the stored hadrons are (η and Σ⁰ stable in the bulk, no weak decays):
-the "Read first" note of [`docs/Plans/PLAN_ZJET_CMS10x.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_ZJET_CMS10x.md).
+the "Read first" note of [`docs/Plans/PLAN_ZJET_CMS10x.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_ZJET_CMS10x.md).
 
 **No `/data/zjet_pp` yet (on the GB10): `vacuum_all/`.** Until the 40-fragmentation pp reference
 is made, `../runs/zjet_test/data/vacuum_all/` (`cd test && ./make_data.sh vacuum_all`, ~8 min on
@@ -209,7 +209,7 @@ per campaign file and ~100 MB per campaign (estimated), against the campaign's ~
 ## Extra hard scatterings
 
 Productions with `run_prod_jet.py --extra-hard`
-([`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md)) also have the
+([`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md)) also have the
 event's other hard scatterings above p₀: their hadrons are in `<stem>_hadrons_extra_frag.h5`
 (ROOT: the `extra_frag` ntuple), `jet_frag` stays the trigger's. **The extras belong to the
 event, not to the trigger**, so with an `extra_frag` file both map steps (`mix.py`'s

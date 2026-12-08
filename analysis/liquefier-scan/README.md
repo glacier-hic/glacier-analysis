@@ -167,7 +167,7 @@ droplets, the fluid's energy and momentum (jet leg − background) against τ, p
 maps rotated to each event's parton (by bilinear interpolation when φ is not a multiple of π/2), and each background's participant plane; from the hadron files the wake
 (sample *k* of the jet leg minus sample *k* of its background, shared seeds) against Δφ, η and
 p<sub>T</sub> of π, K, p, cone sums, and the fragments; from the particlize file (`--parts cf`) the
-wake's direct π⁺, K⁺, p by a smooth Cooper–Frye integral (js-contrib's `example/liquefier_frame_test/smooth_cf.py`, now on
+wake's direct π⁺, K⁺, p by a smooth Cooper–Frye integral (js-contrib's `validation/liquefier_frame_test/smooth_cf.py`, now on
 the GPU with torch, ~1 s per surface; it was ~30 s). `scan_figures.py` makes the figures and
 `summary.json`. Every comparison is paired: event *k* of a job against event *k* of the same job
 in the baseline; errors are a bootstrap over whole jobs (the 20 events of a job share their
@@ -367,7 +367,7 @@ direct π⁺ from the smooth Cooper–Frye integral (no sampling noise; K⁺ and
   and makes it softer (direct ⟨p<sub>T</sub>⟩ −3 to −5 %, more so for heavier hadrons). **The fluid frame
   makes the wake harder** by 1.0 % in direct ⟨p<sub>T</sub>⟩ (π, K and p alike) with 2–3 % lower yields,
   at both rapidities (4–9σ without sampling noise), as the LHC frame test found (+1.5 %,
-  js-contrib's `example/liquefier_frame_test/`); the sampled hadrons (±0.5 % on ⟨p<sub>T</sub>⟩, decays dilute it) do not
+  js-contrib's `validation/liquefier_frame_test/`); the sampled hadrons (±0.5 % on ⟨p<sub>T</sub>⟩, decays dilute it) do not
   resolve it.
 - **The wake against the bulk** (fig4b–d): the wake is much harder than the bulk it sits in (inverse
   slope at 1–3 GeV 0.40 / 0.50 / 0.71 GeV for π / K / p against 0.28 / 0.31 / 0.43 GeV). Its integrated
@@ -416,6 +416,6 @@ liquefier should wait for tStart (or τ₀) is a physics decision; this scan has
 | `liquefier_wake_maps.ipynb` | the baseline's 2D wake (the diffusion wake at Δφ ≈ π, below 1 GeV) and a toy of the CMS η-separated dijet observable (arXiv:2602.19431) built by adding two single-parton wakes back to back; figures into `figs_rphi/wake_maps/` |
 | `liquefier_scan.ipynb` | the figures with their readings, executed on the second run of 4–5 December 2026 (its outputs are the record); rerun, it calls `scan_figures.py` into `figs_rphi/` (git-ignored; `OUT`, `SUMMARY`, `FIGS` to point it elsewhere) |
 
-Related: js-contrib's `example/liquefier_frame_test/` (the three frames on tutorial 06's Au+Au event, LHC Z+jet,
+Related: js-contrib's `validation/liquefier_frame_test/` (the three frames on tutorial 06's Au+Au event, LHC Z+jet,
 and one quark at a time on an LHC background), `../zjet/wake_scan/` (the Z+jet wake versus
 `tau_delay` and `e_threshold`).

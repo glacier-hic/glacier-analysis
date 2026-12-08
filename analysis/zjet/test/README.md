@@ -39,7 +39,7 @@ live in
 | `data/vacuum_nocut/`, `vacuum_zh/` | 6,000 vacuum events each, no parton cut, charged, \|η\| < 4: the test's windows / the campaign's (20–30, 30–35, 35–45, 45–55, 55–70, 70–200) |
 | `data/vacuum_all/` | 12,000 vacuum events, the campaign's windows and storage with all particles (\|η\| < 2.6, no positions): the pp reference of the Z+jet analysis (174 MB) |
 | `../../runs/hepdata/HEPData-ins1512112-v1-yaml/` | CMS 1702.01060's HEPData record (ins1512112: Δφ_jZ, x_jZ, ⟨x_jZ⟩, R_jZ, pp and Pb+Pb) |
-| `data/pbpb_campaign/`, `pbpb_campaign_charged/` | one 24-event Pb+Pb job (seed 101, one background, N_coll 443) with the campaign's arguments, all particles / `--charged`: 2.7 / 1.6 MB per event, ~14 s per event and 10.6 GB alone on the GB10; the seed-101 reference of `utils/zjet/zjet_3090_test.sh report` |
+| `data/pbpb_campaign/`, `pbpb_campaign_charged/` | one 24-event Pb+Pb job (seed 101, one background, N_coll 443) with the campaign's arguments, all particles / `--charged`: 2.7 / 1.6 MB per event, ~14 s per event and 10.6 GB alone on the GB10; the seed-101 reference of `tools/zjet/zjet_3090_test.sh report` |
 
 **The ROOT path** (2026-10-16; [`../../../analysis_root/zjet`](../../../analysis_root/zjet/README.md)):
 `data/root/<sample>/` the ROOT files of `run_h5toROOT.py`, `data/mix_cxx/` and
@@ -85,7 +85,7 @@ python compare.py              # -> figures/*.png, figures/summary.txt
 (the Z trigger and `--hadrons-only`) and a GPU; Pb+Pb runs two jobs in parallel, 15–18
 min and 14–16 GB each on the GB10; the vacuum ~4 min on the CPU; the movie event 3 min
 and 17 GB, its renders 1.5 min (pyvista, imageio). The Pb+Pb jobs are also the Pb+Pb side of
-[docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_PbPb_vs_AuAu.md) (2.1× an Au+Au
+[docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md) (2.1× an Au+Au
 job's time and memory, mostly MUSIC's larger box). With the files in `data/`, only the
 last two steps are needed (numpy, PyYAML, matplotlib and `jetscape`; `accumulate.py` falls
 back to `../../../../python` for `jetscape`).
@@ -105,13 +105,13 @@ ZJET_HADRONS=$D/pbpb ZJET_VACUUM=$D/vacuum ZJET_PAIR=$D/movie/AuAu_0_10_jet_seed
   EOS 91), both leptons p_T > 20 GeV, |η| < 2.5, hardest parton |y| < 1.9. Per job 2 hydro
   backgrounds × 6 p̂T windows (20–30 … 120–200 GeV) × 4 jets; 4 backgrounds in all,
   (the campaigns' settings until 2026-10-16; since then no parton cut and the windows 20–30,
-  30–35, 35–45, 45–55, 55–70, 70–200, `utils/zjet/README.md`; this test is not remade)
+  30–35, 35–45, 45–55, 55–70, 70–200, `tools/zjet/README.md`; this test is not remade)
   N_coll 443, 487, 772, 835. 40 iSS samples of the jet and the background legs, sampled
   correlated, 10 fragmentations; charged hadrons, |η| < 4. `bulk_jet` holds one full
   Pb+Pb event (bulk + wake, ~5,550 hadrons per sample) per Z event, `bulk_bg` one per
   background: 48 against 2 units per job, hence 24× the size (the wake itself is ~+30
   hadrons per sample). These files keep the freeze-out positions (`x`) at full precision;
-  campaigns use `--no-x` and fewer momentum bits (`utils/zjet/README.md`).
+  campaigns use `--no-x` and fewer momentum bits (`tools/zjet/README.md`).
 - **pp** (seed 901): `run_prod_vacuum.py` with the same XML's PythiaGun and Matter in vacuum,
   the same windows and cuts, 1,000 events per window, 10 fragmentations.
 - **Movie** (seed 201): 2 events on one background with the full output

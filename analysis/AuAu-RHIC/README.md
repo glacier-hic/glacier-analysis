@@ -181,7 +181,7 @@ README; reading needs no login). They are the jet files (`*_hadrons_jet_frag.h5`
 | `pp_PP19_nfrag10/` | PP19 with its 5–9 GeV extension: 24 files, 288,000 p+p events, 10 fragmentations per event | 2.3 GB | `PP19_ROOT` |
 | `pp_pythia8/default/`, `pp_pythia8/detroit/` | Pythia 8 Monash and STAR's Detroit tune: 8 files and 160,000 events each | 137 MB, 123 MB | `PYTHIA_REFS` (= `pp_pythia8`) |
 
-With js-contrib's OSDF tool (`utils/remote_transfer/js_osdf.py`, found through `jetscape.paths` in
+With js-contrib's OSDF tool (`tools/remote_transfer/js_osdf.py`, found through `jetscape.paths` in
 any setup; it makes its own Python environment on its first run; in the Mac wheel the same command is
 `xscape-osdf`), then from the js-analysis clone:
 

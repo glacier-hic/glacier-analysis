@@ -8,7 +8,7 @@ same at hadron level, §8 points to the ROOT analyses in [`../analysis_root`](..
 > [!WARNING]
 > **Work in progress.** The analysis scripts and notebooks described here are work in progress
 > and need further vetting; they are meant mainly as examples of how to use the simulation
-> outputs. See the [note on the analyses](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md).
+> outputs. See the [note on the analyses](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
 
 | file | what it is for | writes? |
 |---|---|---|
@@ -26,9 +26,9 @@ Z–hadron wake, CMS 2507.09307) and [`ANA_Zjet.md`](zjet/ANA_Zjet.md) (Z+jet, C
 | folder | |
 |---|---|
 | [`zjet/`](zjet/README.md) | the Z+jet campaign workflow (QA, map steps, event mixing, jets); `zjet/test/` the first test and the campaign set-up checks |
-| [`dijet/`](dijet/ANA_Deta.md) | the η-separated dijet analysis ([`PLAN_dijet_deta_wake.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_dijet_deta_wake.md)), first with the Z as jet1: `deta.py`, step by step in `ANA_Deta.md` |
+| [`dijet/`](dijet/ANA_Deta.md) | the η-separated dijet analysis ([`PLAN_dijet_deta_wake.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_dijet_deta_wake.md)), first with the Z as jet1: `deta.py`, step by step in `ANA_Deta.md` |
 | [`tutorials/`](tutorials/hadron_distributions.ipynb) | reading the hadron files by example: `hadron_distributions.ipynb`, `jet_fastjet.ipynb`, `jet_fastjet_awkward.ipynb` (all notebooks: [`../README.md`](../README.md#notebooks)) |
-| [`bulk/`](bulk/README.md) | the bulk observables per event and per class: Nch, [pT] and its fluctuation, vₙ{2} with an η gap, and the paired difference full event − background (the effect of the jets and the extra hard scatterings; [`PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md) §3.10): `bulk_obs.py` |
+| [`bulk/`](bulk/README.md) | the bulk observables per event and per class: Nch, [pT] and its fluctuation, vₙ{2} with an η gap, and the paired difference full event − background (the effect of the jets and the extra hard scatterings; [`PLAN_multi_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md) §3.10): `bulk_obs.py` |
 | [`AuAu-RHIC/`](AuAu-RHIC/README.md) | the one-stage Au+Au 200 GeV validation of the released jet chain (3dMCGlauber + MUSIC, PythiaGun, Type 3 Matter + LBT, Colorless) against STAR, PHENIX and JETSCAPE's published curves, with the PP19 p+p reference: launcher, R<sub>AA</sub>, notebook (not vetted) |
 | [`OO-RHIC/`](OO-RHIC/README.md) | the O+O physics run at RHIC: the way to run it (sample driver, analysis; not vetted, experimental); the tunes and studies are on branch `oo_rhic_run` |
 | [`jetcorr/`](jetcorr/__init__.py) | what `zjet/` and `dijet/` share: run paths, portable random choices, event weights, jet finding, figure data (C++: `../analysis_root/common`) |
@@ -40,7 +40,7 @@ Everything here runs without X-SCAPE, in the venv of
 Both scripts read the pair files that `run_prod_jet.py` writes (`<stem>.h5`), and the fix
 script also reads the `<stem>_particlize.h5` next to each one.
 
-> **Multi-GPU output** (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …, `utils/launch_2gpu.sh`).
+> **Multi-GPU output** (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …, `tools/launch_2gpu.sh`).
 > `jetscape.hadrons_h5.HadronFileReader(source)` looks only in a directory it is given, not in
 > its subdirectories, and a list must name files or stems, not directories (2026-10-16). For
 > the whole output pass a glob: `HadronFileReader("OUTBASE/gpu*/*_hadrons_jet_frag.h5")`
@@ -55,7 +55,7 @@ script also reads the `<stem>_particlize.h5` next to each one.
 > would report differences.
 
 The balance was first checked in §11 of
-js-contrib's [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb); that is where
+js-contrib's [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb); that is where
 the bug was found. The notebook works one event at a time, and the scripts do the same checks
 for a whole production.
 
@@ -468,7 +468,7 @@ cut removes them.
 ## 8. In ROOT: [`../analysis_root`](../analysis_root/README.md)
 
 The ROOT analyses of the files of
-js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) have their
+js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py) have their
 own folder: `HadronFileReader.h`, a C++ reader that returns an event's background,
 background + deposition and whole jet event as vectors of hadrons; `read_hadrons.C`, an
 example; and `hadron_distributions.C`, the η, φ and pT distributions of every source and of
