@@ -116,11 +116,18 @@ def _h5_compression():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "python",
                         "jetscape", "h5_compression.py")
     if not os.path.isfile(path):
-        pkg = importlib.util.find_spec("jetscape")
-        if pkg is None or not pkg.submodule_search_locations:
-            raise ImportError("wake_hadrons.py: jetscape/h5_compression.py not found: run it "
-                              "with env/use_tree.sh, or install pyjetscape")
-        path = os.path.join(list(pkg.submodule_search_locations)[0], "h5_compression.py")
+        # the package's folder: GLACIER's pyglacier (jetscape is its shim there, a folder without
+        # the modules), else js-contrib's jetscape (up to v1.9)
+        for name in ("pyglacier", "jetscape"):
+            pkg = importlib.util.find_spec(name)
+            if pkg is not None and pkg.submodule_search_locations:
+                cand = os.path.join(list(pkg.submodule_search_locations)[0], "h5_compression.py")
+                if os.path.isfile(cand):
+                    path = cand
+                    break
+        else:
+            raise ImportError("wake_hadrons.py: h5_compression.py of pyglacier / jetscape not "
+                              "found: run it with env/use_tree.sh, or install the package")
     spec = importlib.util.spec_from_file_location("_js_h5_compression", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

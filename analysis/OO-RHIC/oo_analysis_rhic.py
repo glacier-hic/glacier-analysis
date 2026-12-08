@@ -99,7 +99,8 @@ import oo_bias_jets as J  # noqa: E402
 sys.path.insert(0, str(HERE.parent))            # analysis: common (also via oo_bias)
 from common.defaults import CONST_PTMIN, DROP_FLAG, INVISIBLE  # noqa: E402,F401
 import jetscape.hadrons_h5 as _H  # noqa: E402
-from jetscape import jets as JT, kinematics as K, stitching as ST  # noqa: E402
+from common import jets as JT  # noqa: E402               (anti-kT, holes, flavour, hole subtraction)
+from jetscape import kinematics as K, stitching as ST  # noqa: E402
 
 FAMILIES = ("oo_vac", "oo_med", "pp_ref", "pp_med")
 OO_FAMILIES, PP_FAMILIES = ("oo_vac", "oo_med"), ("pp_ref", "pp_med")
