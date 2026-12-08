@@ -265,8 +265,9 @@ open(os.path.join(site, "_js_analysis_fastjet_preload.pth"), "w").write(
     "import _js_analysis_fastjet_preload\n")
 PY
 
+# glacier-contrib: the Visualization scripts (with the viz packages) and FastHydro
+if [ "$VIZ" = 1 ] || [ "$FASTHYDRO" = 1 ]; then glacier_contrib; fi
 if [ "$FASTHYDRO" = 1 ]; then
-    glacier_contrib
     echo "==> installing FastHydro (editable, $CONTRIBS/FastHydro)"
     pip_install -e "$CONTRIBS/FastHydro[viz]"
 fi
