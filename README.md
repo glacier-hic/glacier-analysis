@@ -1,5 +1,11 @@
 # js-analysis
 
+> **Documentation: <https://jhputschke.github.io/js-contrib/>**: the setups, running the productions, and the analyses:
+> [Analyse](https://jhputschke.github.io/js-contrib/analysis/) (what a production writes, hadrons, jets with FastJet, the wake,
+> O+O, the Au+Au R<sub>AA</sub>, ROOT), [Writing an analysis](https://jhputschke.github.io/js-contrib/analysis/writing/) (the
+> building blocks in the `jetscape` package), [Rivet / HepMC](https://jhputschke.github.io/js-contrib/rivet/), and where this
+> repository goes in each setup ([Choose your setup](https://jhputschke.github.io/js-contrib/install/#two-folders-of-yours-the-examples-and-the-analyses)).
+
 The physics analyses of the [js-contrib](https://github.com/jhputschke/js-contrib) productions:
 R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, the C++ ROOT
 readers and the Rivet analyses. Split from js-contrib with its history (2026-12); it will
@@ -8,6 +14,31 @@ become `glacier-analysis` when the project moves to the glacier-hic organization
 The analyses only read production files, through js-contrib's readers (the `jetscape`
 package), so they need neither X-SCAPE nor a GPU, and they change at their own pace while
 js-contrib takes bug fixes only.
+
+**All you need is this repository**, cloned, and an environment with the readers (js-contrib
+v1.9 or later). That can be the analysis venv this repository makes, on any computer, or the
+production container or the Mac wheel, which carry the same analysis packages; in each you run
+the analyses from your clone:
+
+| setup | where the clone goes | the environment |
+|---|---|---|
+| any computer | anywhere, e.g. `~/js-analysis` | `env/setup_analysis_env.sh` ([below](#environment)) |
+| Mac wheel (xscape) | next to the examples, `~/xscape/js-analysis` | the wheel's: `source ~/.venvs/xscape-1.9/bin/activate`, nothing more |
+| production container | into the folder you mount at `/work`: `work/js-analysis`, `/work/js-analysis` inside | the image's (not the `-slim` tags) |
+| X-SCAPE source build | anywhere | its conda env, with `source env/use_tree.sh <X-SCAPE tree>` |
+
+```bash
+git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # e.g. next to the Mac wheel's examples
+cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo   # js-contrib's first event, analysed
+
+git clone https://github.com/jhputschke/js-analysis.git work/js-analysis       # the container: in the mounted folder
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
+  jhputschke/xscape-prod:cu126-v1.9 python analysis/tutorials/first_event.py /work/out_oo
+```
+
+Only the scripts that make their own input files (below) run X-SCAPE, and so need the container,
+the wheel or a source build, with a GPU. Step by step, per setup:
+[From zero to an analysed event](https://jhputschke.github.io/js-contrib/#from-zero-to-an-analysed-event).
 
 | Folder | What |
 |---|---|
@@ -36,7 +67,7 @@ in each you work from a clone of js-analysis ([`env/README.md`](env/README.md)):
 
 ```bash
 source ~/.venvs/xscape-<version>/bin/activate                       # the Mac wheel: nothing more
-docker run -v ~/js-analysis:/work/js-analysis ...                   # the container: mount the clone
+docker run --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis ...   # the container: the clone in work/
 ```
 
 An X-SCAPE source build (for developers) works from its conda environment with
