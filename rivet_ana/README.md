@@ -3,7 +3,7 @@
 This example shows how someone who has only the HepMC3 files analyses them with
 [Rivet](https://rivet.hepforge.org): no X-SCAPE and no `jetscape` package, just Rivet. The files
 come from a production's hadron files through
-js-contrib's [`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
+js-contrib's [`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
 
 To try it without a production: the Au+Au validation's run 1, its p+p reference PP19 and the
 π⁰ example are public on the OSDF as HepMC3 files (1.3 GB, no login needed), with js-contrib's

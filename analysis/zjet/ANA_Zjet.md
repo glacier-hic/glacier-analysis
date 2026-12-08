@@ -143,7 +143,7 @@ off by default, 1.6× the time), `--qa-samples N`, `--files i:j`. Outputs of dif
 ## Extra hard scatterings
 
 Productions with `run_prod_jet.py --extra-hard` (PythiaGun `<extraHard>`,
-[`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_multi_hard.md)) also have the
+[`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md)) also have the
 event's **other hard scatterings** above p₀ (15 GeV for Pb+Pb): their hadrons are in
 `<stem>_hadrons_extra_frag.h5` (ROOT: the `extra_frag` ntuple, the events' `scat_*` and `xini_*`),
 and `jet_frag` stays the trigger's. The rule: **the extras belong to the event, not to the
@@ -436,4 +436,4 @@ step the χ² lines of Pb+Pb. All χ² use the model's jackknife and CMS's error
   campaigns converted into one ROOT directory for route B.
 - Open in the method: a CMS-like iterative subtraction next to ρA; the model's minijet-less
   background (the random cones tell how much it matters for R = 0.3);
-  [`docs/Plans/PLAN_ZJET_CMS10x.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_ZJET_CMS10x.md) §5c.
+  [`docs/Plans/PLAN_ZJET_CMS10x.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_ZJET_CMS10x.md) §5c.

@@ -4,9 +4,9 @@
 HEPData [ins2945894](https://www.hepdata.net/record/ins2945894)): the Δφ and Δy correlations of
 charged hadrons with a Z boson in Pb+Pb and pp at 5.02 TeV. Below, for every cut, what the
 **production** does (the job XML js-contrib `config/PbPb_0_30_ZJet.xml` and the arguments of the
-`utils/zjet/` launchers) and what the **analysis** applies offline (`../zjet_wake.py`,
+`tools/zjet/` launchers) and what the **analysis** applies offline (`../zjet_wake.py`,
 `compare.py` here). ✓ = exact match. State of 2026-10-16 (the campaign set-up of
-`utils/zjet/README.md`; this folder's test data were made before it, with the earlier windows and
+`tools/zjet/README.md`; this folder's test data were made before it, with the earlier windows and
 the parton cut |y| < 1.9).
 
 ## 1. Collision system, data sample, centrality
