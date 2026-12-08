@@ -96,14 +96,16 @@ import _paths  # noqa: E402,F401  (analysis/OO-RHIC and its test directories on 
 import oo_bias as B  # noqa: E402
 import oo_bias_jets as J  # noqa: E402
 
+sys.path.insert(0, str(HERE.parent))            # analysis: common (also via oo_bias)
+from common.defaults import CONST_PTMIN, DROP_FLAG, INVISIBLE  # noqa: E402,F401
+import jetscape.hadrons_h5 as _H  # noqa: E402
+from jetscape import jets as JT, kinematics as K, stitching as ST  # noqa: E402
+
 FAMILIES = ("oo_vac", "oo_med", "pp_ref", "pp_med")
 OO_FAMILIES, PP_FAMILIES = ("oo_vac", "oo_med"), ("pp_ref", "pp_med")
 MB_SAMPLE = "phys_mb"
 MIN_ENTRIES = 10
-DROP_FLAG = 0.02            # a bin whose dropped windows carry more than this share of a family's yield is flagged
 INCOMPLETE_SHARE = 0.02     # a bin whose lowest generated window carries more than this share is incomplete
-INVISIBLE = (12, 14, 16)
-CONST_PTMIN = 0.2
 HAD_ETA = 1.0
 HAD_EDGES = np.array([2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30.0])
 SPH_R, SPH_ETA = 0.4, 0.7
@@ -129,117 +131,26 @@ STAR_ICP = {"hh_recoil_0_10": (0.836, 0.021, 0.032), "hjet_R0.5_0_10": (0.806, 0
 
 
 # ── per file ──────────────────────────────────────────────────────────────────────────────────
-def _kin(p):
-    E, px, py, pz = p.T
-    pt = np.hypot(px, py)
-    pa = np.sqrt(px * px + py * py + pz * pz)
-    eta = 0.5 * np.log(np.clip(pa + pz, 1e-12, None) / np.clip(pa - pz, 1e-12, None))
-    return pt, eta, np.arctan2(py, px)
+# The per-file helpers are js-contrib's jetscape package (GLACIER step 4(a)): kinematics, jets,
+# the holes, the oversample layout and the window weights; the names here stay for the code
+# below, the scripts and notebooks that use them through this module.
+_kin = K.pt_eta_phi
+_dphi = K.delta_phi
+_hist = K.hist_per_event
+hard_partons = JT.hard_partons
+jet_flavour = JT.jet_flavour
+negative_partons = JT.negative_partons
+CHARGED_FRAC = JT.CHARGED_FRAC
+subtract_negatives = JT.subtract_negatives
+samples_of = _H.samples_of
+rows_to_samples = _H.rows_to_samples
+samples_to_units = _H.mean_over_samples
+stitch_pieces = ST.stitch_pieces
 
 
 def _jets(p, ev, n, R, eta_part, ptmin=1.0, full=False):
-    """anti-kT jets per event of the particles p (rows) with event index ev: (event, pt, eta, phi),
-    with full=True also (px, py)."""
-    import awkward as ak
-    import fastjet
-    cnt = np.bincount(ev, minlength=n)
-    parts = ak.zip({"px": ak.unflatten(p[:, 1], cnt), "py": ak.unflatten(p[:, 2], cnt),
-                    "pz": ak.unflatten(p[:, 3], cnt), "E": ak.unflatten(p[:, 0], cnt)})
-    js = fastjet.ClusterSequence(parts, fastjet.JetDefinition(fastjet.antikt_algorithm, R)).inclusive_jets(min_pt=ptmin)
-    nj = ak.to_numpy(ak.num(js))
-    if not nj.sum():
-        z = np.zeros(0)
-        return (z.astype(int), z, z, z, z, z) if full else (z.astype(int), z, z, z)
-    jx, jy, jz, jE = (ak.to_numpy(ak.flatten(js[k])) for k in ("px", "py", "pz", "E"))
-    pt, eta, phi = _kin(np.stack([jE, jx, jy, jz], axis=1))
-    if full:
-        return np.repeat(np.arange(n), nj), pt, eta, phi, jx, jy
-    return np.repeat(np.arange(n), nj), pt, eta, phi
-
-
-def hard_partons(h, n):
-    """Per event the outgoing partons of the hard scattering (initiators/, pstat 1000: the showers'
-    initiators after ISR): rows (event, pid, eta, phi)."""
-    if "initiators" not in h:
-        return np.zeros((0, 4))
-    off = h["initiators/offsets"][: n + 1]
-    d = h["initiators/data"][: off[-1]]
-    ev = np.repeat(np.arange(n), np.diff(off))
-    m = d[:, 2] == 1000
-    px, py, pz = d[m, 3], d[m, 4], d[m, 5]
-    pt = np.hypot(px, py)
-    return np.stack([ev[m], d[m, 1], np.arcsinh(pz / np.maximum(pt, 1e-9)), np.arctan2(py, px)], axis=1)
-
-
-def jet_flavour(je, jeta, jphi, hard, R):
-    """Per jet 1 (quark or antiquark) or 2 (gluon) from the nearest hard outgoing parton of its event
-    within dR < R; 0 when none is that close."""
-    fl = np.zeros(len(je), int)
-    if not len(je) or not len(hard):
-        return fl
-    for i in range(len(je)):
-        hp = hard[hard[:, 0] == je[i]]
-        if not len(hp):
-            continue
-        dr = np.hypot(hp[:, 2] - jeta[i], _dphi(hp[:, 3], jphi[i]))
-        k = np.argmin(dr)
-        if dr[k] < R:
-            fl[i] = 2 if int(hp[k, 1]) == 21 else 1
-    return fl
-
-
-def negative_partons(h, n):
-    """Per event the medium's holes (partons/, pstat -1) and the copies of their colour partners
-    (hadronization_input/ entries with the hole's three-momentum, as negative_hadrons.py finds
-    them): rows (event, E, px, py, pz).  iColored hadronizes the recoils and the partners but drops
-    the holes, so the jet's hadrons hold recoil + partner; subtracting hole + partner in the cone
-    leaves recoil - hole (JETSCAPE's balance)."""
-    if "partons/data" not in h:
-        return np.zeros((0, 5))
-    po = h["partons/offsets"][: n + 1]
-    pdat = h["partons/data"][: po[-1]]
-    hole = pdat[:, 2] == -1
-    if not hole.any():
-        return np.zeros((0, 5))
-    pev = np.repeat(np.arange(n), np.diff(po))
-    rows = [np.column_stack([pev[hole], pdat[hole][:, 3:7]])]
-    if "hadronization_input/data" in h:
-        ho = h["hadronization_input/offsets"][: n + 1]
-        hdat = h["hadronization_input/data"][: ho[-1]]
-        for e in np.unique(pev[hole]):
-            hp = hdat[ho[e]:ho[e + 1], 3:7]                            # E, px, py, pz
-            for hrow in pdat[(pev == e) & hole]:
-                j = np.flatnonzero(np.abs(hp[:, 1:4] - hrow[4:7]).sum(1) < 1e-6)
-                if len(j):
-                    rows.append(np.concatenate([[e], hp[j[0]]])[None, :])
-    return np.concatenate(rows)
-
-
-#: the charged fraction of a hole's / partner's momentum for charged jets (isospin-symmetric
-#: hadronization: about 2/3 of the energy goes into charged hadrons)
-CHARGED_FRAC = 2.0 / 3.0
-
-
-def subtract_negatives(je, jeta, jphi, jx, jy, neg, R, frac=1.0):
-    """pT of each jet after subtracting frac x the transverse momenta of the event's negative
-    partons (holes + partner copies) or hadrons inside dR < R of the jet axis.  neg: rows (event,
-    E, px, py, pz).  Vectorised over the (jet, negative) pairs of the same event, which is the same
-    sum as _subtract_negatives_loop (check_subtract_negatives.py) at a cost linear in the pairs."""
-    if not len(neg) or not len(je):
-        return np.hypot(jx, jy)
-    nev = neg[:, 0].astype(np.int64)
-    o = np.argsort(nev, kind="stable")
-    nev, nx, ny = nev[o], neg[o, 2], neg[o, 3]
-    _, neta, nphi = _kin(neg[o, 1:5])
-    je = np.asarray(je, dtype=np.int64)
-    first = np.searchsorted(nev, je, "left")
-    cnt = np.searchsorted(nev, je, "right") - first
-    jj = np.repeat(np.arange(len(je)), cnt)                               # jet of each pair
-    kk = np.repeat(first - np.cumsum(cnt) + cnt, cnt) + np.arange(cnt.sum())   # negative of each pair
-    inside = np.hypot(neta[kk] - jeta[jj], _dphi(nphi[kk], jphi[jj])) < R
-    sx = np.bincount(jj[inside], nx[kk[inside]], len(je))
-    sy = np.bincount(jj[inside], ny[kk[inside]], len(je))
-    return np.hypot(jx - frac * sx, jy - frac * sy)
+    """jetscape.jets.antikt (eta_part, never used, kept for the old calls)."""
+    return JT.antikt(p, ev, n, R, ptmin, full)
 
 
 def _subtract_negatives_loop(je, jeta, jphi, jx, jy, neg, R, frac=1.0):
@@ -255,50 +166,6 @@ def _subtract_negatives_loop(je, jeta, jphi, jx, jy, neg, R, frac=1.0):
             sx[i] = neg[q][inside, 2].sum()
             sy[i] = neg[q][inside, 3].sum()
     return np.hypot(jx - frac * sx, jy - frac * sy)
-
-
-def _hist(ev, x, edges, n, w=None):
-    out = np.zeros((n, len(edges) - 1))
-    b = np.digitize(x, edges) - 1
-    ok = (b >= 0) & (b < len(edges) - 1)
-    np.add.at(out, (ev[ok], b[ok]), 1.0 if w is None else w[ok])
-    return out
-
-
-def _dphi(a, b):
-    return np.abs((a - b + np.pi) % (2 * np.pi) - np.pi)
-
-
-def samples_of(so, uo, n):
-    """Fragmentation oversamples (--n-frag) of the first n units: samples per unit, the unit of each
-    sample, particles per sample, and per particle its sample and whether that is its unit's first."""
-    nsu = np.diff(uo[: n + 1]).astype(int)
-    ns = int(uo[n])
-    unit_of = np.repeat(np.arange(n), nsu)
-    cs = np.diff(so[: ns + 1]).astype(int)
-    samp = np.repeat(np.arange(ns), cs)
-    return nsu, ns, unit_of, cs, samp, samp == np.asarray(uo)[unit_of[samp]]
-
-
-def rows_to_samples(unit, nsu, uo):
-    """Rows tagged with a unit index, copied to every sample of that unit: (row index, sample index)."""
-    unit = np.asarray(unit, int)
-    reps = nsu[unit]
-    idx = np.repeat(np.arange(len(unit)), reps)
-    k_in = np.arange(len(idx)) - np.repeat(np.cumsum(reps) - reps, reps)
-    return idx, np.asarray(uo)[unit[idx]] + k_in
-
-
-def samples_to_units(v, unit_of, cs, n):
-    """Per-sample observable rows averaged into their unit's row.  Samples without any hadron (Pythia
-    could not hadronize them with any seed: rehadronize_jets.py, rehadronize_icolored.py) are left out
-    of the average; a unit with no hadronized sample contributes zero."""
-    good = cs > 0
-    ng = np.bincount(unit_of[good], minlength=n).astype(float)
-    w = np.where(good, 1.0 / np.maximum(ng[unit_of], 1.0), 0.0)
-    r = np.zeros((n,) + v.shape[1:])
-    np.add.at(r, unit_of, v * w.reshape((-1,) + (1,) * (v.ndim - 1)))
-    return r
 
 
 #: re-hadronized samples (rehadronize_colorless.py): the root they were read from (--out) and the root of
@@ -474,37 +341,6 @@ def file_obs(path):
 SPLIT_AT = ()
 
 
-def stitch_pieces(wins, win, pthat, sigma, extra=()):
-    """Weights for samples whose pTHat windows may overlap (3e: narrow windows inside wide ones).
-    Every window is cut at all window edges (and at extra), into pieces j.  A window k with N_k
-    events estimates the piece's cross section as sigma_k n_kj / N_k (n_kj of its events fall in j);
-    the windows covering j are combined weighted by n_kj, and each event in j gets
-    sigma_j / n_j (n_j = all events in j).  Without overlaps every event keeps sigma_k / N_k exactly.
-    Returns the weights, the piece index per event, the pieces, and per event the rule group: the
-    widest window containing its piece (for the stitching rule and the class sums, as before)."""
-    wins = [tuple(map(float, w)) for w in wins]
-    cuts = sorted({x for w in wins for x in w} | {float(x) for x in extra
-                                                    if any(lo < x < hi for lo, hi in wins)})
-    pieces = [(a, b) for a, b in zip(cuts[:-1], cuts[1:]) if any(lo <= a and b <= hi for lo, hi in wins)]
-    pl = np.array([a for a, _ in pieces])
-    j = np.clip(np.searchsorted(pl, pthat, side="right") - 1, 0, len(pieces) - 1)
-    # an event's piece must lie inside its own window (pTHat exactly on an edge)
-    lo_w = np.array([wins[k][0] for k in win]); hi_w = np.array([wins[k][1] for k in win])
-    j = np.where(np.array([pieces[x][0] for x in j]) < lo_w, j + 1, j)
-    j = np.where(np.array([pieces[x][1] for x in j]) > hi_w, j - 1, j)
-    nk = np.bincount(win, minlength=len(wins)).astype(float)
-    nkj = np.zeros((len(wins), len(pieces)))
-    np.add.at(nkj, (win, j), 1.0)
-    est = sigma[:, None] * nkj / np.maximum(nk, 1)[:, None]          # window k's estimate of sigma_j
-    nj = nkj.sum(0)
-    sig_j = np.where(nj > 0, (nkj * est).sum(0) / np.maximum(nj, 1), 0.0)
-    w = (sig_j / np.maximum(nj, 1))[j]
-    wide = [k for k, (lo, hi) in enumerate(wins)
-            if not any((l2 <= lo and hi <= h2) and (l2, h2) != (lo, hi) for l2, h2 in wins)]
-    group_of_piece = np.array([next(g for g in wide if wins[g][0] <= a and b <= wins[g][1]) for a, b in pieces])
-    return w, j, pieces, group_of_piece[j], [wins[g] for g in wide], wide
-
-
 def load_family(fam, j):
     """All finished files of the family's window sub-samples, stitched: per-event arrays with the
     rule-group (window) index and the weight; overlapping narrow windows (3e) combined piecewise
@@ -525,18 +361,13 @@ def load_family(fam, j):
         return None
     with ProcessPoolExecutor(max_workers=j, **B.pool_kwargs(files)) as ex:
         res = list(ex.map(file_obs, files))
-    wl = sorted({w for bins, *_ in res for w in bins})
-    sig_n, nacc = np.zeros(len(wl)), np.zeros(len(wl))
+    wl, sigma, index = ST.pooled_window_sigma([(bins, sig, na) for bins, sig, na, _ in res])
     parts = []
-    for bins, sig, na, o in res:
-        g = np.array([wl.index(w) for w in bins])
-        sig_n[g] += sig * na
-        nacc[g] += na
+    for (_, _, _, o), g in zip(res, index):
         o = dict(o)
         o["win"] = g[o["win"]]
         parts.append(o)
     ev = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
-    sigma = sig_n / np.maximum(nacc, 1)
     w, piece, pieces, group, groups, wide = stitch_pieces(wl, ev["win"], ev["pthat"], sigma, SPLIT_AT)
     ev["w"] = w
     ev["piece"] = piece

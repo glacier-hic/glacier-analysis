@@ -12,6 +12,7 @@ js-contrib takes bug fixes only.
 | Folder | What |
 |---|---|
 | `analysis/` | the analyses by system and observable: `AuAu-RHIC`, `OO-RHIC`, `PbPb-LHC`, `zjet`, `jetcorr`, `bulk`, `dijet`, `liquefier-scan`, the wake scripts and notebooks |
+| `analysis/common/` | what analyses of several folders share: the decay level and its passing to worker processes, the R_AA inputs and stitching rule, the weighted statistics (`hstat`); the generic parts are js-contrib's `jetscape` package (`hadrons_h5.read_units`, `kinematics`, `jets`, `stitching`) |
 | `analysis_root/` | the C++ reader `HadronFileReader.h` and ROOT macros |
 | `rivet_ana/` | the Rivet analyses, on HepMC3 files from js-contrib's converter |
 | `env/` | the analysis environment: `setup_analysis_env.sh`, the requirement lists, `check_env.py` |
@@ -60,4 +61,6 @@ JS_EXAMPLE=<js-contrib>/contribs/PyJetscape/example python -m pytest tests
 ```
 
 They also use js-contrib's test helpers (small synthetic production files), from the same
-js-contrib.
+js-contrib. The analyses need js-contrib main from 2026-12-08 (v1.9 on): `analysis/common`
+stops with a message when the `jetscape` found lacks `read_units` and the `kinematics`,
+`jets` and `stitching` modules.
