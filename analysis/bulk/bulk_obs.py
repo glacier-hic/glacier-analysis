@@ -54,6 +54,28 @@ def sources(args):
     return out
 
 
+def bulk_only_files(args):
+    """The bulk_bg files among the sources that have no event record next to them (no
+    particlize, jet_frag or bulk_jet file): run_prod_jet_single.py --bulk-only output."""
+    files = []
+    for a in args:
+        if os.path.isdir(a):
+            files += glob.glob(os.path.join(a, "*_hadrons_bulk_bg.h5"))
+        elif any(c in a for c in "*?["):
+            files += glob.glob(a)
+        else:
+            files.append(a)
+    out = []
+    for f in sorted(files):
+        if not f.endswith("_hadrons_bulk_bg.h5"):
+            continue
+        stem = f[:-len("_hadrons_bulk_bg.h5")]
+        if not any(os.path.exists(stem + s) for s in
+                   ("_particlize.h5", "_hadrons_jet_frag.h5", "_hadrons_bulk_jet.h5")):
+            out.append(f)
+    return out
+
+
 def parse_events(spec):
     """'0:100', '3,5,9', '0:10,20:30' -> a list of global event indices."""
     if spec is None:
@@ -139,7 +161,19 @@ def main(argv=None):
     cuts = flow.Cuts(eta_max=a.eta_max, pt_min=a.pt_min, pt_max=a.pt_max, eta_gap=a.eta_gap,
                      flow_eta_max=a.flow_eta_max, harmonics=tuple(a.harmonics))
     t0 = time.time()
-    with HadronFileReader(sources(a.source), decay_to=a.decay_to) as reader:
+    try:
+        reader = HadronFileReader(sources(a.source), decay_to=a.decay_to)
+    except FileNotFoundError:
+        only = bulk_only_files(a.source)
+        if only:
+            raise SystemExit(
+                f"bulk_obs.py: {len(only)} bulk-only files (run_prod_jet_single.py --bulk-only, "
+                f"e.g. {os.path.basename(only[0])}): they hold the bulk alone, without the event "
+                "record (N_coll, the background of each event) that HadronFileReader and the "
+                "N_coll classes need. Their dN/deta and <p_T>: "
+                "AuAu-RHIC/bulk_2d_vs_3d/dndeta.py") from None
+        raise
+    with reader:
         tags = reader.tags()
         extras = reader.has_extras()
         stems = reader.stems

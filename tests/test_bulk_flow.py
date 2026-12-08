@@ -295,6 +295,20 @@ def test_files_without_bulk_bg(tmp_path):
     assert np.isnan(res["delta_full/dnch"][0]) and res["full/n_events"][0] == 4
 
 
+def test_bulk_only_files_are_refused_with_a_pointer(tmp_path):
+    """run_prod_jet_single.py --bulk-only writes bulk_bg alone, without an event record:
+    bulk_obs.py says so and names the script that reads them, for a directory and a glob."""
+    import h5py
+    with h5py.File(tmp_path / "bulk_seed0002_hadrons_bulk_bg.h5", "w") as f:
+        f.attrs["hadrons_only"] = True
+        f.attrs["tag"] = "bulk_bg"
+    for src in (str(tmp_path), str(tmp_path / "*_hadrons_bulk_bg.h5")):
+        with pytest.raises(SystemExit, match="bulk-only.*dndeta.py"):
+            bulk_obs.main([src, "--quiet"])
+    assert bulk_obs.bulk_only_files([str(tmp_path)]) == [
+        str(tmp_path / "bulk_seed0002_hadrons_bulk_bg.h5")]
+
+
 def test_a_reused_background_is_one_jackknife_unit(tmp_path):
     _fragment_job(tmp_path, reuse=True)
     t = _table(tmp_path)
