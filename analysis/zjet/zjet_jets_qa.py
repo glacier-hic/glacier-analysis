@@ -2,7 +2,7 @@
 """The jet QA of the Z+jet analysis: the jet reconstruction's diagnostics from the map step's
 QA trees (qa_jets, qa_bg_jets: every jet of the first --qa-samples samples, no cut on the
 subtracted p_T) and its jets tree (embedding, random cones), from either map step
-(example/analysis_root/zjet/zjets or zjet_jets_map.py).
+(analysis_root/zjet/zjets or zjet_jets_map.py).
 
     python zjet_jets_qa.py --pbpb data/jets_cxx/pbpb_campaign --pp data/jets_cxx/vacuum_all
     python zjet_jets_qa.py ... [--hadron-qa data/qa_py/pbpb_campaign] [--n-nearest 20] --tag _c00

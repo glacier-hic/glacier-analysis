@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The map step of the Z+jet analysis (CMS 1702.01060) in Python: the jets of every oversample
 of the Z events of a production directory, one ``<stem>_jets.root`` per production file.
-The same algorithm and output as the C++ map step, example/analysis_root/zjet/zjets.cxx
+The same algorithm and output as the C++ map step, analysis_root/zjet/zjets.cxx
 (its header has the definitions); check_cxx.py jets compares the two, zjet_jets.py is the
 final stage of both.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/rivet_ana/raa_from_yoda.py -- R_AA from the XSCAPE_AUAU_RAA outputs of Au+Au and of the
+rivet_ana/raa_from_yoda.py -- R_AA from the XSCAPE_AUAU_RAA outputs of Au+Au and of the
 p+p reference (each merged over its pTHat windows with merge_pthat_windows.py).  Runs in the
 Rivet environment (yoda, numpy).  Model results, not vetted.
 

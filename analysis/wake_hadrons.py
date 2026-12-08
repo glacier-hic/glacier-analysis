@@ -119,7 +119,7 @@ def _h5_compression():
         pkg = importlib.util.find_spec("jetscape")
         if pkg is None or not pkg.submodule_search_locations:
             raise ImportError("wake_hadrons.py: jetscape/h5_compression.py not found: run it "
-                              "from js-contrib's example/analysis, or install pyjetscape")
+                              "with env/use_tree.sh, or install pyjetscape")
         path = os.path.join(list(pkg.submodule_search_locations)[0], "h5_compression.py")
     spec = importlib.util.spec_from_file_location("_js_h5_compression", path)
     mod = importlib.util.module_from_spec(spec)

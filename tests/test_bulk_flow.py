@@ -1,4 +1,4 @@
-"""example/analysis/bulk (flow.py, bulk_obs.py): Nch, [p_T], sigma([p_T]) and v_n{2} with an
+"""analysis/bulk (flow.py, bulk_obs.py): Nch, [p_T], sigma([p_T]) and v_n{2} with an
 eta gap on synthetic hadron files (run_prod_jet.py --hadrons-only layout, written with
 HadronH5Writer): an imposed v_2, v_3 and a known [p_T] and its event-by-event spread are
 recovered within the jackknife errors; the paired difference of identical legs is zero; the

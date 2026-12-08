@@ -45,7 +45,7 @@ A campaign from the RTX box (`gpu0/`, `gpu1/`), step by step in Python and in RO
 
 ```bash
 conda activate js_fno                         # ROOT 6.36, FastJet 3.5.1 (headers and python)
-cd example/analysis_root/zjet && make
+cd analysis_root/zjet && make
 # or, with ROOT and a venv with the pip fastjet wheel (rhicML: ~/root, js_analysis):
 #   make FASTJET_PY=$(python -c 'import fastjet, os; print(os.path.dirname(fastjet.__file__))')
 #   the C++ map steps then use the Python map steps' own FastJet (3.5.2 there, against the

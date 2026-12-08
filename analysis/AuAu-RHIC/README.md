@@ -181,15 +181,17 @@ README; reading needs no login). They are the jet files (`*_hadrons_jet_frag.h5`
 | `pp_PP19_nfrag10/` | PP19 with its 5–9 GeV extension: 24 files, 288,000 p+p events, 10 fragmentations per event | 2.3 GB | `PP19_ROOT` |
 | `pp_pythia8/default/`, `pp_pythia8/detroit/` | Pythia 8 Monash and STAR's Detroit tune: 8 files and 160,000 events each | 137 MB, 123 MB | `PYTHIA_REFS` (= `pp_pythia8`) |
 
-From the js-contrib checkout's root (`utils/remote_transfer/js_osdf.py` makes its own Python environment on
-its first run; in the Mac wheel the same command is `xscape-osdf`):
+With js-contrib's OSDF tool (`utils/remote_transfer/js_osdf.py`, found through `jetscape.paths` in
+any setup; it makes its own Python environment on its first run; in the Mac wheel the same command is
+`xscape-osdf`), then from the js-analysis clone:
 
 ```bash
-python <js-contrib>/utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to /data      # everything, 7.7 GB
-python <js-contrib>/utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data   # or one folder
+U=$(python -c 'from jetscape import paths; print(paths.utils_dir())')   # js-contrib's utils/, in any setup
+python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to /data      # everything, 7.7 GB
+python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data   # or one folder
 V=/data/AuAu200_eloss_validation
 export AUAU_RUN1=$V/AuAu_0_10_AA22_nfrag10 PP19_ROOT=$V/pp_PP19_nfrag10 PYTHIA_REFS=$V/pp_pythia8
-cd analysis/AuAu-RHIC                     # in the js-analysis clone
+cd analysis/AuAu-RHIC                  # in the js-analysis clone
 python auau_raa.py -j 12              # -> results/auau_raa_run1.json
 python pp_ref_check.py -j 6           # -> results/pp_ref_check.json
 ```
@@ -456,9 +458,9 @@ How the `--skip pion` result at κ = 0.4 compares with run 1, per window:
 | `run_validation.sh` | the launcher: run 1 (a, b, c), PP19 (pp19, pp19ext), Pythia 8, quick test; `--bulk` for the bulk hadrons; `--medium 2d` for run 1's parts on the 2+1D medium |
 | `run_bulk.sh` | bulk samples of run 1's medium and nothing more (`run_prod_jet_single.py --bulk-only`), quick test and size |
 | `bulk_2d_vs_3d/` | central dN_ch/dη of the 2+1D medium (TRENTo SIMS + free streaming, X-SCAPE PR #200) against this 3D chain and PHOBOS: samples, analysis, notebook (its own README) |
-| `$JS_EXAMPLE/config/AuAu_JS_tune_AA22_3d.xml` (js-contrib) | run 1's user XML (moved to `config/` so that it can be used directly): `config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` with run 1's settings in place (the RHIC bulk tune's 3dMCGlauber parameters, b < 4.7 fm, the MUSIC grid, JETSCAPE's Type 3 MATTER + LBT, Pythia's ISR and MPI lines explicit) |
+| js-contrib's `config/AuAu_JS_tune_AA22_3d.xml` | run 1's user XML (in js-contrib's `config/` so that the driver can use it directly): `config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` with run 1's settings in place (the RHIC bulk tune's 3dMCGlauber parameters, b < 4.7 fm, the MUSIC grid, JETSCAPE's Type 3 MATTER + LBT, Pythia's ISR and MPI lines explicit) |
 | `auau_run1_args_2d.txt` | the same for the 2+1D medium (`config/AuAu_SIMS_2d_AA22.xml`, free streaming on the GPU) |
-| `auau_run1_args.txt` | run 1's driver options for `run_prod_jet_single.py` (the user XML above, the parton rapidity cut, the hadronization XML, the acceptance); the physics settings are all in the XML |
+| `auau_run1_args.txt` | run 1's driver options for `run_prod_jet_single.py`, given from js-contrib's `prod_AuAu_0_10_jet` (the user XML above, the parton rapidity cut, the acceptance); with them `--hadronize-xml` and this folder's `refs/hadronize_pp19_icdecays.xml` (`run_validation.sh` adds it); the physics settings are all in the XML |
 | `auau_raa.py`, `pp_ref_check.py` | the Au+Au R<sub>AA</sub> and the p+p comparison → `results/` |
 | `auau_validation.ipynb` | the notebook, tracked with its outputs (the figures of the stored samples); further executed copies go to `results/` (git-ignored) |
 | `results/` | the results the notebook draws, tracked: `auau_raa_run1.json`, `pp_ref_check.json` (the stored samples), `auau_raa_run1_2d.json` (the 2+1D run), `auau_raa_1m_2d.json` and `auau_raa_1m_2d_nf10.json` (the 1M 2+1D campaign, 1 and 10 fragmentations); executed notebook copies there are git-ignored |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The C++ map steps (example/analysis_root/zjet) against the Python ones, on the same events.
+"""The C++ map steps (analysis_root/zjet) against the Python ones, on the same events.
 
     python check_cxx.py pools <python pool dir> <C++ pool dir>     # mix.py's / zhadron_pools'
     python check_cxx.py jets  <python jets dir> <C++ jets dir>     # zjet_jets_map.py's / zjets'

@@ -116,7 +116,7 @@ What is in an event:
 
 ```bash
 conda activate rivet
-cd example/rivet_ana
+cd rivet_ana                             # in the js-analysis clone
 rivet-build RivetXSCAPE.so XSCAPE_HEPMC_TEST.cc
 export RIVET_ANALYSIS_PATH=$PWD
 rivet -a XSCAPE_HEPMC_TEST auau.hepmc.gz -o auau.yoda

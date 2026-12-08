@@ -1,4 +1,4 @@
-// example/rivet_ana/XSCAPE_HEPMC_TEST.cc
+// rivet_ana/XSCAPE_HEPMC_TEST.cc
 //
 // A minimal end-user Rivet analysis of X-SCAPE HepMC3 files (hadrons_to_hepmc3.py, or
 // X-SCAPE's HepMC3 writers): charged hadrons and anti-kT R = 0.4 jets at |eta| < 1, the

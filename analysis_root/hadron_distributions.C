@@ -1,4 +1,4 @@
-// example/analysis_root/hadron_distributions.C
+// analysis_root/hadron_distributions.C
 //
 // eta, phi and pT distributions of the hadrons of a campaign converted to ROOT
 // (prod_AuAu_0_10_jet/run_h5toROOT.py), for the three sources of a jet event:

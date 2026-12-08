@@ -163,7 +163,7 @@ independent events*.
 **Compiling.**
 
 ```bash
-cd example/analysis_root
+cd analysis_root                         # in the js-analysis clone
 root -l -b -q 'read_hadrons.C+("DIR")'                 # ACLiC, a macro next to the header
 root -l -b -e 'gSystem->AddIncludePath("-I/path/to/analysis_root")' -q 'my_macro.C+'
 g++ -O2 -std=c++17 -I/path/to/analysis_root my.cxx $(root-config --cflags --libs) \
@@ -222,7 +222,7 @@ override `dir`, `out` and `max_samples`.
 ```bash
 conda activate js_fno
 pip install metakernel                  # only in an env made before 2026-10-01 (see below)
-cd example/analysis_root
+cd analysis_root                         # in the js-analysis clone
 root --notebook                         # or Jupyter, kernel "ROOT C++"
 HADRON_DIR=/path/to/campaign jupyter nbconvert --to notebook --execute read_hadrons.ipynb
 ```
@@ -253,7 +253,7 @@ multithreaded:
 | `full` | | `bkgdep` + `frag` (+ `extra`), the whole jet event; the macro's last argument `extras = false` leaves the extras out |
 
 ```bash
-cd example/analysis_root
+cd analysis_root                         # in the js-analysis clone
 root -l -b -q 'hadron_distributions.C+("DIR")'                 # per event, all windows
 root -l -b -q 'hadron_distributions.C+("DIR", 2)'              # pT-hat window 2 only
 root -l -b -q 'hadron_distributions.C+("DIR", -1, true)'       # cross-section weighted [mb]

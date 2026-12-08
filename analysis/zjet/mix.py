@@ -6,7 +6,7 @@ runs/<run>/figures/mixing_dphi.png, mixing_dy.png, mixing_errors.png and mixing_
   python mix.py                                     # the test: runs/zjet_test/data/{pbpb,vacuum}
   python mix.py --pbpb <dir> --vacuum <dir> --pools <dir> --jobs 8 --tag <name>  # a campaign
   python mix.py --pbpb-pools <dir> --vacuum-pools <dir> --tag _cxx   # the C++ map step's pools
-                                    # (example/analysis_root/zjet/zhadron_pools, *_pool.root)
+                                    # (analysis_root/zjet/zhadron_pools, *_pool.root)
   python mix.py --pbpb-pools runs/zjet_c00/data/mix/pbpb runs/zjet_c01/data/mix/pbpb \
                 --vacuum-pools <dir> --run zjet_c00-01      # campaigns built apart, combined
 

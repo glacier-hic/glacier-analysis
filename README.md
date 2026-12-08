@@ -50,9 +50,17 @@ Most analyses only need the `jetscape` readers. The scripts that also make their
 `contribs/PyJetscape/example` folder: `$JS_EXAMPLE`, else the installed `jetscape` package's
 (`analysis/js_contrib_paths.py`, `analysis/js_example.sh`).
 
+The READMEs write that folder as `$JS_EXAMPLE` (e.g. `cd $JS_EXAMPLE/prod_AuAu_0_10_jet`). Set it
+once per shell:
+
 ```bash
-export JS_EXAMPLE=~/JetScape/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+export JS_EXAMPLE=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # any setup
+export JS_EXAMPLE=~/xscape/examples          # or your xscape-examples copy (Mac wheel, container: /work/examples)
+source env/use_tree.sh ~/JetScape/X-SCAPE    # a source build: sets it to the tree's
 ```
+
+The installed folder of the container and the wheel is read-only: give the productions an output
+directory of yours (`--outdir`, run_jobs.sh's OUTDIR), or work in your `xscape-examples` copy.
 
 ## Tests
 

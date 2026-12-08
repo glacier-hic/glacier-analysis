@@ -1,7 +1,7 @@
 """
 tests/test_analysis_root_reader.py
 
-example/analysis_root/HadronFileReader.h (C++, through PyROOT) on the small --pthat-bins
+analysis_root/HadronFileReader.h (C++, through PyROOT) on the small --pthat-bins
 campaign of test_run_h5toROOT.py, converted by run_h5toROOT.py: every event, oversample
 and source (bkg, bkg_dep, frag, bkg_dep_frag) gives the hadrons that
 jetscape.hadrons_h5.HadronFileReader reads from the HDF5 files, for RNTuple and TTree,

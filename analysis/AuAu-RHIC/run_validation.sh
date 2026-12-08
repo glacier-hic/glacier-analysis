@@ -22,7 +22,8 @@
 #   seeds, jobs, events, windows and reuse, into OUT/run1_2d/{a,b,c}: auau_run1_args_2d.txt (user XML
 #   config/AuAu_SIMS_2d_AA22.xml: TRENTo with JETSCAPE's SIMS tune, free streaming on the GPU, 2+1D MUSIC;
 #   the same Eloss block).  p+p and Pythia are the same references for both media.
-# Au+Au: prod_AuAu_0_10_jet/run_prod_jet_single.py with auau_run1_args.txt (user XML
+# Au+Au: js-contrib's prod_AuAu_0_10_jet/run_prod_jet_single.py with auau_run1_args.txt and this folder's
+# refs/hadronize_pp19_icdecays.xml (user XML
 # config/AuAu_JS_tune_AA22_3d.xml: b < 4.7 fm, Type 3: Matter
 # QhatParametrizationType 5, alpha_s 0.3, qhatA 10, qhatB 100, LBT alpha_s 0.3; Colorless with iColored's
 # decays, close_pair_shift at its default 1) through prod_AuAu_0_10/run_jobs.sh (GPU, CUDA MPS).
@@ -109,7 +110,9 @@ auau() {   # part njobs events first_seed reuse windows [outdir]
   ( cd "$EX/prod_AuAu_0_10_jet"
     export PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed OMP_NUM_THREADS=3
     run ../prod_AuAu_0_10/run_jobs.sh -j "$J_AA" $MPS --stagger 10 "$nj" "$ev" $((seed0 + FIRST)) "$dir" \
-      --reuse "$reuse" --pthat-bins "$win" ${build[@]+"${build[@]}"} $ARGS ${nfrag_aa[@]+"${nfrag_aa[@]}"} ${bulk[@]+"${bulk[@]}"} ${extra[@]+"${extra[@]}"} )
+      --reuse "$reuse" --pthat-bins "$win" ${build[@]+"${build[@]}"} $ARGS \
+      --hadronize-xml "$HERE/refs/hadronize_pp19_icdecays.xml" \
+      ${nfrag_aa[@]+"${nfrag_aa[@]}"} ${bulk[@]+"${bulk[@]}"} ${extra[@]+"${extra[@]}"} )
 }
 pp19() {   # tag njobs events first_seed windows [outdir]
   local tag=$1 n=$2 ev=$3 seed0=$4 win=$5 dir=${6:-$OUT/pp19/$1}
