@@ -1,6 +1,6 @@
 # hydro_hist_vs_surface — hadrons from the saved hydro history vs. MUSIC's full surface
 
-> **In js-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find GLACIER's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <glacier checkout>`.
+> **In glacier-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find GLACIER's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <glacier checkout>`.
 
 The pair files of js-contrib's [`prod_AuAu_0_10_jet`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md) (the FNO
 training data) keep only the **hydro history**: $e, v_x, v_y, v_z$ on the output grid
@@ -51,7 +51,7 @@ viscous part, `ref_ideal − ref` (itself split into shear and bulk), and the hi
 
 ```bash
 conda activate js_fno
-cd ~/JetScape/js-analysis/validation/hydro_hist_vs_surface
+cd ~/JetScape/glacier-analysis/validation/hydro_hist_vs_surface
 source ../../env/use_tree.sh ~/JetScape/X-SCAPE       # the readers, X-SCAPE and $JS_EXAMPLE
 EX=$JS_EXAMPLE
 

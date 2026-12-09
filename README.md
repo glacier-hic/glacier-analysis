@@ -10,12 +10,12 @@ The physics analyses of the [GLACIER](https://github.com/glacier-hic/glacier) pr
 R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, the C++ ROOT
 readers and the Rivet analyses, as worked examples of how to use the output. Split from
 js-contrib with its history (2026-12) as js-analysis, and renamed glacier-analysis when the
-project moved to the glacier-hic organization; the docs call your clone `js-analysis`.
+project moved to the glacier-hic organization.
 
 **This repository analyses the files; [GLACIER](https://github.com/glacier-hic/glacier)
 produces them.** To run the simulations and the productions that write the files (the drivers,
 campaigns, the second stage, clusters), use GLACIER: its production drivers and examples
-(`xscape-examples` in the container and the Mac wheel) and the website's
+(`glacier-examples` in the container and the Mac wheel) and the website's
 [Run](https://glacier-hic.github.io/glacier/run/) section, starting with
 [Your first event](https://glacier-hic.github.io/glacier/run/first-event/).
 Published productions to analyse without running one are on the
@@ -31,17 +31,17 @@ the analyses from your clone:
 
 | setup | where the clone goes | the environment |
 |---|---|---|
-| any computer | anywhere, e.g. `~/js-analysis` | `env/setup_analysis_env.sh` ([below](#environment)) |
-| Mac wheel (xscape) | next to the examples, `~/xscape/js-analysis` | the wheel's: `source ~/.venvs/xscape-1.0.0/bin/activate`, nothing more |
-| production container | into the folder you mount at `/work`: `work/js-analysis`, `/work/js-analysis` inside | the image's (not the `-slim` tags) |
+| any computer | anywhere, e.g. `~/glacier-analysis` | `env/setup_analysis_env.sh` ([below](#environment)) |
+| Mac wheel (glacier-macos) | next to the examples, `~/glacier-work/glacier-analysis` | the wheel's: `source ~/.venvs/glacier-1.0.0/bin/activate`, nothing more |
+| production container | into the folder you mount at `/work`: `work/glacier-analysis`, `/work/glacier-analysis` inside | the image's (not the `-slim` tags) |
 | GLACIER source build | anywhere | its conda env, with `source env/use_tree.sh <glacier checkout>` |
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # e.g. next to the Mac wheel's examples
-cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # GLACIER's first event, analysed
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # e.g. next to the Mac wheel's examples
+cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau   # GLACIER's first event, analysed
 
-git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis       # the container: in the mounted folder
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
+git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis       # the container: in the mounted folder
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
@@ -73,11 +73,11 @@ Jupyter kernel).
 
 The analyses run in the same three environments as before: this **analysis venv**, the
 **Mac wheel**'s venv and the **production container**. All three have the analysis packages;
-in each you work from a clone of js-analysis ([`env/README.md`](env/README.md)):
+in each you work from a clone of glacier-analysis ([`env/README.md`](env/README.md)):
 
 ```bash
-source ~/.venvs/xscape-<version>/bin/activate                       # the Mac wheel: nothing more
-docker run --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis ...   # the container: the clone in work/
+source ~/.venvs/glacier-<version>/bin/activate                       # the Mac wheel: nothing more
+docker run --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis ...   # the container: the clone in work/
 ```
 
 A GLACIER source build (for developers) works from its conda environment with
@@ -96,12 +96,12 @@ once per shell:
 
 ```bash
 export JS_EXAMPLE=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # any GLACIER setup
-export JS_EXAMPLE=~/xscape/production        # or your xscape-examples copy (Mac wheel; container: /work/production)
+export JS_EXAMPLE=~/glacier-work/production        # or your glacier-examples copy (Mac wheel; container: /work/production)
 source env/use_tree.sh ~/glacier             # a source build: sets it to the checkout's
 ```
 
 The installed folder of the container and the wheel is read-only: give the productions an output
-directory of yours (`--outdir`, run_jobs.sh's OUTDIR), or work in your `xscape-examples` copy.
+directory of yours (`--outdir`, run_jobs.sh's OUTDIR), or work in your `glacier-examples` copy.
 
 ## Tests
 
@@ -114,5 +114,5 @@ glacier checkout. The analyses import `pyglacier`: `analysis/common` stops with 
 it is missing or lacks `read_units` and the `kinematics`, `jets` and `stitching` modules.
 
 **js-contrib v1.9** (the package `jetscape`, the image `xscape-prod:*-v1.9`, the 1.9 Mac wheel):
-use js-analysis's tag `v1.9` (`git checkout v1.9`), the analyses as they were then; its
+use glacier-analysis's tag `v1.9` (`git checkout v1.9`), the analyses as they were then; its
 `setup_analysis_env.sh` takes `--js-contrib DIR`.

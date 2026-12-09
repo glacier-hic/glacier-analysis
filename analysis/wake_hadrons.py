@@ -110,7 +110,7 @@ from wake_observables import EoS, find_eos
 def _h5_compression():
     """jetscape/h5_compression.py by its path: importing the jetscape package would load
     pyjetscape_core, which this script does not need (the module is self-contained).
-    The checkout's, else the installed package's (a copy of the examples: xscape-examples),
+    The checkout's, else the installed package's (a copy of the examples: glacier-examples),
     found without running the package's __init__."""
     import importlib.util
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "python",

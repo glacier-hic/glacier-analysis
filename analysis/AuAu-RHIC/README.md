@@ -183,7 +183,7 @@ README; reading needs no login). They are the jet files (`*_hadrons_jet_frag.h5`
 
 With js-contrib's OSDF tool (`tools/remote_transfer/js_osdf.py`, found through `pyglacier.paths` in
 any setup; it makes its own Python environment on its first run; in the Mac wheel the same command is
-`xscape-osdf`), then from the js-analysis clone:
+`glacier-osdf`), then from the glacier-analysis clone:
 
 ```bash
 U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())')   # js-contrib's utils/, in any setup
@@ -191,7 +191,7 @@ python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to
 python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data   # or one folder
 V=/data/AuAu200_eloss_validation
 export AUAU_RUN1=$V/AuAu_0_10_AA22_nfrag10 PP19_ROOT=$V/pp_PP19_nfrag10 PYTHIA_REFS=$V/pp_pythia8
-cd analysis/AuAu-RHIC                  # in the js-analysis clone
+cd analysis/AuAu-RHIC                  # in the glacier-analysis clone
 python auau_raa.py -j 12              # -> results/auau_raa_run1.json
 python pp_ref_check.py -j 6           # -> results/pp_ref_check.json
 ```
