@@ -53,10 +53,10 @@ cd analysis_root/zjet && make
 #   The wheel's fastjet-config has its build paths, so the Makefile sets the flags itself.
 #   Checked 2026-10-18 on one c00 file, --samples 2: check_cxx.py jets, 0 differences.
 # 1. HDF5 -> ROOT (vacuum files: jet_frag only, found by themselves)
-P=$JS_EXAMPLE/prod_jet; D=../../analysis/runs/zjet_test/data
+U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())'); D=../../analysis/runs/zjet_test/data
 glacier-to-root $D/pbpb_campaign -j 4 --out-dir $D/root/pbpb_campaign \
     --campaign-file $D/root/pbpb_campaign/pbpb_campaign.root
-python $P/root_export/check_h5_vs_root.py $D/pbpb_campaign $D/root/pbpb_campaign \
+python $U/root_export/check_h5_vs_root.py $D/pbpb_campaign $D/root/pbpb_campaign \
     --campaign $D/root/pbpb_campaign/pbpb_campaign.root      # every hadron, column, sigma
 # 2. the map steps (--files i:j for one slice of the files; the weights read all of them)
 ./zhadron_pools $D/root/pbpb_campaign $D/mix_cxx/pbpb [--seed 1] [--eta-max 2.4]

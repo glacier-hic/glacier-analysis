@@ -397,12 +397,12 @@ maps, the p_T^Z dependence and one event's wake: point its data cell at the same
 **B1. Convert to ROOT** (once; [ANA_Zjet.md](ANA_Zjet.md) uses the same files):
 
 ```bash
-P=$EX/prod_jet
+U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())')   # GLACIER's tools/
 glacier-to-root $DATA/gpu0 $DATA/gpu1 -j 8 --out-dir $ANA/root/pbpb \
     --campaign-file $ANA/root/pbpb/zjet_c00_campaign.root > $ANA/logs/h5toroot.log 2>&1
 glacier-to-root $PP --out-dir $ANA/root/pp \
     --campaign-file $ANA/root/pp/zjet_pp_campaign.root            # vacuum: jet_frag alone
-python $P/root_export/check_h5_vs_root.py "$DATA/gpu*/*_hadrons_jet_frag.h5" $ANA/root/pbpb \
+python $U/root_export/check_h5_vs_root.py "$DATA/gpu*/*_hadrons_jet_frag.h5" $ANA/root/pbpb \
     --campaign $ANA/root/pbpb/zjet_c00_campaign.root | tail -1     # "0 difference(s)"
 ```
 

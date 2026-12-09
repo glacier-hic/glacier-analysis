@@ -107,11 +107,11 @@ CPU-hours per campaign in C++ (100 files of 96 events), ~6 min with 40 processes
 90 s in Python.
 
 ```bash
-P=$EX/prod_jet; Z=$EX/analysis_root/zjet; D=$RUNS/zjet_c$C/data
+U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())'); Z=$EX/analysis_root/zjet; D=$RUNS/zjet_c$C/data
 mkdir -p $D/logs
 # convert once (skip if done), and check: "0 difference(s)"
 glacier-to-root "$PB" -j 8 --out-dir $D/root --campaign-file $D/root/zjet_c${C}_campaign.root
-python $P/root_export/check_h5_vs_root.py "$PB" $D/root --campaign $D/root/zjet_c${C}_campaign.root | tail -1
+python $U/root_export/check_h5_vs_root.py "$PB" $D/root --campaign $D/root/zjet_c${C}_campaign.root | tail -1
 # the map step, one process per file, 40 at a time (~1 GB each; 100 files)
 N=$(ls $PB | wc -l)
 seq 0 $((N - 1)) | xargs -P 40 -I{} sh -c \
