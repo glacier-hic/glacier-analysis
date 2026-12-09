@@ -1,47 +1,48 @@
-# js-analysis
+# glacier-analysis
 
 > **Documentation: <https://glacier-hic.github.io/glacier/>**: the setups, running the productions, and the analyses:
 > [Analyse](https://glacier-hic.github.io/glacier/analysis/) (what a production writes, hadrons, jets with FastJet, the wake,
 > O+O, the Au+Au R<sub>AA</sub>, ROOT), [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/) (the
-> building blocks in the `jetscape` package), [Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/), and where this
+> building blocks in the `pyglacier` package), [Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/), and where this
 > repository goes in each setup ([Choose your setup](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses)).
 
-The physics analyses of the [js-contrib](https://github.com/glacier-hic/glacier-contrib) productions:
+The physics analyses of the [GLACIER](https://github.com/glacier-hic/glacier) productions:
 R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, the C++ ROOT
-readers and the Rivet analyses. Split from js-contrib with its history (2026-12); it will
-become `glacier-analysis` when the project moves to the glacier-hic organization.
+readers and the Rivet analyses, as worked examples of how to use the output. Split from
+js-contrib with its history (2026-12) as js-analysis, and renamed glacier-analysis when the
+project moved to the glacier-hic organization; the docs call your clone `js-analysis`.
 
-**This repository analyses the files; [js-contrib](https://github.com/glacier-hic/glacier-contrib)
+**This repository analyses the files; [GLACIER](https://github.com/glacier-hic/glacier)
 produces them.** To run the simulations and the productions that write the files (the drivers,
-campaigns, the second stage, clusters), use js-contrib: its examples (`xscape-examples` in the
-container and the Mac wheel) and the website's [Run](https://glacier-hic.github.io/glacier/run/)
-section, starting with [Your first event](https://glacier-hic.github.io/glacier/run/first-event/).
+campaigns, the second stage, clusters), use GLACIER: its production drivers and examples
+(`xscape-examples` in the container and the Mac wheel) and the website's
+[Run](https://glacier-hic.github.io/glacier/run/) section, starting with
+[Your first event](https://glacier-hic.github.io/glacier/run/first-event/).
 Published productions to analyse without running one are on the
 [OSDF](https://glacier-hic.github.io/glacier/run/osdf/).
 
-The analyses only read production files, through js-contrib's readers (the `jetscape`
-package), so they need neither X-SCAPE nor a GPU, and they change at their own pace while
-js-contrib takes bug fixes only.
+The analyses only read production files, through GLACIER's readers (the `pyglacier`
+package), so they need neither X-SCAPE nor a GPU, and they change at their own pace.
 
-**All you need is this repository**, cloned, and an environment with the readers (js-contrib
-v1.9 or later). That can be the analysis venv this repository makes, on any computer, or the
+**All you need is this repository**, cloned, and an environment with the readers (GLACIER;
+for js-contrib v1.9, this repository's tag `v1.9`). That can be the analysis venv this repository makes, on any computer, or the
 production container or the Mac wheel, which carry the same analysis packages; in each you run
 the analyses from your clone:
 
 | setup | where the clone goes | the environment |
 |---|---|---|
 | any computer | anywhere, e.g. `~/js-analysis` | `env/setup_analysis_env.sh` ([below](#environment)) |
-| Mac wheel (xscape) | next to the examples, `~/xscape/js-analysis` | the wheel's: `source ~/.venvs/xscape-1.9/bin/activate`, nothing more |
+| Mac wheel (xscape) | next to the examples, `~/xscape/js-analysis` | the wheel's: `source ~/.venvs/xscape-1.0.0/bin/activate`, nothing more |
 | production container | into the folder you mount at `/work`: `work/js-analysis`, `/work/js-analysis` inside | the image's (not the `-slim` tags) |
-| X-SCAPE source build | anywhere | its conda env, with `source env/use_tree.sh <X-SCAPE tree>` |
+| GLACIER source build | anywhere | its conda env, with `source env/use_tree.sh <glacier checkout>` |
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # e.g. next to the Mac wheel's examples
-cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # js-contrib's first event, analysed
+cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # GLACIER's first event, analysed
 
 git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis       # the container: in the mounted folder
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-  jhputschke/xscape-prod:cu126-v1.9 python analysis/tutorials/first_event.py /work/out_auau
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
 Only the scripts that make their own input files (below) run X-SCAPE, and so need the container,
@@ -51,9 +52,9 @@ the wheel or a source build, with a GPU. Step by step, per setup:
 | Folder | What |
 |---|---|
 | `analysis/` | the analyses by system and observable: `AuAu-RHIC`, `OO-RHIC`, `PbPb-LHC`, `zjet`, `jetcorr`, `bulk`, `dijet`, `liquefier-scan`, the wake scripts and notebooks |
-| `analysis/common/` | what analyses of several folders share: the decay level and its passing to worker processes, the R_AA inputs and stitching rule, the weighted statistics (`hstat`); the generic parts are js-contrib's `jetscape` package (`hadrons_h5.read_units`, `kinematics`, `jets`, `stitching`) |
+| `analysis/common/` | what analyses of several folders share: the decay level and its passing to worker processes, the R_AA inputs and stitching rule, the weighted statistics (`hstat`), the jet prescriptions (`jets`); the generic parts are GLACIER's `pyglacier` package (`hadrons_h5.read_units`, `kinematics`, `jets.antikt`, `stitching`) |
 | `analysis_root/` | the C++ reader `HadronFileReader.h` and ROOT macros |
-| `rivet_ana/` | the Rivet analyses, on HepMC3 files from js-contrib's converter |
+| `rivet_ana/` | the Rivet analyses, on HepMC3 files from GLACIER's converter |
 | `env/` | the analysis environment: `setup_analysis_env.sh`, the requirement lists, `check_env.py` |
 | `validation/` | validation studies of the production: the liquefier's frame (`liquefier_frame_test`), the 2+1D wake against 3D (`liquefier_in_2d`), hadrons from the saved hydro history (`hydro_hist_vs_surface`) |
 | `tests/` | the analyses' tests |
@@ -79,8 +80,8 @@ source ~/.venvs/xscape-<version>/bin/activate                       # the Mac wh
 docker run --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis ...   # the container: the clone in work/
 ```
 
-An X-SCAPE source build (for developers) works from its conda environment with
-`source env/use_tree.sh <X-SCAPE tree>`.
+A GLACIER source build (for developers) works from its conda environment with
+`source env/use_tree.sh <glacier checkout>`.
 
 ## Where the production drivers are
 

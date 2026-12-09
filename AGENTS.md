@@ -1,10 +1,10 @@
-# js-analysis: notes for AI coding assistants
+# glacier-analysis (js-analysis): notes for AI coding assistants
 
 This repository holds the physics analyses of the
-[js-contrib](https://github.com/glacier-hic/glacier-contrib) productions (GPU-accelerated X-SCAPE
+[GLACIER](https://github.com/glacier-hic/glacier) productions (GPU-accelerated X-SCAPE
 heavy-ion simulations): R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, their
 notebooks, the C++ ROOT readers and the Rivet analyses. The analyses only **read** production
-files, through js-contrib's readers (the Python package `jetscape`), so they need no X-SCAPE
+files, through GLACIER's readers (the Python package `pyglacier`), so they need no X-SCAPE
 and no GPU. The user is usually a physicist who wants to analyse a production, or to write an
 analysis of their own, not to develop X-SCAPE.
 
@@ -23,7 +23,7 @@ Ask the user if it is not clear; the commands differ.
 | **analysis venv** | `~/.venvs/js_analysis` (made by `env/setup_analysis_env.sh` of this clone) | `source ~/.venvs/js_analysis/bin/activate`, then `python analysis/...` |
 | **Mac wheel** (xscape) | `~/.venvs/xscape-VER`; this clone usually at `~/xscape/js-analysis` | `source ~/.venvs/xscape-VER/bin/activate`, then `python analysis/...` |
 | **production container** | `docker` or `apptainer` on the host; this clone inside the folder mounted at `/work` (`$WORK/js-analysis`, `/work/js-analysis` inside) | wrapped: `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/js-analysis IMAGE python analysis/...` (no `--gpus` for analyses; Apptainer: `apptainer exec --pwd /work/js-analysis --bind "$WORK:/work" xscape_prod.sif python ...`) |
-| **X-SCAPE source build** | a conda env (`js_fno`) and an X-SCAPE tree with `build_gpu` | `conda activate js_fno; source env/use_tree.sh <X-SCAPE tree>`, then `python analysis/...` |
+| **GLACIER source build** | a conda env (`js_fno`) and a glacier checkout with `external/xscape/build_gpu` | `conda activate js_fno; source env/use_tree.sh <glacier checkout>`, then `python analysis/...` |
 
 On a Mac the user's Terminal runs zsh, which hands a pasted `# comment` on to the command unless
 `interactivecomments` is on, and then runs nothing of the pasted block (`zsh: number expected`):
@@ -31,13 +31,14 @@ give commands without comments (a `setopt` as the block's first line comes too l
 the user add `setopt interactivecomments` to `~/.zshrc` once.
 
 Check it: `python env/check_env.py` (the packages), `python env/check_env.py OUTDIR` (also
-opens every file of a production). The analyses need js-contrib **v1.9 or later** (the readers'
+opens every file of a production). The analyses need **GLACIER** (`pyglacier`, with the readers'
 `read_units`, `pyglacier.kinematics`, `jets`, `stitching`): with an older installation they fail
-with `AttributeError: ... parse_decay_to` or a message from `analysis/common`.
+with `AttributeError: ... parse_decay_to` or a message from `analysis/common`. For js-contrib
+v1.9 (the package `jetscape`), use this repository's tag `v1.9`.
 
 ## 2. First check: one event
 
-js-contrib's first event (one central Au+Au event at 200 GeV, `prod_AuAu_0_10_jet/run_prod_jet_single.py
+GLACIER's first event (one central Au+Au event at 200 GeV, `prod_AuAu_0_10_jet/run_prod_jet_single.py
 --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40
 --parton-ymax 1 --outdir OUT_AUAU`, in the user's copy of its examples), analysed from this clone:
 
@@ -63,7 +64,7 @@ On a production: `python env/check_env.py OUTDIR`, then the analysis of the user
 | `analysis_root/` | the C++ reader `HadronFileReader.h` and ROOT macros (needs ROOT next to the environment) |
 | `rivet_ana/` | the Rivet analyses on HepMC3 files (a separate `rivet` conda environment) |
 | `env/` | the analysis venv: `setup_analysis_env.sh`, `check_env.py`, `use_tree.sh`, `environment.yml` |
-| `validation/` | validation studies of the production: `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` (their `make_data.sh` / `run_study.sh` run js-contrib's drivers: ask first, section 6) |
+| `validation/` | validation studies of the production: `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` (their `make_data.sh` / `run_study.sh` run GLACIER's drivers: ask first, section 6) |
 | `tests/` | `python -m pytest tests` (with `JS_EXAMPLE` set, section 5) |
 
 ## 4. Reading the files
@@ -73,7 +74,7 @@ On a production: `python env/check_env.py OUTDIR`, then the analysis of the user
 | `<stem>.h5` | the hydro pair: `arr` (jet leg), `arr_bg` (background) | `h5py` (after `import hdf5plugin`) |
 | `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `pyglacier.particlize_h5.ParticlizeFile` |
 | `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, extra hard scatterings | `pyglacier.hadrons_h5.HadronFileReader` |
-| `<stem>_hadrons.root` | the hadrons as ROOT files (js-contrib's `run_h5toROOT.py`) | uproot, `analysis_root/HadronFileReader.h` |
+| `<stem>_hadrons.root` | the hadrons as ROOT files (GLACIER's `run_h5toROOT.py`) | uproot, `analysis_root/HadronFileReader.h` |
 
 ```python
 import numpy as np
@@ -97,21 +98,21 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
 - **Always `import hdf5plugin`** before plain `h5py`: the files are Blosc-compressed.
 - **Notebooks** read their inputs from environment variables named in their first code cell
   (`HADRON_DIR`, `WAKE_HAD`, `WAKE_OBS`, ...); most stop with the variable's name when it is unset.
-- **ROOT files:** js-contrib's `run_h5toROOT.py` (section 5 for where it is); O+O campaigns with
+- **ROOT files:** GLACIER's `run_h5toROOT.py` (section 5 for where it is); O+O campaigns with
   `--tags bulk_bg,jet_frag`.
-- **Rivet:** HepMC3 files from js-contrib's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`, always
+- **Rivet:** HepMC3 files from GLACIER's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`, always
   with the campaign's collision, `--beams Au,Au,200` (best practice; without beams Rivet stops
   with `Could not identify beam particles`). Without `--beams` the converter takes the collision
   from the files and warns when it finds none.
   Then, in the `rivet` environment, `rivet_ana/README.md`.
 
-## 5. Making input files: js-contrib's productions
+## 5. Making input files: GLACIER's productions
 
-The productions are js-contrib's, not this repository's. Its drivers and tools are found from
-any environment:
+The productions are GLACIER's, not this repository's. Its drivers and tools are found from any
+environment:
 
 ```bash
-EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's examples
+EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers
 export JS_EXAMPLE=$EX                       # what the scripts here use (a source build: use_tree.sh sets it)
 ```
 
@@ -123,8 +124,9 @@ export JS_EXAMPLE=$EX                       # what the scripts here use (a sourc
   output to the user first. The others start jobs at once: read their README and header, and
   ask before running them.
 - **For anything about running a production** (the drivers, campaigns, stage 2, clusters), read
-  js-contrib's instructions for assistants: `$EX/AGENTS.md`, or `AGENTS.md` in the user's copy of
-  the examples (`~/xscape/examples`, `$WORK/examples`).
+  GLACIER's instructions for assistants: `AGENTS.md` in its examples
+  (`python -c 'from pyglacier import paths; print(paths.examples_dir())'`), or in the user's copy
+  of them (`~/xscape/examples`, `$WORK/examples`).
 - The installed examples (`$EX` in the container and the wheel) are read-only: productions write
   to an output directory of the user's (`--outdir`, `run_jobs.sh`'s OUTDIR).
 
@@ -134,7 +136,7 @@ export JS_EXAMPLE=$EX                       # what the scripts here use (a sourc
    campaign. Do not start a production, a long job or a large download (the OSDF data sets are
    GBs) without the user's explicit go.
 2. **Never write into the installation**: not into `/opt/X-SCAPE`, the wheel's
-   `site-packages`, js-contrib's examples (`$EX`) or a source tree the user does not develop.
+   `site-packages`, GLACIER's production drivers and examples (`$EX`) or a source tree the user does not develop.
    Write results into this clone or the user's directories.
 3. **Do not overwrite the tracked results** (`analysis/*/results/`, `rivet_ana/results/`): they
    are the published figures' inputs. Give the scripts `--tag`, `-o` or `--out`.
@@ -149,7 +151,7 @@ export JS_EXAMPLE=$EX                       # what the scripts here use (a sourc
 7. **The analyses are examples, not vetted results.** Say so when you show a physics number,
    and state the cuts, the number of events and the campaign it came from.
 8. **Do not invent options, file names or dataset names.** Check `--help`, the folder's
-   `README.md`, js-contrib's `h5_inspect.py FILE`, or the website.
+   `README.md`, GLACIER's `h5_inspect.py FILE`, or the website.
 9. **Report what ran.** Quote the command, where the output is, and the lines that show
    success or failure.
 

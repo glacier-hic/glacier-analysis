@@ -1,6 +1,6 @@
 # The liquefier's frame: lab, bjorken and fluid
 
-> **In js-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find js-contrib's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <X-SCAPE tree>`.
+> **In js-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find GLACIER's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <glacier checkout>`.
 
 X-SCAPE's CausalLiquefier spreads each droplet (what a jet gives up to the medium) into MUSIC's
 fluid by a causal diffusion, deposited on the slice tau_drop + tau_delay. The diffusion is
