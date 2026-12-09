@@ -140,7 +140,7 @@ if [ -n "$JSC_DIR" ]; then                                         # js-contrib 
 else                                                               # GLACIER
     if [ -z "$GL_DIR" ]; then
         GL_DIR="$VENV/src/glacier"
-        clone_at https://github.com/jhputschke/glacier.git "$GL_DIR" "$GL_REF"
+        clone_at https://github.com/glacier-hic/glacier.git "$GL_DIR" "$GL_REF"
     fi
     GL_DIR="$(cd "$GL_DIR" && pwd)"
     [ -f "$GL_DIR/glacier.lock.toml" ] || die "$GL_DIR is not a glacier checkout"
@@ -155,7 +155,7 @@ glacier_contrib() {  # glacier-contrib at the manifest's commit, unless the chec
     c=$(awk '/^\[components\.js-contrib\]/ {f = 1; next} /^\[/ {f = 0}
              f && /^commit/ {gsub(/"/, "", $3); print $3; exit}' "$GL_DIR/glacier.lock.toml")
     [ -n "$c" ] || die "no js-contrib commit in $GL_DIR/glacier.lock.toml"
-    clone_at https://github.com/jhputschke/js-contrib.git "$(dirname "$CONTRIBS")" "$c"
+    clone_at https://github.com/glacier-hic/glacier-contrib.git "$(dirname "$CONTRIBS")" "$c"
 }
 
 pip_install() {

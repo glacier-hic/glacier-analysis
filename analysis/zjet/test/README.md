@@ -85,7 +85,7 @@ python compare.py              # -> figures/*.png, figures/summary.txt
 (the Z trigger and `--hadrons-only`) and a GPU; Pb+Pb runs two jobs in parallel, 15–18
 min and 14–16 GB each on the GB10; the vacuum ~4 min on the CPU; the movie event 3 min
 and 17 GB, its renders 1.5 min (pyvista, imageio). The Pb+Pb jobs are also the Pb+Pb side of
-[docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md) (2.1× an Au+Au
+[docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md) (2.1× an Au+Au
 job's time and memory, mostly MUSIC's larger box). With the files in `data/`, only the
 last two steps are needed (numpy, PyYAML, matplotlib and `jetscape`; `accumulate.py` falls
 back to `../../../../python` for `jetscape`).

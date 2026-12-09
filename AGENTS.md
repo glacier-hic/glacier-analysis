@@ -1,15 +1,15 @@
 # js-analysis: notes for AI coding assistants
 
 This repository holds the physics analyses of the
-[js-contrib](https://github.com/jhputschke/js-contrib) productions (GPU-accelerated X-SCAPE
+[js-contrib](https://github.com/glacier-hic/glacier-contrib) productions (GPU-accelerated X-SCAPE
 heavy-ion simulations): R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, their
 notebooks, the C++ ROOT readers and the Rivet analyses. The analyses only **read** production
 files, through js-contrib's readers (the Python package `jetscape`), so they need no X-SCAPE
 and no GPU. The user is usually a physicist who wants to analyse a production, or to write an
 analysis of their own, not to develop X-SCAPE.
 
-The full documentation is the website, <https://jhputschke.github.io/js-contrib/>. Its index
-for language models is <https://jhputschke.github.io/js-contrib/llms.txt> (every page as
+The full documentation is the website, <https://glacier-hic.github.io/glacier/>. Its index
+for language models is <https://glacier-hic.github.io/glacier/llms.txt> (every page as
 Markdown, one line each); read the page for a topic before you guess an option or a file layout.
 Every folder here has a `README.md`, and every script prints its options with `--help`.
 
@@ -88,7 +88,7 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   (the hadrons of a file's events at a decay level), `pyglacier.kinematics`, `pyglacier.stitching`,
   and for jets `analysis/common/jets.py` (anti-k<sub>T</sub> from the package, the hole subtraction,
   the leading track, quark/gluon) (p&#770;<sub>T</sub> windows and
-  errors). Page: <https://jhputschke.github.io/js-contrib/analysis/writing/>. Start from
+  errors). Page: <https://glacier-hic.github.io/glacier/analysis/writing/>. Start from
   `analysis/tutorials/first_event.py` or the R<sub>AA</sub> example on that page.
 - **Decay levels.** Productions store the hadrons at the base level (π⁰, η, Σ⁰, K⁰ undecayed).
   Every reader takes `decay_to`, default `"auto"` (base-level files decayed to `"standard"` with
@@ -157,9 +157,9 @@ export JS_EXAMPLE=$EX                       # what the scripts here use (a sourc
 
 | topic | page |
 |---|---|
-| the setups and where this clone goes | <https://jhputschke.github.io/js-contrib/install/> |
-| what a production writes; hadrons, jets, the wake, O+O, R<sub>AA</sub>, ROOT | <https://jhputschke.github.io/js-contrib/analysis/> |
-| an analysis of your own | <https://jhputschke.github.io/js-contrib/analysis/writing/> |
-| HepMC3 and Rivet | <https://jhputschke.github.io/js-contrib/rivet/> |
-| the productions (making input files) | <https://jhputschke.github.io/js-contrib/run/> |
-| the whole site in one file | <https://jhputschke.github.io/js-contrib/llms-full.txt> |
+| the setups and where this clone goes | <https://glacier-hic.github.io/glacier/install/> |
+| what a production writes; hadrons, jets, the wake, O+O, R<sub>AA</sub>, ROOT | <https://glacier-hic.github.io/glacier/analysis/> |
+| an analysis of your own | <https://glacier-hic.github.io/glacier/analysis/writing/> |
+| HepMC3 and Rivet | <https://glacier-hic.github.io/glacier/rivet/> |
+| the productions (making input files) | <https://glacier-hic.github.io/glacier/run/> |
+| the whole site in one file | <https://glacier-hic.github.io/glacier/llms-full.txt> |
