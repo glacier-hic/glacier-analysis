@@ -1,23 +1,23 @@
 # js-analysis
 
-> **Documentation: <https://jhputschke.github.io/js-contrib/>**: the setups, running the productions, and the analyses:
-> [Analyse](https://jhputschke.github.io/js-contrib/analysis/) (what a production writes, hadrons, jets with FastJet, the wake,
-> O+O, the Au+Au R<sub>AA</sub>, ROOT), [Writing an analysis](https://jhputschke.github.io/js-contrib/analysis/writing/) (the
-> building blocks in the `jetscape` package), [Rivet / HepMC](https://jhputschke.github.io/js-contrib/rivet/), and where this
-> repository goes in each setup ([Choose your setup](https://jhputschke.github.io/js-contrib/install/#two-folders-of-yours-the-examples-and-the-analyses)).
+> **Documentation: <https://glacier-hic.github.io/glacier/>**: the setups, running the productions, and the analyses:
+> [Analyse](https://glacier-hic.github.io/glacier/analysis/) (what a production writes, hadrons, jets with FastJet, the wake,
+> O+O, the Au+Au R<sub>AA</sub>, ROOT), [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/) (the
+> building blocks in the `jetscape` package), [Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/), and where this
+> repository goes in each setup ([Choose your setup](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses)).
 
-The physics analyses of the [js-contrib](https://github.com/jhputschke/js-contrib) productions:
+The physics analyses of the [js-contrib](https://github.com/glacier-hic/glacier-contrib) productions:
 R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, the C++ ROOT
 readers and the Rivet analyses. Split from js-contrib with its history (2026-12); it will
 become `glacier-analysis` when the project moves to the glacier-hic organization.
 
-**This repository analyses the files; [js-contrib](https://github.com/jhputschke/js-contrib)
+**This repository analyses the files; [js-contrib](https://github.com/glacier-hic/glacier-contrib)
 produces them.** To run the simulations and the productions that write the files (the drivers,
 campaigns, the second stage, clusters), use js-contrib: its examples (`xscape-examples` in the
-container and the Mac wheel) and the website's [Run](https://jhputschke.github.io/js-contrib/run/)
-section, starting with [Your first event](https://jhputschke.github.io/js-contrib/run/first-event/).
+container and the Mac wheel) and the website's [Run](https://glacier-hic.github.io/glacier/run/)
+section, starting with [Your first event](https://glacier-hic.github.io/glacier/run/first-event/).
 Published productions to analyse without running one are on the
-[OSDF](https://jhputschke.github.io/js-contrib/run/osdf/).
+[OSDF](https://glacier-hic.github.io/glacier/run/osdf/).
 
 The analyses only read production files, through js-contrib's readers (the `jetscape`
 package), so they need neither X-SCAPE nor a GPU, and they change at their own pace while
@@ -36,17 +36,17 @@ the analyses from your clone:
 | X-SCAPE source build | anywhere | its conda env, with `source env/use_tree.sh <X-SCAPE tree>` |
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # e.g. next to the Mac wheel's examples
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # e.g. next to the Mac wheel's examples
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # js-contrib's first event, analysed
 
-git clone https://github.com/jhputschke/js-analysis.git work/js-analysis       # the container: in the mounted folder
+git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis       # the container: in the mounted folder
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
   jhputschke/xscape-prod:cu126-v1.9 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
 Only the scripts that make their own input files (below) run X-SCAPE, and so need the container,
 the wheel or a source build, with a GPU. Step by step, per setup:
-[From zero to an analysed event](https://jhputschke.github.io/js-contrib/#from-zero-to-an-analysed-event).
+[From zero to an analysed event](https://glacier-hic.github.io/glacier/#from-zero-to-an-analysed-event).
 
 | Folder | What |
 |---|---|

@@ -1,7 +1,7 @@
 # pp_comp: the campaign's pp reference against JETSCAPE's PP19 tune
 
 The Z+jet campaigns' pp reference (`run_prod_vacuum.py` with js-contrib's `config/PbPb_0_30_ZJet.xml`,
-[tools/zjet/README.md](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md) "pp reference") against JETSCAPE's
+[tools/zjet/README.md](https://github.com/glacier-hic/glacier/blob/main/tools/zjet/README.md) "pp reference") against JETSCAPE's
 pp tune PP19 ([arXiv:1910.05481](https://arxiv.org/abs/1910.05481), Table I and §II.E), both in
 CMS's pp Z–hadron (2507.09307) and Z+jet (1702.01060) observables and against each other.
 Outputs in `../../runs/pp_comp/` (git-ignored: the results are not public).

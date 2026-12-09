@@ -3,10 +3,10 @@
 > [!WARNING]
 > **Work in progress.** The analysis scripts and notebooks described here are work in progress
 > and need further vetting; they are meant mainly as examples of how to use the simulation
-> outputs. See the [note on the analyses](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
+> outputs. See the [note on the analyses](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_analysis.md).
 
 The map steps of the two Z+jet analyses in C++, on the ROOT files of
-[`run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py):
+[`run_h5toROOT.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py):
 
 - **Z–hadron** (CMS 2507.09307): `zhadron_pools` writes, per production file, the pool of
   [`zjet_mixing.file_pool`](../../analysis/zjet/zjet_mixing.py) (per Z its same-event yield in the Z
