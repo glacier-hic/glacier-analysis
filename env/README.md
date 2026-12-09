@@ -19,7 +19,7 @@ A source build of X-SCAPE (the fourth setup, for developers) works too, from its
 environment: [below](#with-an-x-scape-source-build-conda).
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git
+git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis
 cd js-analysis
 env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (glacier cloned into it)
 source ~/.venvs/js_analysis/bin/activate
