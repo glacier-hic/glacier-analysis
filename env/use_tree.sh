@@ -1,10 +1,10 @@
-# env/use_tree.sh -- use js-analysis with an X-SCAPE source build, in its own (conda) environment.
+# env/use_tree.sh -- use glacier-analysis with a GLACIER source build, in its own (conda) environment.
 #
 #   conda activate js_fno                                   # the env the tree was built in
-#   source ~/JetScape/js-analysis/env/use_tree.sh ~/JetScape/X-SCAPE [BUILD_DIR]
-#   source ~/JetScape/js-analysis/env/use_tree.sh ~/JetScape/glacier         # a GLACIER checkout
+#   source ~/JetScape/glacier-analysis/env/use_tree.sh ~/JetScape/glacier [BUILD_DIR]   # a GLACIER checkout
+#   source ~/JetScape/glacier-analysis/env/use_tree.sh ~/JetScape/X-SCAPE [BUILD_DIR]   # a js-contrib-era tree (tag v1.9)
 #
-# A source build's install script installs its tree's jetscape package (editable) into the env;
+# A source build's install script installs its tree's package (pyglacier, editable) into the env;
 # this overrides it for the current shell, with one tree's js-contrib (another tree, a glacier
 # tree, a worktree): the readers and the drivers the analyses use:
 #   PYTHONPATH      += <tree>/external_packages/js-contrib/contribs/{PyJetscape,FastHydro}/python
@@ -56,11 +56,11 @@ export PYTHONPATH="$_jsa_pkg:$_jsa_jsc/FastHydro/python${_jsa_clean:+:$_jsa_clea
 export JS_EXAMPLE="$_jsa_example"
 export JETSCAPE_BUILD="${2:-$_jsa_tree/build_gpu}"
 
-echo "js-analysis uses $_jsa_tree"
+echo "glacier-analysis uses $_jsa_tree"
 echo "  JS_EXAMPLE      $JS_EXAMPLE"
 echo "  JETSCAPE_BUILD  $JETSCAPE_BUILD"
-python -c 'import pyglacier; print("  jetscape        " + jetscape.__file__.rsplit("/", 2)[0]
-                                  + ("" if getattr(jetscape, "HAS_CORE", False)
+python -c 'import pyglacier; print("  pyglacier       " + pyglacier.__file__.rsplit("/", 2)[0]
+                                  + ("" if getattr(pyglacier, "HAS_CORE", False)
                                      else "  (no compiled core: build the tree first)"))' \
-    || echo "use_tree.sh: jetscape does not import from that tree (activate its environment?)" >&2
+    || echo "use_tree.sh: pyglacier does not import from that tree (activate the environment it was built in?)" >&2
 unset _jsa_tree _jsa_jsc _jsa_clean _jsa_old_ifs _jsa_p _jsa_glacier _jsa_pkg _jsa_example

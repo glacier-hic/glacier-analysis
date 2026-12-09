@@ -40,7 +40,7 @@
 #   -h, --help           this text
 #
 # Re-running on an existing venv updates it (--system-site-packages switches it on for it). Nothing outside VENV_DIR is written, except the
-# kernel spec with --kernel. The compiled pyjetscape_core is NOT needed; jetscape.HAS_CORE
+# kernel spec with --kernel. The compiled pyjetscape_core is NOT needed; pyglacier.HAS_CORE
 # is then False, and everything that reads files works.
 set -euo pipefail
 
