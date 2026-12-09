@@ -1,7 +1,7 @@
 """Where GLACIER's production pieces are, seen from js-analysis.
 
 The analyses read production files; a few also make them, with GLACIER's drivers, configs and
-tools: a glacier checkout's ``production/`` (or the copy ``xscape-examples`` makes, or the
+tools: a glacier checkout's ``production/`` (or the copy ``glacier-examples`` makes, or the
 installed tree's).  It is found, in this order:
 
 1. ``$JS_EXAMPLE``: that folder, e.g. ``JS_EXAMPLE=~/glacier/production`` (env/use_tree.sh

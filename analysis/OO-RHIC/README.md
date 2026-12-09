@@ -24,7 +24,7 @@ sub-sample per p̂<sub>T</sub> window, and runs them:
 | `pp_med_w*` | p+p, the jet in p+p's own medium | consistent reference |
 
 ```bash
-cd analysis/OO-RHIC                     # in the js-analysis clone
+cd analysis/OO-RHIC                     # in the glacier-analysis clone
 python oo_bias.py run phys3 --list --out /data/OO-RHIC_phys          # the jobs and their commands
 python oo_bias.py run phys1 -j 8 --mps --out /data/OO-RHIC_phys       # phys_mb
 python oo_bias.py run phys3 -j 8 --mps --out /data/OO-RHIC_phys       # oo_vac, oo_med, pp_ref

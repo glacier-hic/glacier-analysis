@@ -73,7 +73,7 @@ in-plane and one out-of-plane direction.)
 ## Running
 
 ```bash
-cd analysis/liquefier-scan                     # in the js-analysis clone
+cd analysis/liquefier-scan                     # in the glacier-analysis clone
 ./run_scan.sh list                 # the 176 jobs and which are done (nothing runs)
 OUT=/data/liquefier_scan ./run_scan.sh pilot      # baseline, one background, y = 0: 4 jobs, 80 events, then hadrons
 OUT=/data/liquefier_scan ./run_scan.sh prod       # every setting (or: prod baseline frame_lab ...)

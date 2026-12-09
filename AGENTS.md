@@ -1,4 +1,4 @@
-# glacier-analysis (js-analysis): notes for AI coding assistants
+# glacier-analysis (glacier-analysis): notes for AI coding assistants
 
 This repository holds the physics analyses of the
 [GLACIER](https://github.com/glacier-hic/glacier) productions (GPU-accelerated X-SCAPE
@@ -21,8 +21,8 @@ Ask the user if it is not clear; the commands differ.
 | environment | how to recognise it | how a script runs |
 |---|---|---|
 | **analysis venv** | `~/.venvs/js_analysis` (made by `env/setup_analysis_env.sh` of this clone) | `source ~/.venvs/js_analysis/bin/activate`, then `python analysis/...` |
-| **Mac wheel** (xscape) | `~/.venvs/xscape-VER`; this clone usually at `~/xscape/js-analysis` | `source ~/.venvs/xscape-VER/bin/activate`, then `python analysis/...` |
-| **production container** | `docker` or `apptainer` on the host; this clone inside the folder mounted at `/work` (`$WORK/js-analysis`, `/work/js-analysis` inside) | wrapped: `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/js-analysis IMAGE python analysis/...` (no `--gpus` for analyses; Apptainer: `apptainer exec --pwd /work/js-analysis --bind "$WORK:/work" xscape_prod.sif python ...`) |
+| **Mac wheel** (glacier-macos) | `~/.venvs/glacier-VER`; this clone usually at `~/glacier-work/glacier-analysis` | `source ~/.venvs/glacier-VER/bin/activate`, then `python analysis/...` |
+| **production container** | `docker` or `apptainer` on the host; this clone inside the folder mounted at `/work` (`$WORK/glacier-analysis`, `/work/glacier-analysis` inside) | wrapped: `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/glacier-analysis IMAGE python analysis/...` (no `--gpus` for analyses; Apptainer: `apptainer exec --pwd /work/glacier-analysis --bind "$WORK:/work" glacier_prod.sif python ...`) |
 | **GLACIER source build** | a conda env (`js_fno`) and a glacier checkout with `external/xscape/build_gpu` | `conda activate js_fno; source env/use_tree.sh <glacier checkout>`, then `python analysis/...` |
 
 On a Mac the user's Terminal runs zsh, which hands a pasted `# comment` on to the command unless
@@ -126,7 +126,7 @@ export JS_EXAMPLE=$EX                       # what the scripts here use (a sourc
 - **For anything about running a production** (the drivers, campaigns, stage 2, clusters), read
   GLACIER's instructions for assistants: `AGENTS.md` in its examples
   (`python -c 'from pyglacier import paths; print(paths.examples_dir())'`), or in the user's copy
-  of them (`~/xscape/examples`, `$WORK/examples`).
+  of them (`~/glacier-work/examples`, `$WORK/examples`).
 - The installed examples (`$EX` in the container and the wheel) are read-only: productions write
   to an output directory of the user's (`--outdir`, `run_jobs.sh`'s OUTDIR).
 

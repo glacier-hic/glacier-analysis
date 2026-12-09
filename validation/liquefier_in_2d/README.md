@@ -1,6 +1,6 @@
 # liquefier_in_2d: validating the 2+1D wake with an eta response against 3D
 
-> **In js-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find GLACIER's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <glacier checkout>`.
+> **In glacier-analysis since GLACIER step 6** (until then js-contrib's `contribs/PyJetscape/example/`). Its scripts find GLACIER's drivers, configs and package through `$JS_EXAMPLE` (`analysis/js_example.sh`, `analysis/js_contrib_paths.py`): run them in an environment with the readers and X-SCAPE, e.g. after `source ../../env/use_tree.sh <glacier checkout>`.
 
 The jet's medium response computed in 2+1D hydro, with its distribution in eta_s rebuilt from
 **moment legs**, checked event by event against the same events in boost-invariant 3+1D hydro.
