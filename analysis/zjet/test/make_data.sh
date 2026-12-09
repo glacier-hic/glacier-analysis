@@ -18,7 +18,7 @@
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../js_example.sh"                   # EX: js-contrib's example folder
-PROD=$EX/prod_AuAu_0_10_jet                    # run_prod_jet.py, run_prod_vacuum.py, hadronize.py
+PROD=$EX/prod_jet                    # run_prod_jet.py, run_prod_vacuum.py, hadronize.py
 CONFIG=$EX/config                              # PbPb_0_30_ZJet.xml, grid_PbPb.yaml
 VIS=$EX/../../Visualization                    # wake_pyvista.py, hydro_jet_particles_pyvista.py
 OUT=${OUT:-$HERE/../../runs/zjet_test/data}

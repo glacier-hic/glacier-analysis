@@ -3,7 +3,7 @@
 This example shows how someone who has only the HepMC3 files analyses them with
 [Rivet](https://rivet.hepforge.org): no X-SCAPE and no `jetscape` package, just Rivet. The files
 come from a production's hadron files through
-js-contrib's [`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py).
+GLACIER's [`glacier-to-hepmc3`](https://github.com/glacier-hic/glacier/blob/main/python/pyglacier/hepmc3_out.py).
 
 To try it without a production: the Au+Au validation's run 1, its p+p reference PP19 and the
 π⁰ example are public on the OSDF as HepMC3 files (1.3 GB, no login needed), with js-contrib's
@@ -32,7 +32,7 @@ list the folders and run the R<sub>AA</sub> from them.
 
 ## Decay history: which HepMC3 files have it
 
-At present **only the files made with `hadrons_to_hepmc3.py`** (`pyglacier.hepmc3_out`) carry
+At present **only the files made with `glacier-to-hepmc3`** (`pyglacier.hepmc3_out`) carry
 the full decay history. In those files every decayed hadron has status 2 (holes: 121), a decay
 vertex and its daughters. Bulk and jet hadrons are decayed in the same way, when the files are
 read, down to the level `--decay-to` sets.
@@ -64,10 +64,10 @@ the analysis environment plus `pip install pyhepmc`
 environment is not used here.
 
 ```bash
-cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
-python hadrons_to_hepmc3.py OUT/out --out auau.hepmc.gz --centrality 5 --beams Au,Au,200   # Au+Au 0-10 %
-python hadrons_to_hepmc3.py OUT/vacuum --out pp.hepmc.gz --beams p,p,200   # p+p reference
-python hadrons_to_hepmc3.py OUT/out --out test.hepmc --events 0:20 --one-file --beams Au,Au,200   # a quick look
+cd $JS_EXAMPLE/prod_jet                # js-contrib's
+glacier-to-hepmc3 OUT/out --out auau.hepmc.gz --centrality 5 --beams Au,Au,200   # Au+Au 0-10 %
+glacier-to-hepmc3 OUT/vacuum --out pp.hepmc.gz --beams p,p,200   # p+p reference
+glacier-to-hepmc3 OUT/out --out test.hepmc --events 0:20 --one-file --beams Au,Au,200   # a quick look
 ```
 
 **The beams:** give the campaign's collision with `--beams` (best practice): it takes the place
@@ -210,8 +210,8 @@ transverse momentum. Every jet spectrum also comes without the subtraction (`_ra
 ```bash
 # 1. HepMC3 files, one per pTHat window (jetscape environment). Hard event only: --no-bulk when
 #    the jobs wrote bulk files; the p+p reference needs the parton cut the Au+Au jobs applied.
-python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
-python $JS_EXAMPLE/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
+glacier-to-hepmc3 RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
+glacier-to-hepmc3 PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
 
 # 2. Rivet per file, then merge the windows (rivet environment)
 rivet-build RivetXSCAPEAuAu.so XSCAPE_AUAU_RAA.cc && export RIVET_ANALYSIS_PATH=$PWD

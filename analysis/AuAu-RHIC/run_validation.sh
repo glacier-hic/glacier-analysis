@@ -22,12 +22,12 @@
 #   seeds, jobs, events, windows and reuse, into OUT/run1_2d/{a,b,c}: auau_run1_args_2d.txt (user XML
 #   config/AuAu_SIMS_2d_AA22.xml: TRENTo with JETSCAPE's SIMS tune, free streaming on the GPU, 2+1D MUSIC;
 #   the same Eloss block).  p+p and Pythia are the same references for both media.
-# Au+Au: js-contrib's prod_AuAu_0_10_jet/run_prod_jet_single.py with auau_run1_args.txt and this folder's
+# Au+Au: GLACIER's prod_jet/run_prod_jet_single.py with auau_run1_args.txt and this folder's
 # refs/hadronize_pp19_icdecays.xml (user XML
 # config/AuAu_JS_tune_AA22_3d.xml: b < 4.7 fm, Type 3: Matter
 # QhatParametrizationType 5, alpha_s 0.3, qhatA 10, qhatB 100, LBT alpha_s 0.3; Colorless with iColored's
-# decays, close_pair_shift at its default 1) through prod_AuAu_0_10/run_jobs.sh (GPU, CUDA MPS).
-# p+p: prod_AuAu_0_10_jet/run_prod_vacuum.py with config/pp19_200.xml and refs/hadronize_pp19_icdecays.xml
+# decays, close_pair_shift at its default 1) through prod_hydro/run_jobs.sh (GPU, CUDA MPS).
+# p+p: prod_jet/run_prod_vacuum.py with config/pp19_200.xml and refs/hadronize_pp19_icdecays.xml
 # (CPU).  Finished jobs are skipped: the same command resumes.
 #
 # OPTIONS
@@ -110,9 +110,9 @@ auau() {   # part njobs events first_seed reuse windows [outdir]
   local nj; nj=$(count "$n"); [ "$nj" -gt 0 ] || return 0
   [ $DRY = 1 ] || mkdir -p "$dir"
   local nfrag_aa=(); [ "$NFRAG" = 1 ] || nfrag_aa=(--n-frag "$NFRAG")   # default: the command as run 1's
-  ( cd "$EX/prod_AuAu_0_10_jet"
+  ( cd "$EX/prod_jet"
     export PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed OMP_NUM_THREADS=3
-    run ../prod_AuAu_0_10/run_jobs.sh -j "$J_AA" $MPS --stagger 10 "$nj" "$ev" $((seed0 + FIRST)) "$dir" \
+    run ../prod_hydro/run_jobs.sh -j "$J_AA" $MPS --stagger 10 "$nj" "$ev" $((seed0 + FIRST)) "$dir" \
       --reuse "$reuse" --pthat-bins "$win" ${build[@]+"${build[@]}"} $ARGS \
       --hadronize-xml "$HERE/refs/hadronize_pp19_icdecays.xml" \
       ${nfrag_aa[@]+"${nfrag_aa[@]}"} ${bulk[@]+"${bulk[@]}"} ${extra[@]+"${extra[@]}"} )
@@ -124,7 +124,7 @@ pp19() {   # tag njobs events first_seed windows [outdir]
   local s
   for s in $(seq $((seed0 + FIRST)) $((seed0 + FIRST + nj - 1))); do
     [ -f "$dir/vacuum_jet_seed$s.json" ] && continue
-    printf 'cd %q && ' "$EX/prod_AuAu_0_10_jet"
+    printf 'cd %q && ' "$EX/prod_jet"
     printf '%q ' python run_prod_vacuum.py --events "$ev" --seed "$s" --user-xml "$EX/config/pp19_200.xml" \
       --pthat-bins "$win" --hadronize-xml "$HERE/refs/hadronize_pp19_icdecays.xml" --n-frag "$NFRAG" --eta-max 1.5 \
       --seed-registry none --outdir "$dir" --workdir "$dir/work/$s" ${build[@]+"${build[@]}"} \

@@ -38,7 +38,7 @@ HEADER = """<!--
   p+p 200 GeV in the full chain of the RHIC tune: 3dMCGlauber strings -> PythiaIsrGun + iMATTER
   (ISR) -> MUSIC -> iSS, jet in Matter + LBT, iColored hadronization.  The p+p reference of the
   O+O physics run (analysis/OO-RHIC oo_bias.py, sample pp_ref_w*) and the chain of the p+p
-  underlying-event samples (pp_bulk_*), driven by prod_OO_isr/run_prod_oo_isr.py (option user-xml).
+  underlying-event samples (pp_bulk_*), driven by prod_isr/run_prod_oo_isr.py (option user-xml).
 
   GENERATED, do not edit: analysis/OO-RHIC/rhictune_xml.py writes it from
   OO_MCGlauber_MUSIC_isr_rhictune.xml with only the nuclei changed (projectile and target p,

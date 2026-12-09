@@ -55,7 +55,7 @@ event and bin) and the raw entries; filled from per-event arrays, as the classes
 Observables (on the hard event's hadrons, the jet_frag file, as oo_bias_jets.py: no bulk, so no
 background subtraction; the medium response (recoils) is included):
   charged hadrons |eta| < 1 (HAD_EDGES); recoils included, holes NOT subtracted: hadron-level
-    observables (this spectrum and the h-h I_CP) need prod_OO_isr/negative_hadrons.py's negative
+    observables (this spectrum and the h-h I_CP) need common/negative_hadrons.py's negative
     hadrons (pstat -1, counted with weight -1); not yet run on the phase-3 medium files.  Holes are
     soft, so the effect should be small above ~4 GeV, but it is not quantified
   sPHENIX full jets anti-kT R = 0.4, |eta_jet| < 0.7, visible particles pT > 0.2 (SPH_EDGES), with

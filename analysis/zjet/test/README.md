@@ -42,7 +42,7 @@ live in
 | `data/pbpb_campaign/`, `pbpb_campaign_charged/` | one 24-event Pb+Pb job (seed 101, one background, N_coll 443) with the campaign's arguments, all particles / `--charged`: 2.7 / 1.6 MB per event, ~14 s per event and 10.6 GB alone on the GB10; the seed-101 reference of `tools/zjet/zjet_3090_test.sh report` |
 
 **The ROOT path** (2026-10-16; [`../../../analysis_root/zjet`](../../../analysis_root/zjet/README.md)):
-`data/root/<sample>/` the ROOT files of `run_h5toROOT.py`, `data/mix_cxx/` and
+`data/root/<sample>/` the ROOT files of `glacier-to-root`, `data/mix_cxx/` and
 `data/jets_cxx/` the C++ map steps' outputs, `data/jets_py/` the Python Z+jet map step's
 (`*_s4`: 4 oversamples, for the jet-by-jet check).
 

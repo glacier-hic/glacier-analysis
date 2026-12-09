@@ -9,7 +9,7 @@
 The physics analyses of the [GLACIER](https://github.com/glacier-hic/glacier) productions:
 R_AA, the jet wake, Z+jet, bulk and flow, O+O and Pb+Pb, with their notebooks, the C++ ROOT
 readers and the Rivet analyses, as worked examples of how to use the output. Split from
-js-contrib with its history (2026-12) as js-analysis, and renamed glacier-analysis when the
+js-contrib with its history (2026-12) as glacier-analysis, and renamed glacier-analysis when the
 project moved to the glacier-hic organization.
 
 **This repository analyses the files; [GLACIER](https://github.com/glacier-hic/glacier)
@@ -62,8 +62,8 @@ the wheel or a source build, with a GPU. Step by step, per setup:
 ## Environment
 
 ```bash
-env/setup_analysis_env.sh ~/.venvs/js_analysis                     # GLACIER cloned into the venv
-env/setup_analysis_env.sh ~/.venvs/js_analysis --glacier ~/glacier  # or a checkout of yours
+env/setup_analysis_env.sh ~/.venvs/glacier_analysis                     # GLACIER cloned into the venv
+env/setup_analysis_env.sh ~/.venvs/glacier_analysis --glacier ~/glacier  # or a checkout of yours
 ```
 
 The readers come from GLACIER's pyglacier (without its compiled core; `import jetscape` is the
@@ -91,7 +91,7 @@ that also make their input files (`AuAu-RHIC/run_validation.sh`, the `make_data.
 `production/` folder (js-contrib's `contribs/PyJetscape/example` up to v1.9): `$JS_EXAMPLE`,
 else the installed package's (`analysis/js_contrib_paths.py`, `analysis/js_example.sh`).
 
-The READMEs write that folder as `$JS_EXAMPLE` (e.g. `cd $JS_EXAMPLE/prod_AuAu_0_10_jet`). Set it
+The READMEs write that folder as `$JS_EXAMPLE` (e.g. `cd $JS_EXAMPLE/prod_jet`). Set it
 once per shell:
 
 ```bash

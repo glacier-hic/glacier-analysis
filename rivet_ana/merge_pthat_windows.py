@@ -5,7 +5,7 @@ several campaigns, into one YODA file.  Runs in the Rivet environment (needs riv
 
     python merge_pthat_windows.py OUT.yoda a/auau_pthat5-7.yoda a/auau_pthat7-9.yoda b/auau_pthat7-9.yoda ...
 
-hadrons_to_hepmc3.py writes one HepMC3 file per pTHat window, named by it (<out>_pthat7-9...);
+glacier-to-hepmc3 writes one HepMC3 file per pTHat window, named by it (<out>_pthat7-9...);
 run Rivet on each and keep the window in the YODA name.  The files are grouped by that window:
 
 1. runs of the same window (several campaigns or jobs): rivet-merge -e, equivalent runs; the

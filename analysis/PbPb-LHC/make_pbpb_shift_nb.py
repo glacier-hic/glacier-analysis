@@ -55,7 +55,7 @@ page "Colorless close-pair shift" (claude.ai artifact 1YMh9Mj4Lq2cYVwpbcrJxf).
 | **CL** | Colorless without the shift (`<JetHadronization><close_pair_shift>0`) |
 | **(job)** | the hadrons the job made itself: CL+CPS, one fragmentation per event |
 
-CL+CPS and CL are re-hadronizations of the jobs' stored partons (`prod_OO_isr/rehadronize_colorless.py`,
+CL+CPS and CL are re-hadronizations of the jobs' stored partons (`common/rehadronize_colorless.py`,
 10 fragmentations per event, |η| < 1.5 stored), Pb+Pb and p+p alike, each R_AA against the p+p reference
 hadronized the same way.
 """)

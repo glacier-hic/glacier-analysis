@@ -10,9 +10,9 @@ PHENIX.  Model results, not vetted.
     python auau_raa.py --medium 2d -j 12                      # $AUAU_RUN1_2D, $PP19_ROOT -> results/auau_raa_run1_2d.json
 
 Inputs: the jet_frag files of finished jobs (a job's .json is written at its end).  Au+Au: run 1 of
-run_validation.sh (prod_AuAu_0_10_jet/run_prod_jet_single.py: 0-10 % by b < 4.7 fm, hard partons |y| < 1
+run_validation.sh (prod_jet/run_prod_jet_single.py: 0-10 % by b < 4.7 fm, hard partons |y| < 1
 "any", applied in the jobs), default the files in $AUAU_RUN1 or one level below it ($AUAU_RUN1/*/*_hadrons_jet_frag.h5).  p+p: PP19
-(prod_AuAu_0_10_jet/run_prod_vacuum.py with config/pp19_200.xml), default the files in $PP19_ROOT or one level below it;
+(prod_jet/run_prod_vacuum.py with config/pp19_200.xml), default the files in $PP19_ROOT or one level below it;
 the same |y| < 1 "any" cut is applied here through the stored hardest partons' rapidities
 (parton_y_lead / parton_y_sub).  One hard scattering per Au+Au event, so
 R_AA(pT) = sum_AA w dN/dpT / sum_pp w dN/dpT with w = sigma_window / N_window (oo_analysis_rhic's
@@ -37,7 +37,7 @@ hadrons (the p+p vacuum) has nothing to subtract.
 Also the bulk (iSS) at mid-rapidity, 0-10 %, when the jobs wrote it: charged dN/deta |eta| < 0.5 and
 <pT> of pi, K, p.
 Errors: "err" per error group (the events sharing a reused hydro event are one group: unit // reuse),
-"err_event" per event; equal without hydro reuse.  Only the plain-Glauber chain (prod_AuAu_0_10_jet's
+"err_event" per event; equal without hydro reuse.  Only the plain-Glauber chain (prod_jet's
 drivers: PythiaGun, no initial-state shower module, no hard-momentum subtraction) is analysed here.
 Stitching rule (optional, --min-entries N; off by default, then every window enters every bin): a window
 enters a bin only where the p+p reference has at least N events with entries there (--min-entries-on

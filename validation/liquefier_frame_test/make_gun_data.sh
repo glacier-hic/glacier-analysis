@@ -26,7 +26,7 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../analysis/js_example.sh"           # EX: js-contrib's example folder
-PROD="$EX/prod_AuAu_0_10_jet"
+PROD="$EX/prod_jet"
 CONFIG="$EX/config"
 OUT=${OUT:-$HOME/JetScape/liquefier_gun_test}
 GRID=${GRID:-20,50,100:0,1,2,3,4}

@@ -1,4 +1,4 @@
-# js-analysis's own additions to the analysis venv: Python packages an analysis needs beyond
+# glacier-analysis's own additions to the analysis venv: Python packages an analysis needs beyond
 # js-contrib's lists (PyJetscape's extras analysis, viz, gcs, pythia, which
 # setup_analysis_env.sh installs).  One requirement per line; installed after them.
 # The production image does not have these: inside the container, `pip install --user` them.

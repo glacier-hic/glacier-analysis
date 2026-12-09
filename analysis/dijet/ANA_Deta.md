@@ -107,10 +107,10 @@ CPU-hours per campaign in C++ (100 files of 96 events), ~6 min with 40 processes
 90 s in Python.
 
 ```bash
-P=$EX/prod_AuAu_0_10_jet; Z=$EX/analysis_root/zjet; D=$RUNS/zjet_c$C/data
+P=$EX/prod_jet; Z=$EX/analysis_root/zjet; D=$RUNS/zjet_c$C/data
 mkdir -p $D/logs
 # convert once (skip if done), and check: "0 difference(s)"
-python $P/run_h5toROOT.py "$PB" -j 8 --out-dir $D/root --campaign-file $D/root/zjet_c${C}_campaign.root
+glacier-to-root "$PB" -j 8 --out-dir $D/root --campaign-file $D/root/zjet_c${C}_campaign.root
 python $P/root_export/check_h5_vs_root.py "$PB" $D/root --campaign $D/root/zjet_c${C}_campaign.root | tail -1
 # the map step, one process per file, 40 at a time (~1 GB each; 100 files)
 N=$(ls $PB | wc -l)
@@ -118,7 +118,7 @@ seq 0 $((N - 1)) | xargs -P 40 -I{} sh -c \
   "$Z/zjets $D/root $D/jets_r04 --R 0.4 --emb-samples 4 --files {}:\$(({} + 1)) > $D/logs/zjets_r04_{}.log 2>&1"
 grep -h " Z events" $D/logs/zjets_r04_*.log | wc -l            # N files done
 # the pp, once
-python $P/run_h5toROOT.py $PP --out-dir $RUNS/zjet_pp/data/root --campaign-file $RUNS/zjet_pp/data/root/zjet_pp_campaign.root
+glacier-to-root $PP --out-dir $RUNS/zjet_pp/data/root --campaign-file $RUNS/zjet_pp/data/root/zjet_pp_campaign.root
 $Z/zjets $RUNS/zjet_pp/data/root $RUNS/zjet_pp/data/jets_r04 --R 0.4
 ```
 

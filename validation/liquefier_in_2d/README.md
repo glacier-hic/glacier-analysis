@@ -8,7 +8,7 @@ Model results, not vetted.
 
 Method and plan: the Claude Doc "Plan: the liquefier wake in 2+1D hydro with an eta response"
 (<https://claude.ai/artifact/TsV3brbr42XVC4PnbG16Yt>) and `docs/Plans/PLAN_wake_2d.md`. The
-production driver is js-contrib's `prod_AuAu_0_10_jet/run_prod_wake_2d.py` (`$JS_EXAMPLE/prod_AuAu_0_10_jet/`), the analysis side
+production driver is GLACIER's `prod_jet/run_prod_wake_2d.py` (`$JS_EXAMPLE/prod_jet/`), the analysis side
 `pyglacier.wake2d` (`jetscape.wake2d` in js-contrib). Requires js-contrib later than 1.7 and X-SCAPE `contrib` from e2776513 on (X-SCAPE #202,
 js-contrib #97).
 

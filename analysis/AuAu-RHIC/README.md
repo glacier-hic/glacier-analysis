@@ -6,8 +6,8 @@ hadronization variants: those studies are in the folders `hadronization/` and `a
 `analysis/OO-RHIC` on js-contrib's branch `oo_rhic_run` (from before the split).
 
 **The plain-Glauber chain only**: 3dMCGlauber strings from all collisions, PythiaGun for the hard process
-(no PythiaIsrGun or iMATTER, no `prod_OO_isr/run_prod_oo_isr.py`, `Subtract_hard_momentum` 0), as
-`prod_AuAu_0_10_jet` runs it; the chain with initial-state radiation and its Au+Au samples are on branch
+(no PythiaIsrGun or iMATTER, no `prod_isr/run_prod_oo_isr.py`, `Subtract_hard_momentum` 0), as
+`prod_jet` runs it; the chain with initial-state radiation and its Au+Au samples are on branch
 `oo_rhic_run`.
 
 ## The chain
@@ -18,7 +18,7 @@ hadronization variants: those studies are in the folders `hadronization/` and `a
 | hard process | PythiaGun, 200 GeV, `HardQCD:all`, Pythia's ISR and MPI on, FSR off, p̂<sub>T</sub> windows from 5 GeV | the same |
 | energy loss | MATTER (Q0 2 GeV, recoils) + LBT with JETSCAPE's Type 3 settings (arXiv:2204.01163: QhatParametrizationType 5, α<sub>s</sub> 0.3, q̂A 10, q̂B 100, LBT α<sub>s</sub> 0.3) | MATTER in vacuum to Q0 1 GeV (`config/pp19_200.xml`) |
 | hadronization | Colorless (close-pair shift at its default 1), π⁰, η and resonances decayed, weakly decaying strange hadrons not (`refs/hadronize_pp19_icdecays.xml`); the medium's holes in Colorless's negative pass | the same |
-| driver | `prod_AuAu_0_10_jet/run_prod_jet_single.py` with `auau_run1_args.txt` (user XML `config/AuAu_JS_tune_AA22_3d.xml`) | `prod_AuAu_0_10_jet/run_prod_vacuum.py` |
+| driver | `prod_jet/run_prod_jet_single.py` with `auau_run1_args.txt` (user XML `config/AuAu_JS_tune_AA22_3d.xml`) | `prod_jet/run_prod_vacuum.py` |
 
 The two hard processes are the same by construction: PythiaGun itself sets `PartonLevel:ISR = on`,
 `PartonLevel:MPI = on`, `PromptPhoton:all = on` and the FSR from `<FSR_on>` (0 in both) before the XML's
@@ -69,7 +69,7 @@ up to v1.6); and the 2D tune is provisional (`bulk_2d_vs_3d/`: 0.95 × PHOBOS at
 python auau_raa.py --medium 2d --tag 1m_2d -j 32 \
   --auau-glob '/data/AuAu-RHIC_0_10_1M/auau/gpu*/single_jet_seed*_hadrons_jet_frag.h5' \
   --pp-glob '/data/AuAu-RHIC_0_10_1M/pp/vacuum_jet_seed*_hadrons_jet_frag.h5'   # -> results/auau_raa_1m_2d.json, ~2 min
-# the same events with 10 fragmentations (the launcher's rehad step: prod_OO_isr/rehadronize_colorless.py
+# the same events with 10 fragmentations (the launcher's rehad step: common/rehadronize_colorless.py
 # --n-frag 10 --eta-max 1.5 on every job's stored partons, ~45 min on 44 cores, 40 GB):
 python auau_raa.py --medium 2d --tag 1m_2d_nf10 -j 16 \
   --auau-glob '/data/AuAu-RHIC_0_10_1M/rehad_nfrag10/auau/single_jet_seed*_hadrons_jet_frag.h5' \
@@ -84,7 +84,7 @@ Au+Au files ~0.4 GB: `-j 40` ran out of the 125 GB in the p+p phase, `-j 16` pea
 event**: run 1 (78,042 Au+Au events, 323 jobs, made 26–27 November 2026 on the GB10) and PP19 (8 × 20k events,
 26 November 2026, production container on the 2 × RTX 3090 box, with its 5–9 GeV extension, 16 × 8k,
 27 November 2026, GB10), their stored partons hadronized again ten times each on 27 November 2026 (GB10,
-`prod_OO_isr/rehadronize_colorless.py --n-frag 10` with `refs/hadronize_pp19_icdecays.xml`: the same
+`common/rehadronize_colorless.py --n-frag 10` with `refs/hadronize_pp19_icdecays.xml`: the same
 Colorless as the jobs, the close-pair shift at its default 1, the same decays; the partons, the event records
 and the cross sections are those of the jobs), and the Pythia 8 references (2 × 8 × 20k events, 26 November
 2026). The samples of an event are averaged before any sum. With one fragmentation per event (the jobs' own
@@ -101,7 +101,7 @@ files record their inputs symbolically (`$AUAU_RUN1/*/*_hadrons_jet_frag.h5`), n
 stored samples were made: run 1 a 100 × 200 events, b 143 × 294, c 80 × 200, 78k events; PP19 8 × 20k plus
 16 × 8k at 5–9 GeV; Pythia 2 × 8 × 20k). Paths come from options or the environment (`--out` / `OUT`,
 `--build` / `XSCAPE_BUILD`); finished jobs are skipped, so the same command resumes. Au+Au runs on one GPU
-through `prod_AuAu_0_10/run_jobs.sh` with CUDA MPS (6 jobs at a time), p+p and Pythia on the CPU.
+through `prod_hydro/run_jobs.sh` with CUDA MPS (6 jobs at a time), p+p and Pythia on the CPU.
 Arguments after `--` go to the drivers (e.g. `-- --xml-set Eloss/Lbt/colour_tags=1`).
 
 **macOS (Metal).** The launchers run there as they are: `--mps` is left out, and the p+p and Pythia jobs
@@ -139,7 +139,7 @@ for such lines. A Mac job does not reproduce a Linux job (see "Checking a remade
 | `run_bulk.sh` | `--first-seed S` | 950001 | seed of the first job (job k: S + k) |
 | `run_bulk.sh` | `--eta-max X` | all | keep only hadrons with \|η\| < X in the bulk files |
 
-The driver's options (`--n-frag`, `--reuse`, `--bulk-*`) are listed in `prod_AuAu_0_10_jet/README.md`.
+The driver's options (`--n-frag`, `--reuse`, `--bulk-*`) are listed in `prod_jet/README.md`.
 
 **Time on the GB10** (one GPU, 20 cores): run 1 about 3.2 h (a 53 min, b 99 min, c 40 min with 6 jobs at a
 time), PP19 and its extension well under an hour on the CPU, Pythia a few minutes; the quick test half a
@@ -460,7 +460,7 @@ How the `--skip pion` result at κ = 0.4 compares with run 1, per window:
 | `bulk_2d_vs_3d/` | central dN_ch/dη of the 2+1D medium (TRENTo SIMS + free streaming, X-SCAPE PR #200) against this 3D chain and PHOBOS: samples, analysis, notebook (its own README) |
 | js-contrib's `config/AuAu_JS_tune_AA22_3d.xml` | run 1's user XML (in js-contrib's `config/` so that the driver can use it directly): `config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` with run 1's settings in place (the RHIC bulk tune's 3dMCGlauber parameters, b < 4.7 fm, the MUSIC grid, JETSCAPE's Type 3 MATTER + LBT, Pythia's ISR and MPI lines explicit) |
 | `auau_run1_args_2d.txt` | the same for the 2+1D medium (`config/AuAu_SIMS_2d_AA22.xml`, free streaming on the GPU) |
-| `auau_run1_args.txt` | run 1's driver options for `run_prod_jet_single.py`, given from js-contrib's `prod_AuAu_0_10_jet` (the user XML above, the parton rapidity cut, the acceptance); with them `--hadronize-xml` and this folder's `refs/hadronize_pp19_icdecays.xml` (`run_validation.sh` adds it); the physics settings are all in the XML |
+| `auau_run1_args.txt` | run 1's driver options for `run_prod_jet_single.py`, given from GLACIER's `prod_jet` (the user XML above, the parton rapidity cut, the acceptance); with them `--hadronize-xml` and this folder's `refs/hadronize_pp19_icdecays.xml` (`run_validation.sh` adds it); the physics settings are all in the XML |
 | `auau_raa.py`, `pp_ref_check.py` | the Au+Au R<sub>AA</sub> and the p+p comparison → `results/` |
 | `auau_validation.ipynb` | the notebook, tracked with its outputs (the figures of the stored samples); further executed copies go to `results/` (git-ignored) |
 | `results/` | the results the notebook draws, tracked: `auau_raa_run1.json`, `pp_ref_check.json` (the stored samples), `auau_raa_run1_2d.json` (the 2+1D run), `auau_raa_1m_2d.json` and `auau_raa_1m_2d_nf10.json` (the 1M 2+1D campaign, 1 and 10 fragmentations); executed notebook copies there are git-ignored |

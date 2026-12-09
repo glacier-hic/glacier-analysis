@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-# setup_analysis_env.sh -- a Python venv for analysing prod_AuAu_0_10_jet output without
-# X-SCAPE: the pair, particlize and hadron .h5 files, run_h5toROOT.py and the ROOT files it
+# setup_analysis_env.sh -- a Python venv for analysing GLACIER's production output without
+# X-SCAPE: the pair, particlize and hadron .h5 files, glacier-to-root and the ROOT files it
 # writes (uproot, no ROOT), the analysis/ notebooks, and the Visualization scripts on the
 # stored files (wake_pyvista.py, hydro_jet_particles_pyvista.py).
 #
-#   ./setup_analysis_env.sh [VENV_DIR] [options]      VENV_DIR default: ~/.venvs/js_analysis
+#   ./setup_analysis_env.sh [VENV_DIR] [options]      VENV_DIR default: ~/.venvs/glacier_analysis
 #
-#   --python PY          interpreter for the venv (default: python3; needs >= 3.10)
+#   (until GLACIER 1.1.0 the default was ~/.venvs/js_analysis: without VENV_DIR an existing
+#   ~/.venvs/js_analysis is updated, when there is no ~/.venvs/glacier_analysis, so that no
+#   second venv is made; give VENV_DIR to choose)
+#
+#   --python PY          interpreter for the venv (default: python3; needs >= 3.10).  Inside a
+#                        conda env python3 is the env's: the venv then breaks when the env is
+#                        removed -- run `conda deactivate` first, or --python /usr/bin/python3
 #   --uv                 make the venv and install with uv (faster; `uv` must be on PATH)
 #   --system-site-packages
 #                        let the venv see the site-packages of the interpreter it is made
 #                        from, e.g. PyROOT of a conda env with ROOT (run from that env, so
-#                        python3 is its Python). run_h5toROOT.py then writes with ROOT.
+#                        python3 is its Python). glacier-to-root then writes with ROOT.
 #   --no-viz             skip pyvista/vtk (PyJetscape's viz extra)
 #   --no-pythia          skip Pythia 8 (PyJetscape's pythia extra: the pythia8mc wheel)
 #   --with-fasthydro     also install FastHydro (jetscape-fasthydro), for FastHydro's own
 #                        files and readers (fast_data, fasthydro.browse); not needed for the
-#                        prod_AuAu_0_10_jet files. The solver also needs `pip install torch`.
+#                        prod_jet files. The solver also needs `pip install torch`.
 #   --with-gcs           also install the Google Cloud Storage interfaces: gcsfs (gs:// for
 #                        fsspec, h5py and uproot) and google-cloud-storage
 #                        (PyJetscape's gcs extra)
@@ -32,8 +38,8 @@
 #                        and glacier-contrib (FastHydro, Visualization) from its manifest
 #                        (default: $GLACIER; else a clone of glacier at $GLACIER_REF, default
 #                        main, kept in VENV_DIR/src/glacier)
-#   --js-contrib DIR     js-contrib up to v1.9 (the package jetscape): not with this js-analysis,
-#                        whose analyses import pyglacier; check out js-analysis's tag v1.9 and
+#   --js-contrib DIR     js-contrib up to v1.9 (the package jetscape): not with this glacier-analysis,
+#                        whose analyses import pyglacier; check out its tag v1.9 (js-analysis then) and
 #                        run its setup_analysis_env.sh ($JS_CONTRIB the same)
 #   --kernel NAME        also register a Jupyter kernel NAME for this venv (in ~/.local)
 #   --check DIR          after installing, open the production files in DIR (check_env.py)
@@ -44,13 +50,16 @@
 # is then False, and everything that reads files works.
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # js-analysis/env
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # glacier-analysis/env
 JSC_DIR="${JS_CONTRIB:-}"                               # js-contrib (up to v1.9): --js-contrib
 GL_DIR="${GLACIER:-}"                                   # GLACIER: --glacier, $GLACIER
 GL_REF="${GLACIER_REF:-main}"                           # or a clone at this ref
 
-VENV="$HOME/.venvs/js_analysis"
+VENV=""                                  # default below: ~/.venvs/glacier_analysis
+VENV_DEFAULT="$HOME/.venvs/glacier_analysis"
+VENV_OLD="$HOME/.venvs/js_analysis"     # the default until GLACIER 1.1.0
 PY=python3
+PY_GIVEN=0
 USE_UV=0
 SYSSITE=0
 VIZ=1
@@ -68,7 +77,7 @@ die()   { echo "setup_analysis_env: $*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --python)          PY="${2:?--python needs an interpreter}"; shift 2 ;;
+        --python)          PY="${2:?--python needs an interpreter}"; PY_GIVEN=1; shift 2 ;;
         --uv)              USE_UV=1; shift ;;
         --system-site-packages) SYSSITE=1; shift ;;
         --no-viz)          VIZ=0; shift ;;
@@ -88,10 +97,27 @@ while [ $# -gt 0 ]; do
         *)                 VENV="$1"; shift ;;
     esac
 done
-[ -z "$JSC_DIR" ] || die "js-analysis's main runs on GLACIER (its analyses import pyglacier). For js-contrib up to v1.9 (the package jetscape): git checkout v1.9 in this js-analysis clone, then run its env/setup_analysis_env.sh with --js-contrib $JSC_DIR"
+[ -z "$JSC_DIR" ] || die "glacier-analysis's main runs on GLACIER (its analyses import pyglacier). For js-contrib up to v1.9 (the package jetscape): git checkout v1.9 in this clone (js-analysis then), then run its env/setup_analysis_env.sh with --js-contrib $JSC_DIR"
+if [ -z "$VENV" ]; then
+    if [ ! -e "$VENV_DEFAULT" ] && [ -x "$VENV_OLD/bin/python" ]; then
+        VENV="$VENV_OLD"
+        echo "note: updating your existing venv $VENV_OLD (the name until GLACIER 1.1.0; new" \
+             "ones are $VENV_DEFAULT). To move: remove it and re-run, or give VENV_DIR." >&2
+    else
+        VENV="$VENV_DEFAULT"
+    fi
+fi
 
 # ── the venv ────────────────────────────────────────────────────────────────────────────
 command -v "$PY" >/dev/null || die "no interpreter '$PY' (use --python)"
+if [ "$PY_GIVEN" = 0 ] && [ -n "${CONDA_PREFIX:-}" ] && [ "$SYSSITE" = 0 ] \
+   && [ ! -x "$VENV/bin/python" ]; then
+    case "$(command -v "$PY")" in
+        "$CONDA_PREFIX"/*)
+            echo "note: python3 is the conda env's ($CONDA_PREFIX): the venv breaks if that env is" \
+                 "removed. Prefer 'conda deactivate' first, or --python /usr/bin/python3." >&2 ;;
+    esac
+fi
 "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 10))' \
     || die "$PY is Python $("$PY" -c 'import platform; print(platform.python_version())'); need >= 3.10"
 if [ "$USE_UV" = 1 ]; then
@@ -177,9 +203,9 @@ EXTRA=""
 [ "$GCS" = 1 ] && { EXTRAS+=",gcs"; EXTRA+=" + Google Cloud Storage"; }
 echo "==> installing the readers (editable, $PKG) and the analysis packages$EXTRA"
 pip_install -e "$PKG[$EXTRAS]"
-# analysis-only additions: what js-analysis needs beyond js-contrib's lists
+# analysis-only additions: what glacier-analysis needs beyond js-contrib's lists
 if grep -qvE '^[[:space:]]*(#|$)' "$HERE/requirements_extra.txt" 2>/dev/null; then
-    echo "==> js-analysis's own additions (requirements_extra.txt)"
+    echo "==> glacier-analysis's own additions (requirements_extra.txt)"
     pip_install -r "$HERE/requirements_extra.txt"
 fi
 
@@ -330,7 +356,7 @@ if [ "$EOS" != none ]; then
 fi
 
 # export it from bin/activate; the block is rewritten on every run
-MARK="# js_analysis: MUSIC_EOS_TABLE"
+MARK="# js_analysis: MUSIC_EOS_TABLE"     # the name of before 1.1.0, kept: it finds the line in older venvs
 "$VPY" - "$VENV/bin/activate" "$MARK" <<'PY'
 import sys
 path, mark = sys.argv[1], sys.argv[2]
@@ -373,10 +399,10 @@ cat <<EOF
 Done. Use it with
 
     source $VENV/bin/activate
-    cd $EXDIR/prod_AuAu_0_10_jet
-    python run_h5toROOT.py out -j 4                  # hadron files -> ROOT (uproot)
+    cd $EXDIR/prod_jet
+    glacier-to-root out -j 4                         # hadron files -> ROOT (uproot)
     python $HERE/check_env.py out     # open a production directory
-    jupyter notebook jet_wake.ipynb
+    jupyter notebook $EXDIR/../examples/analysis/jet_wake.ipynb
 EOF
 [ "$VIZ" = 1 ] && [ -d "$CONTRIBS/Visualization" ] && cat <<EOF
     cd $CONTRIBS/Visualization

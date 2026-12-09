@@ -3,7 +3,7 @@
 example/hydro_hist_vs_surface/make_surfaces.py
 
 Freeze-out surfaces for the hydro-history vs full-surface study (README.md), written as
-particlize files that ``prod_AuAu_0_10_jet/hadronize.py`` hadronizes unchanged.
+particlize files that ``common/hadronize.py`` hadronizes unchanged.
 
     python make_surfaces.py hist      DATA/*_particlize.h5 --out-dir DATA/hist_vs_surface/hist
     python make_surfaces.py ref_ideal DATA/*_particlize.h5 --out-dir DATA/hist_vs_surface/ref_ideal
@@ -71,7 +71,7 @@ import uuid as uuidlib
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # glacier-analysis: js_contrib_paths
 from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
 PYJETSCAPE = str(pyjetscape_dir())               # js-contrib's PyJetscape (GLACIER: python/)
 sys.path.insert(0, os.path.join(PYJETSCAPE, "python"))

@@ -49,7 +49,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ZJET=$(dirname "$HERE")
 ANA=$(dirname "$ZJET")
 . "$ANA/js_example.sh"                 # EX: js-contrib's example folder
-PROD=$EX/prod_AuAu_0_10_jet
+PROD=$EX/prod_jet
 CONFIG=$EX/config
 OUT=${OUT:-$ANA/runs/wake_scan}
 DATA=$OUT/data

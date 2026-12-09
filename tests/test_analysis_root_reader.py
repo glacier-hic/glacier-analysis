@@ -2,7 +2,7 @@
 tests/test_analysis_root_reader.py
 
 analysis_root/HadronFileReader.h (C++, through PyROOT) on the small --pthat-bins
-campaign of test_run_h5toROOT.py, converted by run_h5toROOT.py: every event, oversample
+campaign of test_run_h5toROOT.py, converted by glacier-to-root: every event, oversample
 and source (bkg, bkg_dep, frag, bkg_dep_frag) gives the hadrons that
 pyglacier.hadrons_h5.HadronFileReader reads from the HDF5 files, for RNTuple and TTree,
 both writers, truncated floats and files without positions.  With extra hard scatterings
@@ -23,13 +23,12 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from js_contrib_paths import example_dir  # noqa: E402
-sys.path.insert(0, str(example_dir() / "prod_AuAu_0_10_jet"))
 
 h5py = pytest.importorskip("h5py")
 uproot = pytest.importorskip("uproot")
 ROOT = pytest.importorskip("ROOT")
 
-import run_h5toROOT as r2r  # noqa: E402
+from pyglacier import h5_to_root as r2r  # noqa: E402  (glacier-to-root)
 from pyglacier.hadrons_h5 import HadronFileReader  # noqa: E402
 from test_run_h5toROOT import SIGMA, _writers, campaign, extras_campaign  # noqa: E402,F401
 

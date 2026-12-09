@@ -3,7 +3,7 @@
 
 Reads the shower graph (``shower/partons``) and the droplet table (``source/droplets``) of
 PairH5Writer files from ``run_prod_jet.py`` and checks, per event, the three identities of
-§11 in ``prod_AuAu_0_10_jet/jet_wake.ipynb``:
+§11 in ``examples/analysis/jet_wake.ipynb``:
 
 (a) the graph closes:  E_ini + E(-17) = E(0, 1, 22) - E(-1) + E(-11) + E(-13)
 (b) the droplet table = E(-11) + E(-13) - E(-17) + free-streaming droplets

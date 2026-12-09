@@ -18,18 +18,18 @@ source (its executed copy git-ignored in `results/`).
 | medium | TRENTo (SIMS MAP for Pb, normalization 19.8) + free streaming (GPU) + 2+1D MUSIC; one hydro event for 28 jets | none |
 | hard process | PythiaGun, p̂<sub>T</sub> windows 5–7, …, 280–400 GeV (14), hardest partons \|y\| < 1 ("any") | the same |
 | energy loss | Type 3 (MATTER + LBT, from τ = 0.6 fm/c), `config/PbPb_SIMS_2d_AA22.xml` (from `config/AuAu_SIMS_2d_AA22_v2.xml`; TRENTo normalisation 19.8 for ALICE's 0–10 % dN<sub>ch</sub>/dη) | MATTER in vacuum, `config/pp19_5020.xml` |
-| hadronization | Colorless, `../AuAu-RHIC/refs/hadronize_pp19_icdecays.xml`, `--decay-level legacy`; then every file re-hadronized from its partons with `prod_OO_isr/rehadronize_colorless.py --n-frag 10 --eta-max 1.5 --ecm-hadronization 2510` (2204.01163's value; the jobs and a first re-hadronization used the drivers' default, the collision energy 5020), `<close_pair_shift>` 1 and 0 | the same |
+| hadronization | Colorless, `../AuAu-RHIC/refs/hadronize_pp19_icdecays.xml`, `--decay-level legacy`; then every file re-hadronized from its partons with `common/rehadronize_colorless.py --n-frag 10 --eta-max 1.5 --ecm-hadronization 2510` (2204.01163's value; the jobs and a first re-hadronization used the drivers' default, the collision energy 5020), `<close_pair_shift>` 1 and 0 | the same |
 | events | 900 × 280 = 252,000 | 50 × 8,400 = 420,000 |
 
 ```bash
-cd $JS_EXAMPLE/prod_AuAu_0_10_jet                # js-contrib's
-PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_AuAu_0_10/run_jobs.sh -j 12 --mps \
+cd $JS_EXAMPLE/prod_jet                # js-contrib's
+PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_hydro/run_jobs.sh -j 12 --mps \
   900 280 1100001 OUT/aa --reuse 28 --pthat-bins 5-7,7-10,...,280-400 --user-xml ../config/PbPb_SIMS_2d_AA22.xml --fs-gpu \
   --parton-ymax 1 --parton-y-mode any --hadronize-xml <glacier-analysis>/analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml \
   --eta-max 1.5 --seed-registry none --no-bulk-hadrons --decay-level legacy
 python run_prod_vacuum.py --events 8400 --seed S --user-xml ../config/pp19_5020.xml --pthat-bins ... \
   --parton-ymax 1 --parton-y-mode any --hadronize-xml ... --eta-max 1.5 --decay-level legacy --outdir OUT/pp
-python ../prod_OO_isr/rehadronize_colorless.py FILE --out OUT/rehad_ecm2510/aa/shift1/FILE --hadronize-xml hadronize_shift1.xml \
+python ../common/rehadronize_colorless.py FILE --out OUT/rehad_ecm2510/aa/shift1/FILE --hadronize-xml hadronize_shift1.xml \
   --n-frag 10 --eta-max 1.5 --decay-level legacy --ecm-hadronization 2510   # and shift0, and the p+p files (~50 min, 18 at a time)
 # without --ecm-hadronization (eCM 5020) into OUT/rehad/: the check of pbpb_shift_lhc.ipynb Section 7
 ```
@@ -57,7 +57,7 @@ campaign, `../AuAu-RHIC/README.md`).
 The normalisation scan (bulk only, 6 jobs × 10 events per value, seeds 993001–993006):
 
 ```bash
-cd prod_AuAu_0_10_jet
+cd prod_jet
 python run_prod_jet_single.py --bulk-only --events 10 --seed 993001 --user-xml PbPb_N20.xml --fs-gpu \
   --bulk-2d-ymax 1 --seed-registry none --outdir BULK/bulk_N20     # PbPb_N20.xml: normalization='20.0'; and 17.2
 ```

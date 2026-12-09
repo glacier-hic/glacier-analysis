@@ -15,7 +15,7 @@ energies, and against the parton's angle to the participant plane.
 
 | | |
 |---|---|
-| medium | Au+Au 200 GeV 0–10 %: `config/AuAu_JS_tune_AA22_3d.xml`, the validated tune of run 1 (`../AuAu-RHIC`: 3dMCGlauber with the RHIC bulk tune, b < 4.7 fm; 3D MUSIC on a ±13 fm grid; JETSCAPE's Type 3 MATTER + LBT), run with two MUSIC legs (the background, and the jet leg with the droplets) by `prod_AuAu_0_10_jet/run_prod_jet.py --hard pgun` |
+| medium | Au+Au 200 GeV 0–10 %: `config/AuAu_JS_tune_AA22_3d.xml`, the validated tune of run 1 (`../AuAu-RHIC`: 3dMCGlauber with the RHIC bulk tune, b < 4.7 fm; 3D MUSIC on a ±13 fm grid; JETSCAPE's Type 3 MATTER + LBT), run with two MUSIC legs (the background, and the jet leg with the droplets) by `prod_jet/run_prod_jet.py --hard pgun` |
 | energy loss start | `<Eloss><tStart>` 0.6 fm/c (from the main XML, `<tStartFromHydro>` 0), the default from now on. Run 1 started at MUSIC's τ<sub>0</sub> ≈ 0.4 fm/c (X-SCAPE's rule up to v1.6), so this scan's baseline differs from run 1 there |
 | parton | at the origin (PGun's vertex is always the origin), p<sub>T</sub> 20 and 40 GeV (`PTS`); u quark (`--pgun-id 2`) and gluon (21); φ random per event (`PHI=random`, the default: `--pgun-phi random`, PGun's `<phi>random</phi>`); the first run: φ = 0 and π/2 (`PHI=fixed`) |
 | rapidity | y = 0 for every setting; also y = 1.5 for the baseline and the two other frames, where the frames differ |

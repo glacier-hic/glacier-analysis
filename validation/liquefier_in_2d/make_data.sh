@@ -18,7 +18,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../analysis/js_example.sh"           # EX: js-contrib's example folder
-PROD=$EX/prod_AuAu_0_10_jet
+PROD=$EX/prod_jet
 OUT=${OUT:-$HERE/out}
 SEED0=${SEED0:-1}
 OVERSAMPLE=${OVERSAMPLE:-20}

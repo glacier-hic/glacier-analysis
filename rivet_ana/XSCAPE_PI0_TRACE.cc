@@ -1,7 +1,7 @@
 // rivet_ana/XSCAPE_PI0_TRACE.cc
 //
 // Shows that a pi0 can be traced in X-SCAPE HepMC3 files with the decay history
-// (hadrons_to_hepmc3.py --decay-to standard on base-level hadron files): the pi0 is in the
+// (glacier-to-hepmc3 --decay-to standard on base-level hadron files): the pi0 is in the
 // record as a decayed particle (status 2) with its photons as daughters, so Rivet's
 // UnstableParticles finds it (as STAR_2014_I1253360 does) and every final photon knows its
 // mother.  Counts, in 0.8 < eta < 2.0 (STAR's window):
@@ -16,7 +16,7 @@
 // written) give no pi0 at all; --decay-to base gives final pi0 and no photons from them.
 //
 // DECAY HISTORY: at present only HepMC3 files made from the hadron files with
-// hadrons_to_hepmc3.py carry it; the HepMC3 writers of the C++ X-SCAPE / JETSCAPE framework do
+// glacier-to-hepmc3 carry it; the HepMC3 writers of the C++ X-SCAPE / JETSCAPE framework do
 // not yet.  An example, not a vetted analysis.
 #include "Rivet/Analysis.hh"
 #include "Rivet/Projections/FinalState.hh"

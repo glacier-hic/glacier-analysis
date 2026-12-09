@@ -1,7 +1,7 @@
 // analysis_root/zjet/zhadron_pools.cxx
 //
 // The map step of the Z-hadron analysis (CMS 2507.09307) in C++: per production file the
-// pool of zjet_mixing.file_pool, from run_h5toROOT.py's ROOT files, into
+// pool of zjet_mixing.file_pool, from glacier-to-root's ROOT files, into
 // <out>/<stem>_pool.root.  The final stage is analysis/zjet/mix.py
 // (--pbpb-pools / --vacuum-pools), which reads these with zjet_mixing.read_root_pool.
 //

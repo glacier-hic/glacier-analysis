@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Check an analysis environment for prod_AuAu_0_10_jet output (setup_analysis_env.sh).
+"""Check an analysis environment for prod_jet output (setup_analysis_env.sh).
 
     python check_env.py               # packages, Blosc filter, EoS table, off-screen rendering
     python check_env.py out           # + open the production files in out/
@@ -26,7 +26,6 @@ from js_contrib_paths import contribs_dir, example_dir, pyjetscape_dir  # noqa: 
 CONTRIBS = str(contribs_dir())                     # glacier-contrib's contribs
 PYJETSCAPE_PY = str(pyjetscape_dir() / "python")   # the glacier checkout's python/: pyglacier
 VISUALIZATION = os.path.join(CONTRIBS, "Visualization")
-ROOT_EXPORT = str(example_dir() / "prod_AuAu_0_10_jet" / "root_export")
 if PYJETSCAPE_PY not in sys.path:
     sys.path.insert(0, PYJETSCAPE_PY)
 
@@ -132,22 +131,21 @@ def check_packages():
 
 
 def check_pyroot():
-    """PyROOT is optional: run_h5toROOT.py uses it when it imports, else uproot."""
+    """PyROOT is optional: glacier-to-root uses it when it imports, else uproot."""
     try:
         import ROOT
         version = ROOT.gROOT.GetVersion()
     except Exception as exc:  # noqa: BLE001
-        warn(f"PyROOT not available ({exc.__class__.__name__}; optional): run_h5toROOT.py "
+        warn(f"PyROOT not available ({exc.__class__.__name__}; optional): glacier-to-root "
              "writes with uproot. For ROOT see README.md, 'With ROOT'")
         return
-    sys.path.insert(0, ROOT_EXPORT)
-    import hadrons_to_root as h2r
+    from pyglacier import root_out as h2r          # the ROOT writers (until 1.1.0 root_export/)
     if h2r.have_pyroot():
         ok(f"PyROOT {version} (from {os.path.dirname(os.path.dirname(ROOT.__file__))}): "
-           "run_h5toROOT.py writes with ROOT")
+           "glacier-to-root writes with ROOT")
     else:
         warn(f"PyROOT {version} imports but root_writers.h does not compile: "
-             "run_h5toROOT.py writes with uproot")
+             "glacier-to-root writes with uproot")
 
 
 def check_viz(render):

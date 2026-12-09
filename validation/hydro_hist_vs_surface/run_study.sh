@@ -42,7 +42,7 @@ for v in $VARIANTS; do
     echo "=== $(date '+%F %T') $v: hadrons"
     # shellcheck disable=SC2086
     OMP_NUM_THREADS=$(( $(nproc) / HADRONIZE_J > 0 ? $(nproc) / HADRONIZE_J : 1 )) \
-        "$PY" "$EX/prod_AuAu_0_10_jet/run_hadronize.py" "$OUT/$v" -j "$HADRONIZE_J" \
+        "$PY" "$EX/common/run_hadronize.py" "$OUT/$v" -j "$HADRONIZE_J" \
         $HADRONIZE_OPTS
 done
 

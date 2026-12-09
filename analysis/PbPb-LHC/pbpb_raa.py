@@ -6,9 +6,9 @@ Colorless's close-pair shift at the LHC (arXiv:2204.01163's 2+1D chain).  Model 
     python pbpb_raa.py --aa-glob 'AA/*_hadrons_jet_frag.h5' --pp-glob 'PP/*_hadrons_jet_frag.h5' --tag shift1 -j 16
         -> results/pbpb_raa_<tag>.json
 
-Inputs: jet_frag files of prod_AuAu_0_10_jet/run_prod_jet_single.py (Pb+Pb, hard partons |y| < 1 "any", applied
+Inputs: jet_frag files of prod_jet/run_prod_jet_single.py (Pb+Pb, hard partons |y| < 1 "any", applied
 in the jobs) and run_prod_vacuum.py (p+p, the same cut applied here through parton_y_lead / parton_y_sub), as
-produced or re-hadronized from their stored partons (prod_OO_isr/rehadronize_colorless.py, --n-frag N: every
+produced or re-hadronized from their stored partons (common/rehadronize_colorless.py, --n-frag N: every
 fragmentation is a sub-event, averaged into its event with weight 1/N as in ../AuAu-RHIC/auau_raa.py).  A file
 counts when it is finished (its job's .json, or the file says complete / holds events).
 One hard scattering per Pb+Pb event, so R_AA(pT) = sum_AA w dN/dpT / sum_pp w dN/dpT with w = sigma_window /

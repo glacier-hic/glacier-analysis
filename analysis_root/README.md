@@ -1,9 +1,9 @@
 # analysis_root — the hadrons of a campaign in ROOT
 
 C++ analysis of the ROOT files that
-js-contrib's [`prod_AuAu_0_10_jet/run_h5toROOT.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py) writes from a
+GLACIER's [`glacier-to-root`](https://github.com/glacier-hic/glacier/blob/main/python/pyglacier/h5_to_root.py) writes from a
 hadronized campaign (layout in
-[`prod_AuAu_0_10_jet/root_export/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md)).
+[`tools/root_export/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/root_export/README.md)).
 The Python analyses of the HDF5 files are in [`../analysis`](../analysis/README.md).
 
 > [!WARNING]
@@ -20,7 +20,7 @@ The Python analyses of the HDF5 files are in [`../analysis`](../analysis/README.
 | [`common/`](common/AnaCommon.h) | what the analyses' C++ map steps share (the mirror of `../analysis/jetcorr`): `AnaCommon.h` (binning, portable random choices, event weights, command line), `JetMap.h` (anti-k_T jets, ρA) | – |
 | [`zjet/`](zjet/README.md) | the Z+jet analyses' map steps in C++: the Z–hadron pools (CMS 2507.09307) and the jets with FastJet, ρA-subtracted in Pb+Pb, with embedding and random cones (CMS 1702.01060); the final stage is the Python of `../analysis/zjet`, and both map steps agree with their Python twins value for value | per production file `.root` |
 
-Everything here needs ROOT itself, **≥ 6.34** for the RNTuple files that `run_h5toROOT.py`
+Everything here needs ROOT itself, **≥ 6.34** for the RNTuple files that `glacier-to-root`
 writes by default (TTree files, `--format ttree`, read with any recent ROOT). Set up as in
 [`env/`, *With ROOT*](../env/README.md#with-root). With
 the conda ROOT, `conda activate` before compiling a macro: without it ACLiC doesn't find the
@@ -94,7 +94,7 @@ for (long e : r.select_events()) {         // hadronized events, flagged ones le
   there (`std::runtime_error`, `std::out_of_range`).
 - **Multi-GPU output** (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …, `tools/launch_2gpu.sh`): a
   directory is read without its subdirectories (2026-10-16), so `OUTBASE` itself has no
-  files. Convert all subdirectories into one directory, `run_h5toROOT.py OUTBASE/gpu0
+  files. Convert all subdirectories into one directory, `glacier-to-root OUTBASE/gpu0
   OUTBASE/gpu1 --out-dir OUT` (the campaign file goes there too), and read `OUT`; or pass
   the files as a `std::vector<std::string>` (without the campaign file, the cross sections
   then come from the files' windows tables). The reader sorts a directory by file name, the
@@ -157,7 +157,7 @@ event, not independent events. Average each event over its own samples: weigh a 
 Take errors per event, not per sample. For `--correlated` files, sample k of an event and
 sample k of its background are a pair, so `bkg_dep(e, k)` − `bkg(e, k)` cancels most of the
 background's fluctuations. More in the
-[ROOT export README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md), *Oversamples are not
+[ROOT export README](https://github.com/glacier-hic/glacier/blob/main/tools/root_export/README.md), *Oversamples are not
 independent events*.
 
 **Compiling.**
@@ -174,7 +174,7 @@ In PyROOT, `ROOT.gInterpreter.Declare('#include "/path/HadronFileReader.h"')` an
 `ROOT.hadrons_root.HadronFileReader(...)`. A filter has to be set from C++: cppyy can't
 pass a Python callable as the `Filter`.
 
-**Speed.** On `prod_AuAu_0_10_jet/out` (1 event, 500 oversamples, RNTuple), the whole jet
+**Speed.** On `prod_jet/out` (1 event, 500 oversamples, RNTuple), the whole jet
 event of every oversample takes 0.24 s, compiled with g++: 3.5 M hadrons read, 0.58 M of
 them charged at \|η\| < 1. Every sample is read from disk once per call. Keep the vector if it is
 needed twice.
@@ -187,7 +187,7 @@ events and the cross sections. With the campaign file, and with the campaign fil
 `sigma_mb`, `sigma_err_mb` and `weight_mb` equal the campaign file's and
 `pthat_bin_sigma`; for one file they are that file's own; another campaign's file is
 refused. `hadron_distributions.C` and `read_hadrons.C` give the same `xsec` histograms with
-the campaign file and without it. On `prod_AuAu_0_10_jet/out`, `read_hadrons.C` and
+the campaign file and without it. On `prod_jet/out`, `read_hadrons.C` and
 `hadron_distributions.C` fill the same pT histograms, bin for bin.
 
 ## 2. `read_hadrons.C`: the reader by example
@@ -214,7 +214,7 @@ whereas `hadron_distributions.C` adds `bkgdep` and `frag` in quadrature.
 **As a notebook: [`read_hadrons.ipynb`](read_hadrons.ipynb).** The same steps, one per cell
 (settings, reader, event loop, normalization, figures, output file), and three figures: the
 pT spectra, the wake's pT spectrum with the fragments, and Δφ. Its histograms equal the
-macro's, bin for bin (checked on `prod_AuAu_0_10_jet/out` and on a 67-file campaign, 1005
+macro's, bin for bin (checked on `prod_jet/out` and on a 67-file campaign, 1005
 events, every oversample). It runs interpreted; on that campaign the event loop takes 38 s,
 the ACLiC macro 34 s. `HADRON_DIR`, `HADRON_OUT` and `MAX_SAMPLES` in the environment
 override `dir`, `out` and `max_samples`.

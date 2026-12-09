@@ -24,7 +24,7 @@ def test_run_reports_in_job_order(tmp_path, monkeypatch, capsys):
             ("s_a", 102, 3, [sys.executable, "-c", script, "0.0", "0"])]
     monkeypatch.setattr(B, "OUT", tmp_path)
     monkeypatch.setattr(B, "job_list", lambda *a, **k: todo)
-    drv = tmp_path / "prod_OO_isr" / "run_prod_oo_isr.py"   # no production tree needed
+    drv = tmp_path / "prod_isr" / "run_prod_oo_isr.py"   # no production tree needed
     drv.parent.mkdir()
     monkeypatch.setattr(B, "DRIVER", drv)
     rc = B.run(["x"], 2, False, 3)

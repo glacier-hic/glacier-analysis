@@ -32,7 +32,7 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../analysis/js_example.sh"           # EX: js-contrib's example folder
-PROD="$EX/prod_AuAu_0_10_jet"
+PROD="$EX/prod_jet"
 CONFIG="$EX/config"
 SYSTEM=${SYSTEM:-auau}
 PY=${PY:-python}

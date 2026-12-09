@@ -26,7 +26,7 @@ import _paths  # noqa: E402,F401  (analysis/OO-RHIC's own paths)
 
 def __getattr__(name):
     """EXAMPLE: js-contrib's contribs/PyJetscape/example (js_contrib_paths), looked up when
-    used: the analyses live in js-analysis, the drivers and configs in js-contrib."""
+    used: the analyses live in glacier-analysis, the drivers and configs in js-contrib."""
     if name == "EXAMPLE":
         sys.path.insert(0, str(ROOT.parent))
         from js_contrib_paths import example_dir

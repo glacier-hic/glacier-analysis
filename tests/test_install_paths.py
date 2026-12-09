@@ -1,6 +1,6 @@
 """The analysis venv installs js-contrib's lists: env/setup_analysis_env.sh asks for PyJetscape's
 extras analysis, viz, gcs and pythia, so js-contrib's pyproject.toml must define them (the
-production image and the Mac wheel install the same extras).  js-analysis's own additions are
+production image and the Mac wheel install the same extras).  glacier-analysis's own additions are
 env/requirements_extra.txt."""
 
 import re

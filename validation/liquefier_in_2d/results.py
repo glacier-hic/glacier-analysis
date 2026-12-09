@@ -21,7 +21,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # glacier-analysis: js_contrib_paths
 from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
 EXAMPLE = str(example_dir())                    # js-contrib's examples: the drivers, config/
 sys.path.insert(0, str(pyjetscape_dir() / "python"))
