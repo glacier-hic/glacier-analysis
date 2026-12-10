@@ -34,6 +34,45 @@ python ../common/rehadronize_colorless.py FILE --out OUT/rehad_ecm2510/aa/shift1
 # without --ecm-hadronization (eCM 5020) into OUT/rehad/: the check of pbpb_shift_lhc.ipynb Section 7
 ```
 
+## The medium: SIMS parameters, our normalisation, not AA22's medium
+
+The bulk is the SIMS Grad MAP (2011.01430 Table II), fitted to Au+Au 200 GeV and Pb+Pb **2.76** TeV
+together: every parameter is shared between the systems except the TRENTo normalisation, N = 5.73 at
+0.2 TeV and 14.2 at 2.76 TeV. SIMS has no 5.02 TeV value, so N = 19.8 is our own fit (the scan above).
+Changed from `config/AuAu_SIMS_2d_AA22_v2.xml`: TRENTo sqrts 5020, cross-section 7.0 fm², N 19.8,
+grid ±20 fm, PythiaGun eCM 5020.
+
+AA22 (2204.01163) tuned its jets (Type 3, α<sub>s</sub> 0.3, Q<sub>sw</sub> 2 GeV) to 0–10 % Pb+Pb at 5.02 TeV, but in
+a different medium: at the LHC the Duke MAP (Bernhard, Moreland, Bass, Nature Phys. 15, 1113 (2019), their
+ref. [65]) with VISHNU and UrQMD; at RHIC a hand-tuned one. So this folder tests AA22's jets in the
+SIMS medium, not a reproduction of AA22's curves.
+
+| | Duke MAP (Pb+Pb 2.76 + 5.02 TeV) | SIMS Grad MAP (Au+Au 0.2 + Pb+Pb 2.76 TeV) | this run |
+|---|---|---|---|
+| N at 2.76 TeV | 13.94 | 14.2 | |
+| N at 5.02 TeV | **18.38** | — | **19.8** (our scan) |
+| N at 0.2 TeV | — | 5.73 | |
+| p | 0.007 | 0.063 | SIMS |
+| σ<sub>fluct</sub> (k = 1/σ²) | 0.918 (k 1.19) | 1.05 (k 0.907) | SIMS |
+| w | 0.956 fm | 1.12 fm | SIMS |
+| d<sub>min</sub> | 1.27 fm | 1.437 fm (d³ 2.97 fm³) | SIMS |
+| free streaming | 1.16 fm/c | 1.46 fm/c | SIMS |
+| T<sub>sw</sub> | 151 MeV | 136 MeV | SIMS |
+| hydro, afterburner | OSU 2+1D (VISHNew), UrQMD | MUSIC 2+1D, SMASH | MUSIC 2+1D, none |
+
+Duke's values: Bernhard's thesis (1804.06469) Table 5.9, the MAP of its Sec. 5.3, which uses only
+dN<sub>ch</sub>/dη at 5.02 TeV; its N at 5.02 TeV is 30 % above 2.76 TeV for a 20 % rise in multiplicity. A
+normalisation belongs to its whole chain (p, w, k, free streaming, viscous heating, T<sub>sw</sub>, hydro,
+afterburner), so 18.38 is not a drop-in for the SIMS parameters. As a cross-check: the two fits agree
+at 2.76 TeV (13.94 against 14.2), and SIMS's 14.2 × Duke's 18.38/13.94 gives ~18.7 at 5.02 TeV; our
+19.8 is 6 % above that (no afterburner, and our EoS and free-streaming hand-off are not
+the SIMS chain's). 18.38 in our chain would give dN<sub>ch</sub>/dη ~6 % low
+(∝ N<sup>0.85</sup>, ~1660 against ALICE's 1765).
+
+**Option, not done:** an XML with the Duke MAP medium at 5.02 TeV (N 18.38, the table's Duke column,
+Duke's η/s and ζ/s), to run AA22's jets in AA22's LHC medium. It would still be MUSIC without UrQMD,
+so it needs its own dN<sub>ch</sub>/dη check (a 60 + 60 event scan as above) before the R<sub>AA</sub> run.
+
 ## Running the analysis
 
 ```bash
