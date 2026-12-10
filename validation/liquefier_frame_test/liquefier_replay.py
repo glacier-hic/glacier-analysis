@@ -31,7 +31,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # glacier-analysis: js_contrib_paths
 from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
 EOS_NPZ = str(tutorials_dir() / "pyjetscape" / "_common" / "eos_hotqcd_91.npz")
 SHOW = (1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 8.0)

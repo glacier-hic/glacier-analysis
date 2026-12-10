@@ -504,7 +504,7 @@ md(r"""
 - R_AA = Σ_AA w dN/dp_T / Σ_pp w dN/dp_T, w = σ_window / N_window, one hard scattering per event; errors from the
   summed squared weights, the events that share a reused hydro event as one group (`../AuAu-RHIC/auau_raa.py`);
   10 fragmentations per event averaged into the event. n_eff = (Σw)²/Σw² per bin (open markers below 20).
-- The Pb+Pb hadrons are the jobs' stored partons re-hadronized with `prod_OO_isr/rehadronize_colorless.py --n-frag 10
+- The Pb+Pb hadrons are the jobs' stored partons re-hadronized with `common/rehadronize_colorless.py --n-frag 10
   --ecm-hadronization 2510` (the jobs themselves hadronized once, at the drivers' default eCM 5020; the two agree,
   `pbpb_shift_lhc.ipynb` Section 7). The Au+Au campaign: `eCMforHadronization` 200 (the drivers' default there);
   JETSCAPE's published Au+Au XML is not in the paper's config folder, so its value is not known.

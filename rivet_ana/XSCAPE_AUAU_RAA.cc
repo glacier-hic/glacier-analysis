@@ -20,11 +20,11 @@
 //   fjet_R04   full jets R = 0.4 (visible particles), |eta_jet| < 0.5 (2204.01163 Fig. 15)
 // Histograms are cross sections per bin [pb] (not divided by the bin width), as auau_raa.py's.
 //
-// Convert the hard event only (hadrons_to_hepmc3.py --no-bulk, or files without bulk): these
+// Convert the hard event only (glacier-to-hepmc3 --no-bulk, or files without bulk): these
 // observables, like the validation's, have no background subtraction other than the holes.
 //
 // DECAY HISTORY: at present only HepMC3 files made from the hadron files with
-// example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py (pyglacier.hepmc3_out) carry the full decay
+// glacier-to-hepmc3 (pyglacier.hepmc3_out) carry the full decay
 // history; the HepMC3 writers of the C++ X-SCAPE / JETSCAPE framework do not yet.  This
 // analysis uses final particles only.  Model results, not vetted.
 #include "Rivet/Analysis.hh"

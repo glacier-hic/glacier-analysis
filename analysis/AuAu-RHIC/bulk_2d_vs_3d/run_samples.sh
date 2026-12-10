@@ -39,7 +39,7 @@ build=(); [ -n "$BUILD" ] && build=(--build "$BUILD")
 mkdir -p "$OUT/b2d"
 
 echo "2D: $N2D hydro events in $J2D jobs -> $OUT/b2d"
-cd "$EX/prod_AuAu_0_10_jet"
+cd "$EX/prod_jet"
 t0=$(date +%s)
 for k in $(seq 0 $((J2D - 1))); do
   [ -f "$OUT/b2d/bulk_seed$((960001 + k)).json" ] && continue

@@ -1,7 +1,7 @@
 // analysis_root/zjet/zqa.cxx
 //
 // The QA map step in C++ (the twin of analysis/zjet/qa.py map): per production
-// file, from run_h5toROOT.py's ROOT files, <out>/<stem>_qa.root with
+// file, from glacier-to-root's ROOT files, <out>/<stem>_qa.root with
 //
 //   qa_events   per event with a Z: event, file, bg, pthat_bin, n_coll, w_s (window cross
 //               section / the window's events in the directory), n_samples, the Z and its

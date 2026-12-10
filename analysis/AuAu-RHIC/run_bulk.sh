@@ -18,7 +18,7 @@
 #   --first-seed S    seed of the first job (default 950001; job k has seed S + k)
 #   --eta-max X       keep only hadrons with |eta| < X in the file (default: all)
 #   --dry-run         print the command
-#   -- ARGS...        passed on to the driver (prod_AuAu_0_10_jet/run_prod_jet_single.py --bulk-only)
+#   -- ARGS...        passed on to the driver (prod_jet/run_prod_jet_single.py --bulk-only)
 # Finished jobs are skipped: the same command resumes.  Model results, not vetted.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -56,9 +56,9 @@ fi
 args=(--bulk-only --bulk-oversample "$OVER" --user-xml "$EX/config/AuAu_JS_tune_AA22_3d.xml" --seed-registry none)
 [ -n "$XB" ] && args+=(--build "$XB")
 [ -n "$ETA" ] && args+=(--bulk-eta-max "$ETA")
-cmd=(../prod_AuAu_0_10/run_jobs.sh -j "$J" $MPS --stagger 10 "$NJOBS" "$PER" "$SEED0" "$DIR"
+cmd=(../prod_hydro/run_jobs.sh -j "$J" $MPS --stagger 10 "$NJOBS" "$PER" "$SEED0" "$DIR"
      "${args[@]}" ${extra[@]+"${extra[@]}"})
-cd "$EX/prod_AuAu_0_10_jet"
+cd "$EX/prod_jet"
 export PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=bulk_seed OMP_NUM_THREADS=${OMP_NUM_THREADS:-3}
 echo "+ ${cmd[*]}"
 [ $DRY = 1 ] && exit 0

@@ -288,11 +288,11 @@ map step's `--emb-samples N` the "no wake" steps use the first N oversamples of 
 **B1. Convert to ROOT** (once, shared with ANA_Zhadron §B1):
 
 ```bash
-P=$EX/prod_AuAu_0_10_jet
-python $P/run_h5toROOT.py $DATA/gpu0 $DATA/gpu1 -j 8 --out-dir $ANA/root/pbpb \
+U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())')   # GLACIER's tools/
+glacier-to-root $DATA/gpu0 $DATA/gpu1 -j 8 --out-dir $ANA/root/pbpb \
     --campaign-file $ANA/root/pbpb/zjet_c00_campaign.root
-python $P/run_h5toROOT.py $PP --out-dir $ANA/root/pp --campaign-file $ANA/root/pp/zjet_pp_campaign.root
-python $P/root_export/check_h5_vs_root.py "$DATA/gpu*/*_hadrons_jet_frag.h5" $ANA/root/pbpb \
+glacier-to-root $PP --out-dir $ANA/root/pp --campaign-file $ANA/root/pp/zjet_pp_campaign.root
+python $U/root_export/check_h5_vs_root.py "$DATA/gpu*/*_hadrons_jet_frag.h5" $ANA/root/pbpb \
     --campaign $ANA/root/pbpb/zjet_c00_campaign.root | tail -1     # "0 difference(s)"
 ```
 

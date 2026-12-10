@@ -1,7 +1,7 @@
 # A conda env with everything, ROOT included: the conda counterpart of setup_analysis_env.sh.
 #
-#     conda env create -f env/environment.yml      # from the js-analysis root
-#     conda activate js_analysis
+#     conda env create -f env/environment.yml      # from the glacier-analysis root
+#     conda activate glacier_analysis
 #     python env/check_env.py /path/to/out
 #
 # conda-forge only. The packages are those of PyJetscape's extras analysis, viz and pelican
@@ -14,12 +14,12 @@
 # "Remote files").
 #
 # Not tested yet (2026-09-29). The tested ways to ROOT are in README.md, "With ROOT".
-name: js_analysis
+name: glacier_analysis
 channels:
   - conda-forge
 dependencies:
   - python=3.12
-  - root>=6.34           # PyROOT for run_h5toROOT.py; the root prompt, hadron_distributions.C
+  - root>=6.34           # PyROOT for glacier-to-root; the root prompt, hadron_distributions.C
   - pip
   # HDF5 files
   - numpy>=1.25
@@ -52,7 +52,7 @@ dependencies:
   - aiowebdav2<1         # pelicanfs 1.5's listing and info fail with 1.0 (2026-11-02)
   # decays when reading base-level files, and HepMC3 files
   - pythia8              # Pythia's Python module (the readers' decayer without the compiled core)
-  - pyhepmc              # hadrons_to_hepmc3.py
+  - pyhepmc              # glacier-to-hepmc3
   - pip:
       - fastjet>=3.4     # scikit-hep's, with the FastJet library in the wheel
       # PyJetscape: pip install --no-deps -e <js-contrib>/contribs/PyJetscape (see the top)

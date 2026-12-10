@@ -6,7 +6,7 @@
 > outputs. See the [note on the analyses](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_analysis.md).
 
 The map steps of the two Z+jet analyses in C++, on the ROOT files of
-[`run_h5toROOT.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py):
+[`glacier-to-root`](https://github.com/glacier-hic/glacier/blob/main/python/pyglacier/h5_to_root.py):
 
 - **Z–hadron** (CMS 2507.09307): `zhadron_pools` writes, per production file, the pool of
   [`zjet_mixing.file_pool`](../../analysis/zjet/zjet_mixing.py) (per Z its same-event yield in the Z
@@ -53,10 +53,10 @@ cd analysis_root/zjet && make
 #   The wheel's fastjet-config has its build paths, so the Makefile sets the flags itself.
 #   Checked 2026-10-18 on one c00 file, --samples 2: check_cxx.py jets, 0 differences.
 # 1. HDF5 -> ROOT (vacuum files: jet_frag only, found by themselves)
-P=$JS_EXAMPLE/prod_AuAu_0_10_jet; D=../../analysis/runs/zjet_test/data
-python $P/run_h5toROOT.py $D/pbpb_campaign -j 4 --out-dir $D/root/pbpb_campaign \
+U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())'); D=../../analysis/runs/zjet_test/data
+glacier-to-root $D/pbpb_campaign -j 4 --out-dir $D/root/pbpb_campaign \
     --campaign-file $D/root/pbpb_campaign/pbpb_campaign.root
-python $P/root_export/check_h5_vs_root.py $D/pbpb_campaign $D/root/pbpb_campaign \
+python $U/root_export/check_h5_vs_root.py $D/pbpb_campaign $D/root/pbpb_campaign \
     --campaign $D/root/pbpb_campaign/pbpb_campaign.root      # every hadron, column, sigma
 # 2. the map steps (--files i:j for one slice of the files; the weights read all of them)
 ./zhadron_pools $D/root/pbpb_campaign $D/mix_cxx/pbpb [--seed 1] [--eta-max 2.4]

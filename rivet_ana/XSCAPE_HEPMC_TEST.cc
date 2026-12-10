@@ -1,6 +1,6 @@
 // rivet_ana/XSCAPE_HEPMC_TEST.cc
 //
-// A minimal end-user Rivet analysis of X-SCAPE HepMC3 files (hadrons_to_hepmc3.py, or
+// A minimal end-user Rivet analysis of X-SCAPE HepMC3 files (glacier-to-hepmc3, or
 // X-SCAPE's HepMC3 writers): charged hadrons and anti-kT R = 0.4 jets at |eta| < 1, the
 // heavy-ion record (impact parameter, N_coll, centrality, the event attribute js_npart),
 // and the particles per status (1 final, 2 decayed, 3 hole partons, 4 beams, 120 / 121 hole
@@ -8,7 +8,7 @@
 // are counted here but not subtracted.  An example, not a vetted analysis.
 //
 // DECAY HISTORY: at present only HepMC3 files made from the hadron files with
-// example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py (pyglacier.hepmc3_out) carry the full decay
+// glacier-to-hepmc3 (pyglacier.hepmc3_out) carry the full decay
 // history: every decayed hadron (status 2 / 121) with its decay vertex and daughters, the
 // decays done when reading (--decay-to, default standard: stable at c*tau > 10 mm).  The
 // HepMC3 writers of the C++ X-SCAPE / JETSCAPE framework (JetScapeWriterHepMC, also in a

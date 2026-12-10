@@ -50,14 +50,14 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . "$HERE/../js_example.sh"                         # EX: js-contrib's example folder
-PROD=$EX/prod_AuAu_0_10_jet
+PROD=$EX/prod_jet
 # the validated Au+Au tune of run 1 (analysis/AuAu-RHIC): MUSIC's grid +-13 fm; its <Liquefier> and
 # MUSIC_2 blocks are the two-leg chain's.  <Eloss><tStart> is not in it: 0.6 fm/c from the main XML
 # (<tStartFromHydro> 0), checked in every job XML by `check`.
 BASE_XML=$EX/config/AuAu_JS_tune_AA22_3d.xml
 EXPECT_TSTART=${EXPECT_TSTART:-0.6}
 EXPECT_GRID=${EXPECT_GRID:-13}
-MAKE_XML=$HERE/../zjet/wake_scan/make_xml.py       # js-analysis's own (analysis/ left js-contrib at the split)
+MAKE_XML=$HERE/../zjet/wake_scan/make_xml.py       # glacier-analysis's own (analysis/ left js-contrib at the split)
 
 OUT=${OUT:-/data/liquefier_scan}
 SEED0=${SEED0:-81001}

@@ -62,7 +62,7 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # js-analysis: js_contrib_paths
+sys.path.insert(0, os.path.join(HERE, "..", "..", "analysis"))   # glacier-analysis: js_contrib_paths
 from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa: E402,F401
 PYJETSCAPE = str(pyjetscape_dir())               # js-contrib's PyJetscape (GLACIER: python/)
 sys.path.insert(0, os.path.join(PYJETSCAPE, "python"))

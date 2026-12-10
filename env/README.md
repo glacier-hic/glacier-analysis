@@ -21,8 +21,8 @@ environment: [below](#with-an-x-scape-source-build-conda).
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git
 cd glacier-analysis
-env/setup_analysis_env.sh           # venv in ~/.venvs/js_analysis (glacier cloned into it)
-source ~/.venvs/js_analysis/bin/activate
+env/setup_analysis_env.sh           # venv in ~/.venvs/glacier_analysis (glacier cloned into it)
+source ~/.venvs/glacier_analysis/bin/activate
 python env/check_env.py /path/to/out  # opens every file in a production directory
 ```
 
@@ -35,7 +35,7 @@ tested on an M3 Max, 2026-10-29).
 | file | purpose |
 |---|---|
 | `setup_analysis_env.sh` | makes or updates the venv, gets MUSIC's EoS tables (EOS 9 and 91), runs `check_env.py` |
-| PyJetscape's extras (js-contrib's glacier's `python/pyproject.toml`) | the package lists, one place for the venv, the production image and the Mac wheel: `analysis` (HDF5 readers, uproot, the analysis notebooks with fastjet, vector, particle, hist and mplhep, Jupyter, pelicanfs for the OSDF), `viz` (pyvista with vtk, imageio, imageio-ffmpeg for `contribs/Visualization`; installed by default, `--no-viz` skips it), `gcs` and `pythia` (below) |
+| pyglacier's extras (glacier's `python/pyproject.toml`) | the package lists, one place for the venv, the production image and the Mac wheel: `analysis` (HDF5 readers, uproot, the analysis notebooks with fastjet, vector, particle, hist and mplhep, Jupyter, pelicanfs for the OSDF), `viz` (pyvista with vtk, imageio, imageio-ffmpeg for `contribs/Visualization`; installed by default, `--no-viz` skips it), `gcs` and `pythia` (below) |
 | `requirements_extra.txt` | glacier-analysis's own additions, what an analysis needs beyond those lists |
 | the `pythia` extra | Pythia 8 as the PyPI wheel `pythia8mc` (8.312, the image's version), for quick Pythia studies, the Pythia 8 references of `analysis/AuAu-RHIC` (`refs/pythia_ref.py`) and the string diagnostics of `analysis/OO-RHIC` on branch `oo_rhic_run`; installed by default as a separate, wheels-only step that never stops the setup: skipped with a note where there is no wheel (wheels: Linux x86_64 Python 3.9–3.13, Apple-silicon macOS ≥ 13 Python 3.9–3.12) and where a `pythia8` Python module already exists (a JETSCAPE or X-SCAPE build with Pythia's Python interface); `--no-pythia` skips it. Not for the production image, whose own Pythia shares the prefix. The Mac wheel (xscape-macos) bundles the C++ Pythia only (8.310 in version 1.5, with its own xmldoc inside the `xscape` package) and has no Python module: the wheel installs beside it, but `import jetscape` sets `PYTHIA8DATA` to the bundled xmldoc, so a `pythia8mc` Pythia in the same process needs its own xmldoc path |
 | the `gcs` extra | optional: Google Cloud Storage (gcsfs, google-cloud-storage), see [Remote files](#remote-files-google-cloud-storage-and-pelicanosdf) |
@@ -118,9 +118,9 @@ analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
 | | files it reads |
 |---|---|
 | `pyglacier.hadrons_h5` (`HadronFileReader`, `HadronFile`), `pyglacier.particlize_h5`, `pyglacier.showers` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, `<stem>.h5` |
-| [`run_h5toROOT.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
+| [`glacier-to-root`](https://github.com/glacier-hic/glacier/blob/main/python/pyglacier/h5_to_root.py): hadron files → RNTuple or TTree, written with uproot, or with ROOT if PyROOT imports ([With ROOT](#with-root)) | the hadron files |
 | the ROOT files, read with uproot (`uproot.open(...)["bulk_jet"].arrays()`) | `*_hadrons.root`, `campaign_*.root` |
-| [`jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file and its hadron files |
+| [`jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/examples/analysis/jet_wake.ipynb) | a pair file and its hadron files |
 | [`PyJetscape/example/analysis`](../analysis/README.md): `jet_edep_balance_check.py`, `wake_observables.py`, `wake_hadrons.py`, their notebooks, `tutorials/hadron_distributions.ipynb`, `tutorials/jet_fastjet*.ipynb` | a production directory |
 | [`Visualization`](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/Visualization/README.md): `hydro_jet_particles_pyvista.py`, `wake_pyvista.py` (`--movie`, `--vtk-dir`) | a pair file (+ its hadron files) |
 
@@ -170,13 +170,13 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 
 | option | |
 |---|---|
-| `VENV_DIR` | where the venv goes (default `~/.venvs/js_analysis`). An existing venv is updated. |
-| `--python PY` | the interpreter for the venv (default `python3`; ≥ 3.10) |
+| `VENV_DIR` | where the venv goes (default `~/.venvs/glacier_analysis`). An existing venv is updated. Until GLACIER 1.1.0 the default was `~/.venvs/js_analysis`: without `VENV_DIR`, an existing `~/.venvs/js_analysis` is updated (with a note) as long as there is no `~/.venvs/glacier_analysis`, so no second venv of ~1.6 GB is made. |
+| `--python PY` | the interpreter for the venv (default `python3`; ≥ 3.10). In an active conda env `python3` is the env's, and the venv breaks when that env goes: run `conda deactivate` first, or pass `--python /usr/bin/python3` (the script notes it) |
 | `--uv` | make the venv and install with [uv](https://docs.astral.sh/uv/), much faster |
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env with ROOT ([With ROOT](#with-root)). On an existing venv, it switches this on. |
 | `--no-viz` | skip the `viz` extra (pyvista/vtk/ffmpeg: ~0.6 GB of the ~1.6 GB) |
 | `--no-pythia` | skip the `pythia` extra (Pythia 8, `pythia8mc`) |
-| `--with-fasthydro` | also install [FastHydro](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_AuAu_0_10_jet` files**; the visualization falls back to `pyglacier.showers` without it. The FastHydro solver also needs `pip install torch`. |
+| `--with-fasthydro` | also install [FastHydro](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FastHydro/README.md) (`jetscape-fasthydro`), for FastHydro's own files and readers (`fast_data`, `fasthydro.browse`). **Not needed for the `prod_jet` files**; the visualization falls back to `pyglacier.showers` without it. The FastHydro solver also needs `pip install torch`. |
 | `--with-gcs` | also install the Google Cloud Storage interfaces, the `gcs` extra: gcsfs (`gs://` URLs for fsspec, h5py and uproot) and Google's `google-cloud-storage` client |
 | `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs for fsspec, h5py and uproot) is in the analysis list since 2026-11 |
 | `--eos-table PATH` | copy MUSIC's hotQCD tables from `PATH` (an `EOS/hotQCD` directory of a MUSIC or X-SCAPE build, or one of its `.dat` files) instead of downloading them; a table not found there is downloaded |
@@ -190,8 +190,8 @@ PyJetscape is installed editable (`pip install -e contribs/PyJetscape --no-deps`
 
 ## With ROOT
 
-ROOT isn't needed: `run_h5toROOT.py` falls back to uproot, and the ntuples it writes hold
-the same hadrons. With PyROOT, `run_h5toROOT.py` writes with ROOT by default
+ROOT isn't needed: `glacier-to-root` falls back to uproot, and the ntuples it writes hold
+the same hadrons. With PyROOT, `glacier-to-root` writes with ROOT by default
 (`--writer auto`), which is needed for `--bits-p`/`--bits-x`. With ROOT itself, you also
 get the `root` prompt, the browser and the macros of `analysis_root`. A venv only
 sees ROOT when it is made **from the Python that ROOT was built for**, with
@@ -210,22 +210,21 @@ bash "Miniforge3-$(uname)-$(uname -m).sh" -b -p ~/miniforge3      # -b: doesn't 
 source ~/miniforge3/bin/activate                                   # conda in this shell
 #    (`conda init` makes this permanent; it edits your shell's startup file)
 
-# 2. an env with ROOT (ROOT >= 6.34 reads the RNTuple files run_h5toROOT.py writes)
+# 2. an env with ROOT (ROOT >= 6.34 reads the RNTuple files glacier-to-root writes)
 conda create -n root -c conda-forge "root>=6.34"
 conda activate root
 
 # 3. the venv, from this env's Python (python3 is now the env's)
 cd glacier-analysis
-env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
+env/setup_analysis_env.sh ~/.venvs/glacier_analysis_root --system-site-packages
 ```
 
 `check_env.py`, which the script runs at the end, then prints `ok PyROOT 6.xx ... writes
 with ROOT`. Afterwards:
 
 ```bash
-source ~/.venvs/js_analysis_root/bin/activate      # PyROOT works from the venv alone
-EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's example/
-python $EX/prod_AuAu_0_10_jet/run_h5toROOT.py /path/to/out -j 4
+source ~/.venvs/glacier_analysis_root/bin/activate      # PyROOT works from the venv alone
+glacier-to-root /path/to/out -j 4                  # a command of the venv (pyglacier.h5_to_root)
 
 conda activate root                                # the root prompt and compiled macros
 root -l -b -q 'analysis_root/hadron_distributions.C+("/path/to/out")'   # in the glacier-analysis clone
@@ -250,7 +249,7 @@ Tested on the GB10 (Linux aarch64) with an existing Miniconda env holding conda-
 ROOT 6.36.06 and Python 3.14. The Miniforge installation in step 1 was not repeated here.
 - The script made the venv in 22 s with a warm pip cache (1.2 GB). pip kept conda's numpy.
 - `check_env.py --check` passed, including off-screen rendering.
-- `run_h5toROOT.py` wrote with ROOT, from the venv with no conda env active. The ntuples are
+- `glacier-to-root` wrote with ROOT, from the venv with no conda env active. The ntuples are
   identical to those uproot writes.
 - `hadron_distributions.C+` ran on them in the activated env.
 - Re-running on an isolated venv with `--system-site-packages` switched it over.
@@ -259,8 +258,8 @@ ROOT 6.36.06 and Python 3.14. The Miniforge installation in step 1 was not repea
 
 ```bash
 cd glacier-analysis
-conda env create -f env/environment.yml    # env "js_analysis"
-conda activate js_analysis
+conda env create -f env/environment.yml    # env "glacier_analysis"
+conda activate glacier_analysis
 python env/check_env.py /path/to/out
 ```
 
@@ -274,7 +273,7 @@ for t in binary SMASH_binary; do                         # EOS 9 and EOS 91
     https://api.bitbucket.org/2.0/repositories/wayne_state_nuclear_theory/hotqcd/src/main/hrg_hotqcd_eos_$t.dat
 done
 conda env config vars set MUSIC_EOS_TABLE="$CONDA_PREFIX/share/music_eos/hotQCD/hrg_hotqcd_eos_binary.dat"
-conda activate js_analysis                               # again, to pick up the variable
+conda activate glacier_analysis                               # again, to pick up the variable
 ```
 
 **`environment.yml` has not been tested yet**; A is the tested way. Its package list
@@ -303,7 +302,7 @@ network:
 ```python
 import fsspec, h5py, hdf5plugin, uproot
 
-# ROOT files of run_h5toROOT.py
+# ROOT files of glacier-to-root
 events = uproot.open("gs://BUCKET/campaign/AuAu_0_10_jet_c1_0001_hadrons.root")["events"]
 bulk = uproot.open("osdf:///NAMESPACE/campaign/AuAu_0_10_jet_c1_0001_hadrons.root")["bulk_jet"]
 
@@ -313,7 +312,7 @@ with fsspec.open("gs://BUCKET/campaign/AuAu_0_10_jet_c1_0001.h5", "rb") as fo, \
     e_last = f["arr"][0, 0, :, :, :, -1]
 ```
 
-**Whole campaigns, for the repo's tools.** `HadronFileReader`, `run_h5toROOT.py`, the
+**Whole campaigns, for the repo's tools.** `HadronFileReader`, `glacier-to-root`, the
 `analysis/` scripts and the Visualization scripts take local paths. Copy the files first,
 optionally only what the analysis reads:
 
@@ -375,15 +374,16 @@ Without the table, the visualization uses a conformal EoS and prints a warning,
 ## Jupyter
 
 ```bash
-source ~/.venvs/js_analysis/bin/activate
-cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
-jupyter notebook jet_wake.ipynb                    # js-contrib's notebook, in the venv's clone
+source ~/.venvs/glacier_analysis/bin/activate
+cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/analysis"
+jupyter notebook jet_wake.ipynb                    # GLACIER's examples/analysis, in the venv's clone
 ```
 
 The notebooks name the kernel they were saved with (`js_fno`, `fno_env_mlx`, …). If Jupyter
 asks, choose `Python 3 (ipykernel)`: started from the activated venv, that is the venv. If you
 use a Jupyter elsewhere (VS Code, JupyterLab of another env), register the venv with
-`--kernel js_analysis` and choose that. The notebooks read `out/` by default. Point them
+`--kernel glacier_analysis` and choose that. `jet_wake.ipynb` reads
+`../../production/prod_jet/out/` by default, the analysis notebooks `out/`. Point them
 elsewhere with `WAKE_H5=/path/to/<stem>.h5` (`jet_wake.ipynb`) or `HADRON_DIR=/path/to/out`
 (`analysis/*.ipynb`).
 
@@ -401,7 +401,7 @@ second was made with `--uv --no-viz --with-fasthydro --kernel`. Everything was t
 again on the updated venvs.
 - `setup_analysis_env.sh --check` on the seed-1 `out/` made a 1.6 GB venv. The `--uv` install took 10 s from
   a warm uv cache.
-- `run_h5toROOT.py` converted the seed-1 production.
+- `glacier-to-root` converted the seed-1 production.
 - `jet_wake.ipynb`, `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet.ipynb` and
   `jet_fastjet_awkward.ipynb` ran through with `jupyter nbconvert --execute`.
 - `analysis/jet_edep_balance_check.py` and `wake_observables.py` ran.

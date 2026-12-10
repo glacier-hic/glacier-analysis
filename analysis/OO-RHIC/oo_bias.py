@@ -12,7 +12,7 @@ and the analyses of the earlier phases are on branch oo_rhic_run (analysis/OO-RH
     python oo_bias.py run phys3 --eloss matter+lbt --out /data/OO-RHIC_phys_lbt   # EXPERIMENTAL energy loss
 
 Samples (O+O 200 GeV, config/OO_MCGlauber_MUSIC_isr_rhictune.xml, b in [0, 10] fm as 3dMCGlauber samples
-it; p+p config/pp200_isr_rhictune.xml, b < 3 fm; prod_OO_isr/run_prod_oo_isr.py with MUSIC and iSS in the
+it; p+p config/pp200_isr_rhictune.xml, b < 3 fm; prod_isr/run_prod_oo_isr.py with MUSIC and iSS in the
 job: --bulk-hadrons 1 (one sample per event), all hadrons with |eta| < 5.2 stored, the final partons and
 iColored's Pythia input stored for the holes):
   phys_mb       minimum bias: --no-subtraction --hard-pair-string-veto 0, only the bulk hadrons counted
@@ -53,7 +53,7 @@ import hstat as H  # noqa: E402,F401  (oo_bias_jets.py and oo_analysis_rhic.py u
 sys.path.insert(0, str(HERE.parent))            # analysis: js_contrib_paths
 from js_contrib_paths import example_dir  # noqa: E402
 EXAMPLE = example_dir()                         # js-contrib's contribs/PyJetscape/example
-DRIVER = EXAMPLE / "prod_OO_isr" / "run_prod_oo_isr.py"
+DRIVER = EXAMPLE / "prod_isr" / "run_prod_oo_isr.py"
 OUT = Path(os.environ.get("OO_RHIC_OO_PROD", Path.home() / "prod" / "OO-RHIC_OO")) / "bias"
 OO_XML = EXAMPLE / "config" / "OO_MCGlauber_MUSIC_isr_rhictune.xml"
 PP_XML = EXAMPLE / "config" / "pp200_isr_rhictune.xml"
@@ -65,7 +65,7 @@ SEED_BASE = {}
 XML_OF = {}
 #: minimum-bias stand-in (no subtraction, veto off, bulk hadrons only)
 MB_OPTS = ["--no-subtraction", "--hard-pair-string-veto", "0"]
-STORE = ["--store-partons", "--store-hadronization-input"]      # the holes rule (prod_OO_isr/README.md)
+STORE = ["--store-partons", "--store-hadronization-input"]      # the holes rule (prod_isr/README.md)
 PP_REF = ["--b-max", "3"]
 EPD, MBD = (2.1, 5.1), (3.51, 4.61)
 STAR_CLASSES = [(0, 10), (10, 20), (20, 40), (40, 60), (60, 80), (80, 100)]

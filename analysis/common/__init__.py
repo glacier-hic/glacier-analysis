@@ -49,7 +49,7 @@ if not _NEW:
         _where = Path(_js.__file__).parent
     except ImportError:
         _where = "nowhere (not importable)"
-    raise SystemExit("js-analysis needs GLACIER's pyglacier (hadrons_h5.read_units, kinematics, "
+    raise SystemExit("glacier-analysis needs GLACIER's pyglacier (hadrons_h5.read_units, kinematics, "
                      f"jets, stitching); the pyglacier found is {_where}.  Point $JS_EXAMPLE or "
                      "env/use_tree.sh at a glacier checkout, or install pyglacier "
                      "(env/setup_analysis_env.sh).  For js-contrib v1.9 (the package jetscape) "

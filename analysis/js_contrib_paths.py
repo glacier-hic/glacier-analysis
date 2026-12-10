@@ -1,4 +1,4 @@
-"""Where GLACIER's production pieces are, seen from js-analysis.
+"""Where GLACIER's production pieces are, seen from glacier-analysis.
 
 The analyses read production files; a few also make them, with GLACIER's drivers, configs and
 tools: a glacier checkout's ``production/`` (or the copy ``glacier-examples`` makes, or the

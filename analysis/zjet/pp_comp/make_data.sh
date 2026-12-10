@@ -45,7 +45,7 @@ prod() {
   mkdir -p "$LOGS"
   for s in $SAMPLES; do
     echo "prod $s: $EVENTS events, seed $SEED, $NFRAG fragmentations -> $DATA/$s"
-    python "$EX/prod_AuAu_0_10_jet/run_prod_vacuum.py" --events "$EVENTS" --seed "$SEED" \
+    python "$EX/prod_jet/run_prod_vacuum.py" --events "$EVENTS" --seed "$SEED" \
       --campaign "$(name_of $s)" --user-xml "$(xml_of $s)" --pthat-bins "$WINDOWS" \
       --lepton-ptmin 20 --lepton-etamax 2.5 --n-frag "$NFRAG" --eta-max 2.6 --no-x \
       --hadron-keep-bits-p 12 --outdir "$DATA/$s" > "$LOGS/prod_$s.log" 2>&1 &

@@ -1,4 +1,4 @@
-"""js-analysis tests: the analysis folders on sys.path, and js-contrib's jetscape package and test
+"""glacier-analysis tests: the analysis folders on sys.path, and js-contrib's jetscape package and test
 helpers (extras_campaign.py, test_particlize_h5.py, which make small synthetic production
 files) from the js-contrib that analysis/js_contrib_paths.py finds: $JS_EXAMPLE's, else the
 installed jetscape's.  With an installed package that has no tests (the pyglacier wheel),

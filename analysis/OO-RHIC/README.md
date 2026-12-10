@@ -10,7 +10,7 @@ chain is in [`../AuAu-RHIC/`](../AuAu-RHIC/README.md).
 
 ## Running it
 
-The chain: `prod_OO_isr/run_prod_oo_isr.py` (3dMCGlauber with the RHIC bulk tune, PythiaIsrGun +
+The chain: `prod_isr/run_prod_oo_isr.py` (3dMCGlauber with the RHIC bulk tune, PythiaIsrGun +
 iMATTER, the strings from what the hard scattering left, MUSIC, the final-state shower, iColored
 hadronization, iSS in the job) with the tune XMLs below. `oo_bias.py` defines the samples, one
 sub-sample per p̂<sub>T</sub> window, and runs them:
@@ -38,12 +38,12 @@ jupyter nbconvert --to notebook --execute oo_analysis_rhic.ipynb --output-dir re
 
 Every physics run stores the final partons and iColored's Pythia input (`--store-partons
 --store-hadronization-input`), so the medium's holes and their colour partners can be subtracted
-(`prod_OO_isr/README.md`, "Holes and partners"). The same command resumes (finished jobs are skipped).
+(`prod_isr/README.md`, "Holes and partners"). The same command resumes (finished jobs are skipped).
 
 ### The energy loss: Matter alone by default, Matter + LBT experimental
 
 With iColored the driver runs **Matter alone** by default (since 2026-12-02: no LBT, Matter without
-recoils; `prod_OO_isr/README.md`, "Energy loss and hadronization defaults"). **Matter + LBT** is an
+recoils; `prod_isr/README.md`, "Energy loss and hadronization defaults"). **Matter + LBT** is an
 **experimental** option: it needs LBT's colour tags and iColored's colour closure, an extension that is
 not vetted:
 
@@ -101,7 +101,7 @@ production container or a source build).
   (pstat −1) are dropped by iColored, and for part of them it inserts colour partners with the hole's
   three-momentum; the physics runs store both. Full jets subtract holes + partners at parton level in
   the cone; leading hadrons above 3 GeV need nothing; charged jets, hadrons below 3 GeV, soft and recoil
-  observables need the negative hadrons of `prod_OO_isr/negative_hadrons.py`. With Matter alone there are
+  observables need the negative hadrons of `common/negative_hadrons.py`. With Matter alone there are
   no holes.
 - **Statistical errors**: every model point carries one (`hstat.py`). Each event has one sample (no hydro
   or iSS oversampling), so events are independent; particle distributions take the event-to-event

@@ -20,7 +20,7 @@ Ask the user if it is not clear; the commands differ.
 
 | environment | how to recognise it | how a script runs |
 |---|---|---|
-| **analysis venv** | `~/.venvs/js_analysis` (made by `env/setup_analysis_env.sh` of this clone) | `source ~/.venvs/js_analysis/bin/activate`, then `python analysis/...` |
+| **analysis venv** | `~/.venvs/glacier_analysis` (made by `env/setup_analysis_env.sh` of this clone) | `source ~/.venvs/glacier_analysis/bin/activate`, then `python analysis/...` |
 | **Mac wheel** (glacier-macos) | `~/.venvs/glacier-VER`; this clone usually at `~/glacier-work/glacier-analysis` | `source ~/.venvs/glacier-VER/bin/activate`, then `python analysis/...` |
 | **production container** | `docker` or `apptainer` on the host; this clone inside the folder mounted at `/work` (`$WORK/glacier-analysis`, `/work/glacier-analysis` inside) | wrapped: `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/glacier-analysis IMAGE python analysis/...` (no `--gpus` for analyses; Apptainer: `apptainer exec --pwd /work/glacier-analysis --bind "$WORK:/work" glacier_prod.sif python ...`) |
 | **GLACIER source build** | a conda env (`js_fno`) and a glacier checkout with `external/xscape/build_gpu` | `conda activate js_fno; source env/use_tree.sh <glacier checkout>`, then `python analysis/...` |
@@ -38,7 +38,7 @@ v1.9 (the package `jetscape`), use this repository's tag `v1.9`.
 
 ## 2. First check: one event
 
-GLACIER's first event (one central Au+Au event at 200 GeV, `prod_AuAu_0_10_jet/run_prod_jet_single.py
+GLACIER's first event (one central Au+Au event at 200 GeV, `prod_jet/run_prod_jet_single.py
 --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40
 --parton-ymax 1 --outdir OUT_AUAU`, in the user's copy of its examples), analysed from this clone:
 
@@ -74,7 +74,7 @@ On a production: `python env/check_env.py OUTDIR`, then the analysis of the user
 | `<stem>.h5` | the hydro pair: `arr` (jet leg), `arr_bg` (background) | `h5py` (after `import hdf5plugin`) |
 | `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `pyglacier.particlize_h5.ParticlizeFile` |
 | `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, extra hard scatterings | `pyglacier.hadrons_h5.HadronFileReader` |
-| `<stem>_hadrons.root` | the hadrons as ROOT files (GLACIER's `run_h5toROOT.py`) | uproot, `analysis_root/HadronFileReader.h` |
+| `<stem>_hadrons.root` | the hadrons as ROOT files (GLACIER's `glacier-to-root`) | uproot, `analysis_root/HadronFileReader.h` |
 
 ```python
 import numpy as np
@@ -98,9 +98,9 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
 - **Always `import hdf5plugin`** before plain `h5py`: the files are Blosc-compressed.
 - **Notebooks** read their inputs from environment variables named in their first code cell
   (`HADRON_DIR`, `WAKE_HAD`, `WAKE_OBS`, ...); most stop with the variable's name when it is unset.
-- **ROOT files:** GLACIER's `run_h5toROOT.py` (section 5 for where it is); O+O campaigns with
+- **ROOT files:** GLACIER's `glacier-to-root` (section 5 for where it is); O+O campaigns with
   `--tags bulk_bg,jet_frag`.
-- **Rivet:** HepMC3 files from GLACIER's `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`, always
+- **Rivet:** HepMC3 files from GLACIER's `glacier-to-hepmc3`, always
   with the campaign's collision, `--beams Au,Au,200` (best practice; without beams Rivet stops
   with `Could not identify beam particles`). Without `--beams` the converter takes the collision
   from the files and warns when it finds none.

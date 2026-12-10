@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A first look at the event of js-contrib's first-event example (one central Au+Au event at
-200 GeV from prod_AuAu_0_10_jet/run_prod_jet_single.py): the event record, dN_ch/deta and <pT>
+200 GeV from prod_jet/run_prod_jet_single.py): the event record, dN_ch/deta and <pT>
 of the medium's hadrons, and the jets of the jet's hadrons with the medium's holes subtracted.
 
     python analysis/tutorials/first_event.py OUT_DIR [--name STEM] [--R 0.4]
@@ -22,7 +22,7 @@ import awkward as ak
 import pyglacier as js
 import numpy as np
 
-# js-analysis's jet prescriptions (analysis/common/jets.py: anti-kT from the jetscape package,
+# glacier-analysis's jet prescriptions (analysis/common/jets.py: anti-kT from the jetscape package,
 # JETSCAPE's hole subtraction): they left the package with GLACIER, and this file works with both
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from common import jets as J  # noqa: E402
