@@ -1,5 +1,5 @@
 """v2(pT) of charged hadrons from extra_hard_hists.py's per-event sums, and the published
-data the notebooks compare with (HEPData, ./get_hepdata.sh).
+data the notebooks compare with (HEPData, ./get_hepdata.sh): v2(pT) and dN_ch/deta(eta).
 
     import v2pt
     est = v2pt.estimator(d, "full", "gap1")      # d: the npz of extra_hard_hists.py
@@ -35,11 +35,16 @@ LABEL = {"gap1": r"$v_2\{2, |\Delta\eta| > 1\}$",
 ALICE_TABLES = {"0-5": ("ins1666817", "v22Deta1_502TeVdif_cen0.yaml"),
                 "5-10": ("ins1666817", "v22Deta1_502TeVdif_cen1.yaml")}
 CMS_TABLES = {"0-5": ("ins1511868", "data1.yaml"), "5-10": ("ins1511868", "data2.yaml")}
+#: dN_ch/deta(eta), primary charged particles extrapolated to pT = 0: (record, file, column)
+#: ALICE Pb-Pb 5.02 TeV, -3.5 < eta < 5 (arXiv:1612.08966); HEPData has no CMS or ATLAS Pb-Pb
+#: dN/deta at 5.02 TeV
+ALICE_DNDETA = {"0-5": ("ins1507090", "Table1.yaml", 0), "5-10": ("ins1507090", "Table1.yaml", 1)}
 
 
-def hepdata(record, table, version=1, base=None):
+def hepdata(record, table, column=0, version=1, base=None):
     """A HEPData YAML table -> dict lo, hi (bin edges; NaN where only a value is given), x
-    (bin centre or the given value), value, stat, sys (symmetric errors)."""
+    (bin centre or the given value), value, stat, sys (symmetric errors; an asymmetric one as
+    the mean of its two sides); ``column`` picks the dependent variable."""
     import yaml
     path = os.path.join(base or HEPDATA, f"HEPData-{record}-v{version}-yaml", table)
     if not os.path.exists(path):
@@ -47,14 +52,16 @@ def hepdata(record, table, version=1, base=None):
     with open(path) as f:
         t = yaml.safe_load(f)
     xs = t["independent_variables"][0]["values"]
-    ys = t["dependent_variables"][0]["values"]
+    ys = t["dependent_variables"][column]["values"]
     lo = np.array([x.get("low", np.nan) for x in xs], float)
     hi = np.array([x.get("high", np.nan) for x in xs], float)
     x = np.array([x.get("value", np.nan) for x in xs], float)
     x = np.where(np.isfinite(x), x, 0.5 * (lo + hi))
     err = {"stat": [], "sys": []}
     for y in ys:
-        e = {k["label"]: float(k["symerror"]) for k in y.get("errors", [])}
+        e = {k["label"]: float(k["symerror"]) if "symerror" in k else
+             0.5 * (abs(float(k["asymerror"]["plus"])) + abs(float(k["asymerror"]["minus"])))
+             for k in y.get("errors", [])}
         for k in err:
             err[k].append(e.get(k, 0.0))
     return {"lo": lo, "hi": hi, "x": x, "value": np.array([y["value"] for y in ys], float),
@@ -70,6 +77,16 @@ def alice(cls):
 def cms(cls):
     """CMS v2{SP}(pT) to 100 GeV, Pb-Pb 5.02 TeV, |eta| < 1, HF reference (|Delta eta| > 3)."""
     return hepdata(*CMS_TABLES[cls])
+
+
+def alice_dndeta(cls="0-10"):
+    """ALICE dN_ch/deta(eta), Pb-Pb 5.02 TeV, "0-5", "5-10" or "0-10" (the mean of the two:
+    equal classes; stat in quadrature, the systematic errors as fully correlated)."""
+    if cls != "0-10":
+        return hepdata(*ALICE_DNDETA[cls])
+    a, b = alice_dndeta("0-5"), alice_dndeta("5-10")
+    return {**a, "value": 0.5 * (a["value"] + b["value"]), "stat": 0.5 * np.hypot(a["stat"], b["stat"]),
+            "sys": 0.5 * (a["sys"] + b["sys"]), "table": "Table1.yaml (0-5 %, 5-10 % averaged)"}
 
 
 def _r(chi):

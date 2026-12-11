@@ -8,6 +8,9 @@
 #   HEPData-ins1511868-v1-yaml/   CMS 1702.00630 (PLB 776 (2018) 195): v2{SP}(pT) up to 100 GeV
 #                                 in Pb-Pb at 5.02 TeV, |eta| < 1, HF reference (|Delta eta| > 3);
 #                                 0-5 %, 5-10 % (data1, data2)
+#   HEPData-ins1507090-v1-yaml/   ALICE 1612.08966 (PLB 772 (2017) 567): dNch/deta(eta) in Pb-Pb
+#                                 at 5.02 TeV, -3.5 < eta < 5, ten classes (Table1: 0-5 %, 5-10 %, ...)
+#                                 (HEPData has no CMS or ATLAS Pb-Pb dN/deta at 5.02 TeV)
 #
 #   ./get_hepdata.sh [alice|cms|all]   (default all; a record already there is kept)
 #   OUT=<dir> writes elsewhere than ../runs/hepdata/.
@@ -27,6 +30,7 @@ get() {   # <inspire id> <version>
 
 if [[ $WHAT == alice || $WHAT == all ]]; then
   get ins1666817 1                                # HEPData ins1666817 v1 (doi:10.17182/hepdata.83737)
+  get ins1507090 1                                # HEPData ins1507090 v1 (doi:10.17182/hepdata.78365)
 fi
 if [[ $WHAT == cms || $WHAT == all ]]; then
   get ins1511868 1                                # HEPData ins1511868 v1 (doi:10.17182/hepdata.77603)
