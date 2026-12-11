@@ -90,7 +90,14 @@ jupyter nbconvert --to notebook --execute --inplace pbpb_validation.ipynb   # tr
 The shift notebook runs `pbpb_raa.py` itself for the tags shift1, shift0 (eCM 2510), job, shift1_e5020 and
 shift0_e5020 where `results/pbpb_raa_<tag>.json` is missing, and overlays Au+Au 200 GeV (the JS chain hadronized
 both ways) when the shift study's results `../OO-RHIC/results/auau_raa_css_run1_cl_{shift,noshift}.json` are there.
-The validation notebook takes shift1 and, for Au+Au, `../AuAu-RHIC/results/auau_raa_1m_2d_nf10.json` (the 1M 2+1D
+The validation notebook takes shift1 and, in its Section 7, the 3D medium's run (`~/prod/PbPb-LHC_3d`: `config/PbPb_0_10_jet.xml`, `run_prod_jet_single.py`, 184 × 686 events, reuse 98, re-hadronized the same way with `--n-frag 15`) against the 2D p+p files:
+
+```bash
+python pbpb_raa.py --aa-glob '~/prod/PbPb-LHC_3d/rehad_ecm2510_nf15/aa/shift1/*_hadrons_jet_frag.h5' \
+                   --pp-glob 'OUT/rehad_ecm2510/pp/shift1/*_hadrons_jet_frag.h5' --tag 3d_shift1 -j 16   # ~1.5 min
+```
+
+For Au+Au it takes `../AuAu-RHIC/results/auau_raa_1m_2d_nf10.json` (the 1M 2+1D
 campaign, `../AuAu-RHIC/README.md`).
 
 The normalisation scan (bulk only, 6 jobs × 10 events per value, seeds 993001–993006):
@@ -113,4 +120,4 @@ python run_prod_jet_single.py --bulk-only --events 10 --seed 993001 --user-xml P
 | `_pbpb_paths.py` | puts `../AuAu-RHIC` and `../OO-RHIC` on `sys.path` |
 | `pair_cut_window.py` | the shift at one p̂<sub>T</sub> window, energy-loss arm against arm (MATTER + LBT, MATTER only, vacuum), paired on the same partons: hadron and jet yields with and without it, matched hadron / parton jets, close pairs |
 | `string_topology.py` | the strings Colorless builds from an event's partons and where the leading parton's string runs, per arm; one event per arm for a figure |
-| `results/` | tracked: `pbpb_raa_shift1.json`, the default chain's R<sub>AA</sub> (Colorless with the shift, as released) that `pbpb_validation.ipynb` reads; git-ignored: the shift study's results and the executed shift notebook |
+| `results/` | tracked: `pbpb_raa_shift1.json`, the default chain's R<sub>AA</sub> (Colorless with the shift, as released) that `pbpb_validation.ipynb` reads, and `pbpb_raa_3d_shift1.json`, the same with the 3D medium (its Section 7); git-ignored: the shift study's results and the executed shift notebook |

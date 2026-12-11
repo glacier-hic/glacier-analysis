@@ -2,6 +2,7 @@
 # is tracked; the shift study's results (shift0, *_e5020, job, pair_cut_window_*, string_topology_*) stay local
 results/*
 !results/pbpb_raa_shift1.json
+!results/pbpb_raa_3d_shift1.json
 __pycache__/
 *_executed.ipynb
 *_executed.html

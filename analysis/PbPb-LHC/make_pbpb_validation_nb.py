@@ -12,6 +12,8 @@ data and JETSCAPE's own curves, next to Au+Au 200 GeV 0-10 % from the same chain
 Inputs: results/pbpb_raa_shift1.json (pbpb_raa.py, run by the notebook from $PBPB_SHIFT_ROOT where missing), the bulk
 samples of the normalisation scan ($PBPB_BULK_ROOT/bulk_N17.2, bulk_N20), refs/lhc_raa.json (fetch_data.py),
 refs/jetscape_2204_fig6, and the Au+Au side: ../AuAu-RHIC/results/auau_raa_1m_2d_nf10.json and ../AuAu-RHIC/refs.
+Section 7, the same Pb+Pb R_AA with the 3D medium (3dMCGlauber + 3+1D MUSIC, config/PbPb_0_10_jet.xml) against the
+2D p+p reference: results/pbpb_raa_3d_shift1.json (pbpb_raa.py, run by the notebook from $PBPB_3D_ROOT where missing).
 Model results, not vetted.
 """
 import json
@@ -59,6 +61,9 @@ streaming + MUSIC with the SIMS parameters and only the normalisation set per en
 
 **Not shown here (see `pbpb_shift_lhc.ipynb`):** Colorless without the shift, the hole subtraction's size, the eCM
 check. The R_AA bins stop where the p̂_T windows stop carrying them (Pb+Pb: last window 280–400 GeV).
+
+**Section 7** replaces only the Pb+Pb medium: 3dMCGlauber + 3+1D MUSIC instead of TRENTo + free streaming + 2+1D
+MUSIC, with the same jets, energy loss, hadronization and p+p reference (the 2D files).
 """)
 
 code(r"""
@@ -93,6 +98,17 @@ PHX = json.loads((AUD / "refs/phenix_auau200_pi0/phenix_pi0_raa_0_10.json").read
 SH = json.loads((AUD / "refs/star_auau200_hadrons/star_hadron_raa.json").read_text())
 STAR = json.loads((AUD / "refs/star_auau200_chjet/star_chjet_raa.json").read_text())["centrality"]["0-10"]
 JS14 = json.loads((AUD / "refs/jetscape_2204_fig14/js_fig14.json").read_text())["panels"]
+# Section 7: Pb+Pb with the 3D medium (~/prod/PbPb-LHC_3d, 15 fragmentations per event) against the 2D study's p+p
+L3 = Path(os.environ.get("PBPB_3D_ROOT", os.path.expanduser("~/prod/PbPb-LHC_3d/rehad_ecm2510_nf15")))
+fn3 = RES / "pbpb_raa_3d_shift1.json"
+if not fn3.exists() and (L3 / "aa/shift1").is_dir():
+    r = subprocess.run([sys.executable, "pbpb_raa.py", "--aa-glob", str(L3 / "aa/shift1" / G),
+                        "--pp-glob", str(L / "rehad_ecm2510/pp/shift1" / G), "--tag", "3d_shift1", "-j", "12"],
+                       capture_output=True, text=True)
+    print(r.stdout[-600:], r.stderr[-800:])
+PB3 = json.loads(fn3.read_text()) if fn3.exists() else None
+print(f"Pb+Pb 3D: {PB3['aa_events']} events ({PB3['aa_files']} files, {PB3['aa_nfrag']:g} fragmentations each); "
+      f"p+p {PB3['pp_events_in_cut']} ({PB3['pp_nfrag']:g} each); {PB3['aa_glob']}" if PB3 else "Pb+Pb 3D: results/pbpb_raa_3d_shift1.json not found")
 
 CM, CJS = "C3", "C4"          # model, JETSCAPE's curve
 def model(src, key):
@@ -464,6 +480,105 @@ for coll, lab, src, key, pts, js, ranges in TAB:
 """)
 
 md(r"""
+## 7. The 3D medium: 3dMCGlauber + 3+1D MUSIC
+
+The same Pb+Pb 5.02 TeV 0–10 % R_AA with only the medium replaced by GLACIER's 3D Pb+Pb medium
+(`config/PbPb_0_10_jet.xml`, run with `prod_jet/run_prod_jet_single.py`: one hydro leg, no liquefier, as the 2D run).
+Everything else is the 2D run's: AA22 Type 3 from τ = 0.6 fm/c, the 14 p̂_T windows, partons |y| < 1 ("any"),
+hadrons stored to |η| < 1.5, legacy decays, then re-hadronized from the stored partons with Colorless + CPS and
+eCMforHadronization 2510. **The p+p reference is the 2D run's own files** (the same 420,000 events, 10
+fragmentations), so the ratio 3D / 2D is the Pb+Pb spectra's ratio and isolates the medium.
+
+| | 2D (Sections 3–6) | 3D (this section) |
+|---|---|---|
+| initial state | TRENTo, SIMS Grad MAP, N 19.8; 0–10 % by TRENTo's table | 3dMCGlauber, the MAP set of 2601.17234 (BG 3.96, shadowing 0, y-loss 1.61 / 1.685 / 1.685 / 2.95, var 0.682), τ_form 0.424 fm/c; 0–10 % as b < 4.95 fm |
+| pre-equilibrium, hydro | free streaming to 1.46 fm/c, 2+1D MUSIC (boost invariant) | strings deposited dynamically from τ_0 0.424 fm/c, 3+1D MUSIC (grid ±20 fm, η_s ±8), EOS 91, η/s(T) and ζ/s(T) of the 3D tune |
+| freeze-out (T_c of the energy loss) | T_sw 136 MeV (MATTER/LBT stop at 0.16 GeV) | 150 MeV (0.16 GeV) |
+| dN_ch/dη at mid-rapidity | ALICE 0–10 % (Section 1) | ALICE 0–10 % (checked separately; the jet events store no bulk hadrons) |
+| events | 900 × 280 = 252,000, one hydro event per 28 | 184 × 686 = 126,224, one hydro event per 98 (1,288 hydro events) |
+| fragmentations per event | 10 | 15 |
+
+The 3D run is half of the planned statistics (seeds 1300001–1300184; the other half adds to the same folder).
+""")
+
+code(r"""
+if PB3:
+    P7 = [("had", "charged hadrons |η| < 1", [("cms_h_0_10", "CMS 0–10 %", "s")], JS6["had"]["type3"], (4.5, 260), True),
+          ("fjet_R0.4", "full jets R = 0.4, |η| < 1.0", [("atlas_jet_R0.4", "ATLAS 0–10 %, |y| < 2.8", "s")], JS6["fjet_R0.4_atlas"]["type3"], (20, 330), True),
+          ("fjet_R0.4_lead7", "full jets R = 0.4, |η| < 0.3, lead > 7 GeV", [("alice_fjet_R0.4_lead7", "ALICE 0–10 %", "D")], JS6["fjet_R0.4_alice_lead7"]["type3"], (20, 250), False),
+          ("fjet_R0.2_lead5", "full jets R = 0.2, |η| < 0.5, lead > 5 GeV", [("alice_fjet_R0.2_lead5", "ALICE 0–10 %", "D")], None, (20, 250), False),
+          ("chjet_R0.2", "charged jets R = 0.2, |η| < 0.7", [("alice_chjet_R0.2", "ALICE 0–10 %, ML", "o")], None, (10, 250), False),
+          ("chjet_R0.4", "charged jets R = 0.4, |η| < 0.5", [("alice_chjet_R0.4", "ALICE 0–10 %, ML", "o")], None, (10, 250), False)]
+    from matplotlib.ticker import NullFormatter, ScalarFormatter
+    fig = plt.figure(figsize=(18, 12))
+    outer = fig.add_gridspec(2, 3, hspace=0.22, wspace=0.18)
+    for k, (key, t, sets, jsc, xr, logx) in enumerate(P7):
+        c0 = k % 3
+        g = outer[k // 3, c0].subgridspec(2, 1, height_ratios=[2, 1], hspace=0.06)
+        a_ = fig.add_subplot(g[0]); b_ = fig.add_subplot(g[1], sharex=a_)
+        for name, lab, mk in sets:
+            data(a_, lhc(name, xr[0], xr[1]), lab, marker=mk)
+        if jsc:
+            js_step(a_, jsc, "JETSCAPE 2204.01163 Fig. 6, Type 3", xmax=xr[1])
+        draw_model(a_, PB, key, "2D medium", xmax=xr[1])
+        draw_model(a_, PB3, key, "3D medium", color="C0", marker="D", dx=1.025, xmax=xr[1])
+        # 3D / 2D: the same p+p in both, so the ratio of the Pb+Pb spectra, errors from the two Pb+Pb runs only
+        d2, d3 = PB["raa"][key], PB3["raa"][key]
+        e = np.array(d2["edges"]); x = 0.5 * (e[1:] + e[:-1])
+        a2, s2, a3, s3 = (np.array(v, float) for v in (d2["aa"], d2["aa_err"], d3["aa"], d3["aa_err"]))
+        ok = (a2 > 0) & (a3 > 0) & (x < xr[1])
+        q = a3[ok] / a2[ok]
+        b_.errorbar(x[ok], q, q * np.hypot(s3[ok] / a3[ok], s2[ok] / a2[ok]), 0.5 * np.diff(e)[ok], fmt="D", ms=4, color="C0")
+        b_.axhline(1, color="k", lw=0.8); b_.set_ylim(0.75, 1.25); b_.set_ylabel("3D / 2D", fontsize=9)
+        a_.set_title(t, fontsize=10); a_.set_xlim(*xr); a_.set_ylim(0, 1.2); a_.axhline(1, color="k", lw=0.8)
+        a_.legend(fontsize=7, loc="upper left"); a_.tick_params(labelbottom=False)
+        if c0 == 0:
+            a_.set_ylabel(r"$R_{AA}$")
+        if logx:
+            a_.set_xscale("log")
+            b_.xaxis.set_major_formatter(ScalarFormatter()); b_.xaxis.set_minor_formatter(NullFormatter())
+        b_.set_xlabel(r"$p_T$ [GeV]" if key == "had" else r"$p_{T,jet}$ [GeV]")
+    fig.suptitle("Figure 7. Pb+Pb 5.02 TeV 0–10 %: R_AA with the 2D and the 3D medium, the same p+p reference "
+                 "(model, not vetted)", fontsize=11, y=0.91)
+    plt.show()
+""")
+
+md(r"""
+Integrated over the p_T ranges of Section 6: the data and the 2D and 3D models (Σ AA / Σ p+p over the model's
+bins in the range), and 3D / 2D = Σ AA(3D) / Σ AA(2D), whose error is the two Pb+Pb runs' only (the p+p
+reference is the same file set). Last: the hole subtraction's share at low p_T, where the two media differ most.
+""")
+
+code(r"""
+if PB3:
+    print(f"{'data':34s} {'pT [GeV]':>13s} {'data':>13s} {'2D':>14s} {'3D':>14s} {'3D / 2D':>14s} {'3D/data':>7s}")
+    for coll, lab, src, key, pts, js, ranges in TAB:
+        if coll != "Pb+Pb":
+            continue
+        for lo, hi in ranges:
+            m2, m3 = rebin(PB, key, lo, hi), rebin(PB3, key, lo, hi)
+            if m2 is None or m3 is None:
+                continue
+            dv, du = wmean(PB, key, pts, lo, hi, err=tot)
+            e = np.array(PB["raa"][key]["edges"]); i0, i1 = int(np.argmin(abs(e - lo))), int(np.argmin(abs(e - hi)))
+            A2, A3 = (np.array(s["raa"][key]["aa"])[i0:i1] for s in (PB, PB3))
+            E2, E3 = (np.array(s["raa"][key]["aa_err"])[i0:i1] for s in (PB, PB3))
+            q = A3.sum() / A2.sum(); eq = q * np.hypot(np.sqrt((E3 ** 2).sum()) / A3.sum(), np.sqrt((E2 ** 2).sum()) / A2.sum())
+            print(f"{lab:34s} {lo:5.1f}-{hi:6.1f}  {dv:5.2f} ± {du:4.2f}  {m2[0]:6.3f} ± {m2[1]:5.3f}  "
+                  f"{m3[0]:6.3f} ± {m3[1]:5.3f}  {q:6.3f} ± {eq:5.3f}  {m3[0] / dv:7.2f}")
+    print("\ncharged hadrons |η| < 1, R_AA with / without the hole subtraction:")
+    e = PB["raa"]["had"]["edges"]
+    for i in range(5):
+        print(f"  {e[i]:5.1f}-{e[i + 1]:5.1f} GeV:  2D {PB['raa']['had']['raa'][i]:.3f} / {PB['raa']['had_raw']['raa'][i]:.3f}"
+              f"   3D {PB3['raa']['had']['raa'][i]:.3f} / {PB3['raa']['had_raw']['raa'][i]:.3f}")
+    print("\nhadrons per fragmentation (|η| < 1.5), positive / hole, by p̂_T window:")
+    for m2, m3 in zip(PB["mult_aa"], PB3["mult_aa"]):
+        w = m2["window"]
+        print(f"  {w[0]:5.0f}-{w[1]:5.0f} GeV:  2D {m2['pos_per_frag']:6.1f} / {m2['neg_per_frag']:6.1f}"
+              f"   3D {m3['pos_per_frag']:6.1f} / {m3['neg_per_frag']:6.1f}   holes 3D / 2D {m3['neg_per_frag'] / m2['neg_per_frag']:.2f}")
+""")
+
+md(r"""
 ## Reading
 
 *(Written after the run of 2026-12-07; model results, not vetted. Numbers from Section 6 and Figure 2.)*
@@ -493,6 +608,15 @@ md(r"""
   2+1D medium (its energy loss starts at 0.6 fm/c inside free streaming; the 3D medium's pions agree with PHENIX).
   At the LHC the same chain's hadrons agree with the paper. That points to the 2+1D medium or the start of the
   energy loss at RHIC rather than to the energy-loss or hadronization parameters (not tested here).
+- **The 3D medium (Section 7, 2026-12-11) gives the same R_AA.** With the Pb+Pb medium replaced by 3dMCGlauber +
+  3+1D MUSIC (`config/PbPb_0_10_jet.xml`, 126,224 events, half the planned statistics) and the 2D run's own p+p
+  files as the reference, 3D / 2D integrated over Section 6's ranges is 0.94–1.04 for every observable, each
+  within 1.7 σ of 1 (the two Pb+Pb runs' statistical errors, ±2.5–4.6 %); per bin the ratio scatters by ±5 %
+  around 1 without a trend in p_T. So the comparison with the data above holds for the 3D medium as it does for
+  the 2D one. The one difference is in the charged hadrons below 6.4 GeV (3D / 2D 0.76 ± 0.07 at 4.8–5.6 GeV):
+  the 3D medium gives 16–18 % more hole hadrons per fragmentation in every p̂_T window, and their subtraction
+  weighs most there (without it, 3D / 2D is 1.1). That region is below where the model's hadrons can be compared
+  (no bulk, windows from 5 GeV).
 - **Usable, not vetted.** The setup reproduces the published LHC results and the RHIC jets. The RHIC hadron
   suppression is too weak, the LHC charged jets are too little suppressed against ALICE, and CMS is overshot at
   10–48 GeV as the paper overshoots it. Statistical errors are the model's only; the medium is not AA22's.
