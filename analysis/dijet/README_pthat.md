@@ -1,0 +1,227 @@
+# README_pthat — p̂T windows and event counts for a dijet production for CMS HIN-25-012
+
+2026-12-13. The question: how many Pb+Pb 0–30 % dijet events with the wake (two-stage, the
+particlize route with ≥ 40 oversamples offline) does a model comparison with CMS's η-separated
+dijet wake ([arXiv:2602.19431](https://arxiv.org/abs/2602.19431), HEPData ins3123406;
+[`PLAN_dijet_deta_wake.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/Plans/PLAN_dijet_deta_wake.md) Phase C) need,
+to match CMS's statistical errors, and which p̂T windows give that at the lowest cost?
+**Estimates from a vacuum PYTHIA sample with stand-ins for quenching and background, not a
+Pb+Pb pilot. Model results, not vetted.**
+
+**In short.**
+- **The target:** about **1,500–2,100 effective dijets per gap class**. These are dijets after the
+  window and N_coll weights; the 1.5–2.0 class almost always sets N. With 40 oversamples a model
+  dijet is worth ~10 real ones, because the oversamples average away the hadron counting noise.
+- **30–40 % of the selected dijets come from p̂T < 130 GeV.** Initial-state radiation kicks a
+  jet above p̂T on a steep spectrum. So the windows must start at **60–80 GeV**, where only
+  0.1–2 % of the events pass jet1 > 130 GeV. A lower edge at 130 GeV would look ~4× cheaper,
+  but it drops a third of the sample. The scan therefore requires the windows to keep ≥ 99 %
+  (or 97.5 %) of every class's selected cross section.
+- **With today's options:** ~**120k–170k events**. For example
+  `--pthat-bins 80-90,90-100,100-115,115-140,140-600` with equal events per window needs ~118k
+  and keeps 98 % of the dijets.
+- **With a cut on the leading parton's p_T after ISR/MPI**, applied before shower and hydro as
+  `--parton-ymax` is: ~**55k–100k**. The cut does not exist yet; it would be a proposed
+  `--parton-ptmin`. At 110 GeV it loses 1.2 % of the selected dijets, and
+  `--pthat-bins 60-100,100-115,115-130,130-150,150-600` needs **~77k**.
+- **Equal or optimal events per window differ by 3–5 %** for the good layouts. The usual
+  `--jets-per-bin` layout is fine: 5 windows × `--jets-per-bin 5` = 25 events per background.
+- **Time** (RTX box, an estimated 500–600 dijet events/h): ~77k events ≈ 5–6 days, or ~3 with
+  the GB10 also running. ~120k–170k events ≈ 8–14 days.
+
+## 1. The measurement (2602.19431)
+
+| | CMS HIN-25-012 |
+|---|---|
+| data | Pb+Pb 2018, 0.66 nb⁻¹, 0–30 / 30–50 / 50–80 %; pp 2017, 299 pb⁻¹; √s_NN = 5.02 TeV |
+| trigger | calorimeter jet > 80 GeV, fully efficient for jets > 130 GeV |
+| jets | anti-k_T R = 0.4, particle flow, constituent subtraction, JES-corrected; thresholds on detector-level p_T (no JER unfolding: the observable is insensitive to it) |
+| dijet | jet1 p_T > 130 GeV, \|η\| < 1.0; jet2 p_T > 50 GeV, \|η\| < 2.0; Δφ > 5π/6 |
+| gap classes | \|Δη_jet1,jet2\| < 0.5 (R_sym); 0.5–1.0, 1.0–1.5, 1.5–2.0 (R_asym) |
+| tracks | 1–2 and 2–4 GeV, \|η\| < 2.4, efficiency-corrected, per dijet; η_jet1 > η_jet2 by reflection |
+| acceptance | mixed events: jet1 with the tracks of 30 other dijet events, vertex within 0.5 cm, centrality within 0.5 % |
+| signal | near side \|Δφ\| < π/2 on Δη; the level in 1.5 < Δη < 2.5 subtracted from R_sym and R_asym apart; R_asym − R_sym in −2.4 < Δη < −0.6, then Pb+Pb − pp; Fig. 3 the sum of the 10 bins |
+| systematics (per bin) | residual UE level 0.01–0.04 (largest), tracking 5 % (Pb+Pb), small/large-gap mismatch 0–0.025, pair acceptance 0–0.01 |
+| models shown | PYTHIA (flat), HYBRID (fully incoherent; overpredicts the 1–2 GeV dip and the bump near 0), CoLBT-hydro (0–10 % only; overpredicts both) |
+
+**CMS's statistical errors** (`cms25012.py` on `runs/hepdata/HEPData-ins3123406-v1-yaml`, 0–30 %,
+per 0.2 bin, the mean over the 10 signal bins):
+
+| | stat / bin | syst / bin | integral −2.4…−0.6 (stat) |
+|---|---|---|---|
+| 1–2 GeV, 0.5–1.0 | ±0.057 | ±0.035 | −0.73 ± 0.18 |
+| 1–2 GeV, 1.0–1.5 | ±0.060 | ±0.036 | −1.29 ± 0.19 |
+| 1–2 GeV, 1.5–2.0 | ±0.068 | ±0.049 | −1.88 ± 0.22 |
+| 2–4 GeV, 1.0–1.5 | ±0.026 | ±0.033 | −0.76 ± 0.08 |
+
+pp: ±0.001 per bin (negligible). Stat and syst per bin are about equal, so matching CMS's stat
+is enough for the comparison.
+
+## 2. The target: effective dijets per class
+
+- **The noise per event** comes from the Z proxy (Z as jet1, `deta.py`'s R4 line). On c00 + c01,
+  with the centrality-matched mixed event (`--mix-classes 10`), the experiment-like path F (all 40
+  oversamples) has **13 per effective Z per 0.2 bin** in the model's per-unit-Δy convention
+  ([`ANA_Deta.md`](ANA_Deta.md), the 27 → 13 of the matched mixing). In CMS's convention (per 0.2
+  bin, `cms25012.NORMS["per-bin"]`) that is **2.6**.
+- **Target** = (2.6 / CMS stat)²: 2,080 / 1,880 / 1,460 effective dijets for 0.5–1.0 / 1.0–1.5 /
+  1.5–2.0 (`window_layout_dijet.TARGET`). 2–4 GeV needs about the same, if its noise is ~0.45×
+  that at 1–2 GeV (lower density; not measured).
+- **CMS's units, checked two ways.** The record gives no unit; Table 4 is the plain sum of
+  Table 3, so `cms25012.py` reads Tables 1–3 per 0.2 bin. Two independent estimates agree:
+  - **Poisson noise of a real dijet:** ~300 charged particles per unit η at 1–2 GeV in 0–30 %,
+    half on the near side, so ~30 per 0.2 bin. That gives √30 ≈ 5.5, ≈ 9 with the tracking
+    efficiency (~70 %) and the R_sym and sideband subtractions.
+  - **CMS's dijet count from the luminosity:** 0.66 nb⁻¹ × 7.7 b gives 1.5 × 10⁹ events in
+    0–30 %. Multiply by ⟨T_AA⟩ ≈ 15 mb⁻¹, a pp leading-jet cross section of ~30 nb (> 130 GeV,
+    \|η\| < 1) and R_AA ≈ 0.5: ~3 × 10⁵ jet1's, ~70 % with a jet2, ~15–18 % in the 1.0–1.5
+    class, so **~3–4 × 10⁴ dijets**.
+  - **Per 0.2 bin**, CMS's ±0.060 needs (9 / 0.06)² ≈ 2 × 10⁴ dijets: consistent. **Per unit Δη**,
+    it would need ~5 × 10⁵: 15× more than CMS has.
+- **Why 1,900 effective model dijets match ~3 × 10⁴ real ones:**
+  - One oversample (the strict path O) is ~3× noisier than F, ≈ 8 per bin in CMS's units, about
+    a real dijet's 9.
+  - The 40 oversamples remove most of the counting noise. The medium's and the jet's
+    fluctuations stay, so the gain is ~10× rather than 40×.
+  - Correlated sampling plays no part here. It only helps the truth path T (wake = `bulk_jet` −
+    `bulk_bg`), which needs ~20× fewer events again.
+  - More oversamples offline (the particlize route) gain little: 100 instead of 40 lower the
+    noise by an estimated ~7 % (≈ 13 % fewer events).
+
+## 3. The method
+
+**The sample** (`pthat_vacuum.py`): PYTHIA 8 at 5.02 TeV, HardQCD:all, default tune (Monash).
+- ISR and MPI are on. **FSR is off**, as in the production: MATTER showers the partons PythiaGun
+  hands over, and PythiaGun has `<FSR_on>0</FSR_on>`. The jets come from the unshowered partons
+  plus ISR and MPI, hadronized.
+- Stored per event: p̂T; the two hardest status-62 partons (p_T, y, after ISR/MPI: what
+  `<partonYMax>` cuts on); and the 4 hardest anti-k_T R = 0.4 jets of all visible particles in
+  \|η\| < 3.
+- 15 windows 60–80 … 400–600 GeV: 30k events per window below 100 GeV, 12k above; 234k in all,
+  ~3 min on 15 cores. The window cross sections come from Pythia's `sigmaGen`.
+- A first sample with FSR on (13 windows 40–600, 12k each, no status-62 partons) is kept in
+  `runs/dijet_pthat/data/vacuum_fsr/`. Its 60–80 window has only 2 selected events, which carry
+  1.2 % of the selected cross section, so its lower edge is noise. Use it for the no-filter
+  comparison only.
+
+**Pb+Pb stand-ins** (`window_layout_dijet.py`):
+- **Quenching:** each jet's p_T × (1 − δ), δ ~ Gamma(shape 2) with mean δ̄, cut at 0.9.
+  δ̄ = 0.11 is about what a jet R_AA of ~0.55 means on a spectrum ∝ p_T^−6. The scan covers
+  0–0.2.
+- **Background fluctuations after ρA:** a Gaussian of σ_bg = 10 GeV (CMS's σ_RC is 8.1 GeV at
+  R = 0.3; × 4/3 for the area). The scan covers 0–10.
+- **Cuts:** the jets re-sorted, the two hardest in \|η\| < 2 are jet1 and jet2; CMS's cuts and
+  classes.
+- **Centrality weights:** N_eff × 0.848, the 0–30 % N_coll weights' factor of
+  `../zjet/test/window_layout.py`.
+
+**The layouts.** As `window_layout.py` does, every event carries its p̂T, so a window [a, b) has
+σ = Σ of its events' weights and a passing fraction f per class. For N events in K windows:
+
+| allocation | N_eff of a class |
+|---|---|
+| equal per window (`--jets-per-bin`) | 0.848 (Σ σ_k f_k)² / (K Σ σ_k² f_k) × N |
+| optimal per window (as `../AuAu-RHIC/pthat_alloc.py`; equal cost per event, n_k ∝ σ_k √f_k) | 0.848 (Σ σ_k f_k)² / (Σ σ_k √f_k)² × N |
+
+- N is the largest target / N_eff over the three classes (the binding class is printed).
+- The scan runs over 3–6 windows with edges on the grid 60, 80, 90, 100, 105 … 130, 140, 150,
+  160, 180, 200, 230, 260, 300, 400, 600.
+- **Generator-level pre-filters** happen before shower and hydro, so a rejected event costs
+  nothing; the window σ is × the kept fraction.
+  - Rapidity: \|y\| < Y on both hardest partons (`--parton-ymax Y --parton-y-mode both`).
+  - **p_T: the hardest status-62 parton above p_T,min.** These partons already carry the ISR kick
+    that lifts a jet above p̂T, so the cut rejects most low-p̂T events that will never make jet1
+    > 130 GeV.
+- **No bias:** windows and filters together keep ≥ `--complete` (0.99 or 0.975) of every class's
+  selected σ. Without this condition the scan puts the lower edge at 130 GeV (~42k events) and
+  drops 33 % of the selected dijets: N_eff counts only the sample's own precision, not what the
+  layout leaves out.
+
+## 4. Results (δ̄ = 0.11, σ_bg = 10 GeV unless stated)
+
+**Where the selected dijets come from** (any class, equal events of the sample):
+
+| p̂T window (GeV) | 60–80 | 80–90 | 90–100 | 100–110 | 110–120 | 120–130 | 130–140 | 140–160 | 160–180 | 180–200 | 200–300 | 300–600 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| events passing | 0.03 % | 0.4 % | 1.4 % | 3.0 % | 6.1 % | 12.5 % | 22 % | 33 % | 43 % | 46 % | 49–57 % | 64–75 % |
+| share of the selected σ | 1.5 % | 3.2 % | 5.8 % | 7.2 % | 8.7 % | 11.0 % | 12.4 % | 20.7 % | 12.6 % | 6.8 % | 9.0 % | 1.2 % |
+| events kept by p_T,parton > 110 | 2.2 % | 12.6 % | 26.9 % | 59.6 % | 95.5 % | 99.2 % | 100 % | … | | | | |
+
+The 60–80 GeV share rests on 9 selected events of 30k; 80–90 on 124. Class shares: < 0.5:
+29–31 %, 0.5–1.0: 30 %, 1.0–1.5: 24–25 %, 1.5–2.0: 16 %. A parton rapidity cut (\|y\| < 2.2–2.5)
+loses 2–3 % of the selected dijets and gains little, so it is not used.
+
+**The best layouts** (`python window_layout_dijet.py --complete 0.975`; N = events for all three
+targets, equal events per window unless "optimal"):
+
+| pre-filter | lost to the filter | layout (`--pthat-bins`) | N | selected σ kept |
+|---|---|---|---|---|
+| none, keep ≥ 99 % | – | 60-80,80-90,90-100,100-115,115-140,140-600 | **~170k** | 100 % |
+| none | – | 80-90,90-100,100-115,115-140,140-600 | **~118k** (optimal n_k 114k) | 98.0 % |
+| p_T,parton > 100 | 0.8 % | 80-100,100-120,120-140,140-600 | ~89k | 97.8 % |
+| p_T,parton > 100, keep ≥ 99 % | 0.8 % | 60-90,90-105,105-125,125-150,150-600 | ~100k | 99.2 % |
+| **p_T,parton > 110** | 1.2 % | **60-100,100-115,115-130,130-150,150-600** | **~77k** | 98.8 % |
+| p_T,parton > 115 | 1.6 % | 60-105,105-125,125-150,150-600 | ~65k | 98.4 % |
+| p_T,parton > 120 | 2.4 % | 60-105,105-125,125-150,150-600 | ~56k | 97.6 % |
+
+**Sensitivity to the stand-ins** (p_T,parton > 110, 5 equal windows 60-100,100-115,115-130,130-150,150-600):
+
+| δ̄, σ_bg | N | lost to the filter |
+|---|---|---|
+| 0, 0 (vacuum) | ~59k | 1.7 % |
+| 0.11, 10 | ~77k | 1.2 % |
+| 0.2, 10 | ~100k | 1.0 % |
+
+Without the filter the vacuum case needs ~160k events for full completeness, and δ̄ = 0.2 needs
+~215k–260k.
+
+**Reading the numbers.**
+- **The 1.5–2.0 class binds** (16 % of the dijets, CMS's ±0.068). For the 1.0–1.5 class alone
+  N is ~15–25 % lower.
+- **The optimal n_k** puts few events into the lowest window: 4k–8k of 77k with the filter, n_k
+  in the printout. That needs a separate set of jobs per window group. Equal windows cost 2–5 %
+  more in the layouts of the table, but ~20 % more in the 80-90,90-100,… layout with the parton
+  cut (the cut makes the low windows' σ small, so they need fewer events than an equal share).
+- **`--parton-ptmin` would be new.** It is the analogue of PythiaGun's `<partonYMax>` (regenerate
+  before any shower or hydro, cross section × kept / tried), on the hardest status-62 parton's
+  p_T. It is a small X-SCAPE PythiaGun change plus the `run_prod_jet.py` option, with the
+  acceptance recorded per window as for `--parton-ymax`. Without it, use the "none" rows.
+
+## 5. Caveats
+
+- **Vacuum PYTHIA, not MATTER/LBT in the medium:**
+  - the quenching is a p_T scaling with a Gamma spread, and the background a Gaussian (real
+    δp_T has non-Gaussian upward tails, which feed more low-p̂T events across 130 GeV);
+  - the jets come from unshowered partons, not MATTER's vacuum shower.
+- **The noise per dijet is the Z proxy's.** Jet1's own fragments, wake and medium-induced
+  radiation sit on the near side in real dijets and add noise; the selection bias (surface
+  jet1, gluon-rich jets) changes the signal per event. Expect up to ×1.5–2 either way. The 13
+  per effective Z is quoted from `ANA_Deta.md`, not read from the c00 + c01 `deta_summary` on
+  rhicML: N scales with its square.
+- **The units of CMS's tables:** per 0.2 bin, checked twice above but not stated by CMS. If they
+  were per unit Δη, N would be 25× larger.
+- **The low windows are thin:** 9 selected events in 60–80 GeV and 124 in 80–90, so the "keep ≥
+  99 %" lower edge is uncertain by a window.
+- **Before a production:** a Pb+Pb pilot of a few thousand dijet events in the chosen windows,
+  through the map step and `deta.py`'s R4, then `pthat_alloc.py`'s method on its per-event rows,
+  replaces these estimates.
+
+## 6. Use
+
+```bash
+cd analysis/dijet
+python pthat_vacuum.py                        # ~3 min, 15 processes -> ../runs/dijet_pthat/data/vacuum_nofsr
+python window_layout_dijet.py                 # the scenarios above, keep >= 99 %   (seconds)
+python window_layout_dijet.py --complete 0.975
+python window_layout_dijet.py --scenario 0.11,10,,110 --eval 60-100,100-115,115-130,130-150,150-600
+python window_layout_dijet.py --help          # targets, Kish factor, numbers of windows
+```
+
+`--scenario dbar,sigma_bg[,ymax[,ptmin]]`; `--eval` takes edges on the grid. The samples
+(`runs/dijet_pthat/data/vacuum_{nofsr,fsr}/w_*.npz`, 34 and 23 MB) are git-ignored with `runs/`.
+
+**Related tools:**
+- [`../zjet/test/window_layout.py`](../zjet/test/window_layout.py): the same reweighting for the
+  Z selections, equal events per window.
+- [`../AuAu-RHIC/pthat_alloc.py`](../AuAu-RHIC/pthat_alloc.py) with `pthat_pilot.py`: events per
+  window from a Pb+Pb or Au+Au pilot against the data's errors per R_AA bin, as a convex program.
