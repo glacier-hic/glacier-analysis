@@ -100,3 +100,17 @@ partner (ΔR < 0.4, p_T > max(2 GeV, 0.1 p_T,lead)): whether it is its colour ne
 (PP19, only in the PP19 windows 7–9, 9–11, 30–40 GeV); no PYTHIA is run, the yields come from the jet files.
 
     python string_chain.py w7_9 w30_40      # about 1.5 min -> results/liq_cps_string_chain.json
+
+## The shift's value (section 9 of the notebook)
+
+AA22's 4 Λ_QCD (0.8 GeV) against 0 (arm B), 2 and 6 Λ_QCD, on arm A's partons (7–9 and 30–40 GeV). No X-SCAPE
+change is needed: Colorless reads Λ_QCD from the main XML (`<Eloss><lambdaQCD>`, 0.2) and shifts by 4 Λ_QCD, and a
+re-hadronization job runs only Colorless, so `rehadronize_colorless.py --main-xml` with a copy of
+`jetscape_main.xml` at `lambdaQCD` 0.1 / 0.3 gives 2 / 6 Λ_QCD (`~/prod/AuAu-RHIC_liqtest/refs/jetscape_main_lqcd*.xml`;
+checked bitwise on one file: 0.2 reproduces A′, 0 reproduces B). Shifting the stored partons beforehand and
+hadronizing with the shift off does not reproduce A′ (`cps_preshift.py`, kept as that negative check): Colorless
+builds its colour chains before the shift.
+
+    # re-hadronization: ~/prod/AuAu-RHIC_liqtest/cps_scan/scan_cmds.txt (80 jobs, about a minute on 8 cores)
+    bash run_cps_scan.sh                    # -> results/liq_cps_<window>_F{2,6}vsAp.json
+    python string_chain.py w7_9 w30_40 --scan 2,6

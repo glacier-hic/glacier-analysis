@@ -27,6 +27,8 @@ is the leading parton's colour neighbour, on its string, how many chain steps aw
 (pT < 2 GeV) lie inside Delta R < 0.4 and closer than the partner, and the pT of the leading parton's harder
 colour neighbour (a remnant counts as 0.28 GeV).
 
+With --scan, A′'s partons with the shift at other values (f x 0.2 GeV, the C++ uses f = 4) as further arms.
+
 Arms: A′ (A's partons, shift on), B (the same partons, shift off), C (C's partons, shift on). The per-event
 hadron yields above z = 0.3, 0.5 come from liq_cps_compare.py's event files (data/liq_cps_<w>_BvsAp_events.npz:
 A′ and B; _CvsAp_: C), matched by (job seed, event).
@@ -229,7 +231,7 @@ def event_quantities(rows, cols, shift, rng, pthat):
     # the shift on all positive partons, in stored order, after the colours; the remnants never pair
     if shift:
         ps = p.copy()
-        cps_replay(ps)
+        cps_replay(ps, None if shift is True else float(shift))
         Pext = Pext.copy()
         Pext[:n_real] = ps[idx]
     segs = lead_segments(ch, Pext, pidx, lead, n_real)
@@ -362,6 +364,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("windows", nargs="+", choices=sorted(FILES))
     ap.add_argument("--max-events", type=int, default=None, help="per arm, for tests")
+    ap.add_argument("--scan", default="", help="shift factors f of the value scan to add as arms (A′'s partons, "
+                    "shift f x 0.2 GeV; yields from data/liq_cps_<w>_F<f>vsAp_events.npz), e.g. 2,6")
     ap.add_argument("--out", default=str(HERE / "results" / "liq_cps_string_chain.json"))
     a = ap.parse_args(argv)
     res = dict(description=__doc__.split("\n\n")[0], created=dt.datetime.now().isoformat(timespec="seconds"),
@@ -370,6 +374,9 @@ def main(argv=None):
         arms = {"A′": (FILES[w]["A"], True, ("BvsAp", "A")), "B": (FILES[w]["A"], False, ("BvsAp", "C")),
                 "C": (FILES[w]["C"], True, ("CvsAp", "C"))}
         res["windows"][w] = {}
+        for f in [x for x in a.scan.split(",") if x]:
+            if (HERE / "data" / f"liq_cps_{w}_F{f}vsAp_events.npz").exists():
+                arms[f"f{f}"] = (FILES[w]["A"], float(f) * 0.2, (f"F{f}vsAp", "C"))
         if w in PP_WINDOWS:
             arms["p+p"] = None
         for lab, spec in arms.items():

@@ -74,9 +74,11 @@ ZLEAD_EDGES = np.round(np.arange(0, 1.5001, 0.05), 3)
 
 
 # ----------------------------------------------------------------------------------------------- partons
-def cps_replay(p):
-    """ColorlessHadronization.cc's close-pair loop on the momenta p (n, 4: E px py pz), in place.
-    Returns (firings, energy added)."""
+def cps_replay(p, shift=None):
+    """ColorlessHadronization.cc's close-pair loop on the momenta p (n, 4: E px py pz), in place; shift: the
+    step and the pair threshold in GeV (default F_SHIFT = 4 Lambda_QCD, as in the C++). Returns (firings,
+    energy added)."""
+    F_SHIFT = globals()["F_SHIFT"] if shift is None else float(shift)
     n = len(p)
     if n < 2:
         return 0, 0.0
