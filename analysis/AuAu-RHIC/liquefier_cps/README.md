@@ -88,3 +88,14 @@ the PP19 windows with σ_gen / N_gen weights. Also counted at parton level (posi
 z p̂T) in p+p and in the Au+Au arms A′ and C (env `LIQ_PROD`), as the vacuum-fragmentation yardstick.
 
     python pp_z_ref.py                      # about a minute -> results/liq_cps_pp_ref.json
+
+## The strings Colorless builds (section 8 of the notebook)
+
+`string_chain.py` rebuilds `ColorlessHadronization.cc`'s colour chains from the stored partons (quarks paired by
+smallest ΔR, unpaired quarks tied to a beam remnant at p_z = ±√s/6, gluons attached to the nearest string and
+chained by nearest ΔR), replays the close-pair shift after the colours, and counts what PYTHIA will see: the
+leading parton's string segment (mass, neighbour Δy), neighbours below `FragmentationSystems:mJoin` (0.3 GeV,
+joined) and strings below `HadronLevel:mStringMin` (ministrings: one or two hadrons). Arms A′, B, C and p+p
+(PP19, only in the PP19 windows 7–9, 9–11, 30–40 GeV); no PYTHIA is run, the yields come from the jet files.
+
+    python string_chain.py w7_9 w30_40      # about 1.5 min -> results/liq_cps_string_chain.json
