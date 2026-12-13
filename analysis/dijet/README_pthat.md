@@ -88,6 +88,29 @@ is enough for the comparison.
   - More oversamples offline (the particlize route) gain little: 100 instead of 40 lower the
     noise by an estimated ~7 % (≈ 13 % fewer events).
 
+**What "40 oversamples" means: three hadron sets, two settings.** From `pyglacier/hadronize.py`
+(`--help`, docstring) and the pools of `../zjet/zjet_mixing.py`:
+
+| hadron set | content | setting | Z campaigns (and these targets) |
+|---|---|---|---|
+| `bulk_jet` | background + wake (iSS on the jet leg's surface) | `--oversample N` | 40 |
+| `bulk_bg` | background alone (iSS on the background leg's surface) | the same `--oversample N` (`--oversample-bg` could change it, but not with `--correlated`) | 40 |
+| `jet_frag` | the jet's fragments (Colorless on the stored partons) | `--n-frag M`, **default 10** | 40 |
+
+- **Pairing:** sample k of an event is `bulk_jet` sample k plus fragmentation **k mod n_frag**.
+  With `--correlated`, `bulk_bg` sample k shares sample k's random numbers, so `bulk_jet −
+  bulk_bg` is analysed sample by sample.
+- **The experiment-like path F** is the full event, `bulk_jet + jet_frag`, averaged over its
+  samples. **`bulk_bg` does not enter it**; the mixed event comes from the pooled full-event
+  densities. So F's noise (13 per effective Z, the targets above) holds for `--oversample 40
+  --n-frag 40`. `bulk_bg`'s oversamples matter only for the truth path T and the bulk B
+  (`bulk_jet − bulk_bg`).
+- **For the dijet production on the particlize route:** `hadronize.py --oversample N --n-frag N
+  --correlated` with N ≥ 40, **`--n-frag` equal to `--oversample`**. With fewer fragmentations
+  each one is reused for several bulk samples: e.g. 50 / 10 (the GB10's December two-stage run)
+  reuses each 5 times, and the fragments' noise falls only as √10. That matters more for dijets
+  than for the Z: jet1's own fragments sit on the near side, next to the signal region.
+
 ## 3. The method
 
 **The sample** (`pthat_vacuum.py`): PYTHIA 8 at 5.02 TeV, HardQCD:all, default tune (Monash).
