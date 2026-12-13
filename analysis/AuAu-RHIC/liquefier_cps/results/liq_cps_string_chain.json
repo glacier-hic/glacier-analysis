@@ -1,6 +1,6 @@
 {
  "description": "string_chain.py -- what the leading parton is strung to in Colorless, arm by arm.",
- "created": "2026-12-12T20:57:33",
+ "created": "2026-12-12T21:15:24",
  "edges": {
   "m_seg": [
    0.0,
@@ -74,6 +74,14 @@
      8,
      0
     ],
+    "partner_frac": 0.173,
+    "partner_pt_mean": 2.8727934448370047,
+    "partner_is_nb": 0.546242774566474,
+    "partner_same_string": 0.8554913294797688,
+    "partner_steps_median": 1.0,
+    "n_soft_cone": 2.137,
+    "n_soft_closer": 0.523121387283237,
+    "nb_pt_median": 0.7108782540347027,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -359,6 +367,14 @@
      22,
      0
     ],
+    "partner_frac": 0.173,
+    "partner_pt_mean": 2.8727934448370047,
+    "partner_is_nb": 0.546242774566474,
+    "partner_same_string": 0.8554913294797688,
+    "partner_steps_median": 1.0,
+    "n_soft_cone": 2.137,
+    "n_soft_closer": 0.523121387283237,
+    "nb_pt_median": 0.7108782540347027,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -644,6 +660,14 @@
      0,
      0
     ],
+    "partner_frac": 0.032330827067669175,
+    "partner_pt_mean": 3.5368709974900727,
+    "partner_is_nb": 0.9767441860465116,
+    "partner_same_string": 1.0,
+    "partner_steps_median": 1.0,
+    "n_soft_cone": 0.0007518796992481203,
+    "n_soft_closer": 0.0,
+    "nb_pt_median": 0.28284271247461906,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -929,6 +953,14 @@
      308,
      2
     ],
+    "partner_frac": 0.16692744140470658,
+    "partner_pt_mean": 2.9391114896615127,
+    "partner_is_nb": 0.915262260935429,
+    "partner_same_string": 0.9919522817648173,
+    "partner_steps_median": 1.0,
+    "n_soft_cone": 0.12278539029285793,
+    "n_soft_closer": 0.03313766332134065,
+    "nb_pt_median": 2.328769172633523,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -1216,6 +1248,14 @@
      1318,
      1328
     ],
+    "partner_frac": 0.655,
+    "partner_pt_mean": 6.640607086267129,
+    "partner_is_nb": 0.3554198473282443,
+    "partner_same_string": 0.7829007633587787,
+    "partner_steps_median": 2.0,
+    "n_soft_cone": 4.0167,
+    "n_soft_closer": 1.0406106870229008,
+    "nb_pt_median": 0.8283482699785127,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -1501,6 +1541,14 @@
      1322,
      1463
     ],
+    "partner_frac": 0.655,
+    "partner_pt_mean": 6.640607086267129,
+    "partner_is_nb": 0.3554198473282443,
+    "partner_same_string": 0.7829007633587787,
+    "partner_steps_median": 2.0,
+    "n_soft_cone": 4.0167,
+    "n_soft_closer": 1.0406106870229008,
+    "nb_pt_median": 0.8283482699785127,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -1786,6 +1834,14 @@
      302,
      273
     ],
+    "partner_frac": 0.533813525410164,
+    "partner_pt_mean": 7.272459348027632,
+    "partner_is_nb": 0.8493253373313343,
+    "partner_same_string": 0.9662668665667167,
+    "partner_steps_median": 1.0,
+    "n_soft_cone": 0.0024009603841536613,
+    "n_soft_closer": 0.0007496251874062968,
+    "nb_pt_median": 6.248504594048109,
     "by_m_seg": [
      {
       "lo": 0.0,
@@ -2071,6 +2127,14 @@
      1039,
      1464
     ],
+    "partner_frac": 0.4890230861168774,
+    "partner_pt_mean": 7.3994923809475965,
+    "partner_is_nb": 0.7836377669153589,
+    "partner_same_string": 0.9719578080782094,
+    "partner_steps_median": 1.0,
+    "n_soft_cone": 0.10178021010253507,
+    "n_soft_closer": 0.033830717777206074,
+    "nb_pt_median": 3.41022277146278,
     "by_m_seg": [
      {
       "lo": 0.0,

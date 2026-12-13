@@ -95,7 +95,8 @@ z p̂T) in p+p and in the Au+Au arms A′ and C (env `LIQ_PROD`), as the vacuum-
 smallest ΔR, unpaired quarks tied to a beam remnant at p_z = ±√s/6, gluons attached to the nearest string and
 chained by nearest ΔR), replays the close-pair shift after the colours, and counts what PYTHIA will see: the
 leading parton's string segment (mass, neighbour Δy), neighbours below `FragmentationSystems:mJoin` (0.3 GeV,
-joined) and strings below `HadronLevel:mStringMin` (ministrings: one or two hadrons). Arms A′, B, C and p+p
+joined), strings below `HadronLevel:mStringMin` (ministrings: one or two hadrons), and the leading parton's hard
+partner (ΔR < 0.4, p_T > max(2 GeV, 0.1 p_T,lead)): whether it is its colour neighbour. Arms A′, B, C and p+p
 (PP19, only in the PP19 windows 7–9, 9–11, 30–40 GeV); no PYTHIA is run, the yields come from the jet files.
 
     python string_chain.py w7_9 w30_40      # about 1.5 min -> results/liq_cps_string_chain.json

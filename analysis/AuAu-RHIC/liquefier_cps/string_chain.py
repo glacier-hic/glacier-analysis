@@ -21,6 +21,12 @@ the number of strings and of such ministrings, the ministrings above z = 0.3, 0.
 and the colour-neighbour pairs below FragmentationSystems:mJoin = 0.3 GeV (a gluon at half its momentum), which
 PYTHIA joins into one parton (counted once, before any joining).
 
+The hard partner: the hardest other parton within Delta R < 0.4 of the leading one with pT > max(2 GeV, 0.1 x
+the leading pT), from the unshifted momenta the colours are built from. Per event: whether it exists, whether it
+is the leading parton's colour neighbour, on its string, how many chain steps away, how many soft partons
+(pT < 2 GeV) lie inside Delta R < 0.4 and closer than the partner, and the pT of the leading parton's harder
+colour neighbour (a remnant counts as 0.28 GeV).
+
 Arms: A′ (A's partons, shift on), B (the same partons, shift off), C (C's partons, shift on). The per-event
 hadron yields above z = 0.3, 0.5 come from liq_cps_compare.py's event files (data/liq_cps_<w>_BvsAp_events.npz:
 A′ and B; _CvsAp_: C), matched by (job seed, event).
@@ -179,6 +185,31 @@ def strings_summary(ch_list, P, pid, pthat):
                 e_mini=float(e_mini), n_join=n_join)
 
 
+def hard_partner(ch_list, P, lead, n_real, pt):
+    """The leading parton's hard partner and its place in the colour chain (unshifted momenta)."""
+    others = np.delete(np.arange(n_real), lead)
+    chL = next(c for c in ch_list if lead in c)
+    k = chL.index(lead)
+    nbs = [chL[kk] for kk in (k - 1, k + 1) if 0 <= kk < len(chL)]
+    nb_pt = max(float(np.hypot(P[x, 1], P[x, 2])) for x in nbs)
+    out = dict(has_partner=False, partner_pt=0.0, partner_is_nb=False, partner_same_string=False,
+               partner_steps=-1, n_soft_cone=0, n_soft_closer=0, nb_pt=nb_pt)
+    if not len(others):
+        return out
+    dr = dR(P[lead], P[others])
+    soft = pt[others] < 2.0
+    out["n_soft_cone"] = int((soft & (dr < 0.4)).sum())
+    cand = (pt[others] > max(2.0, 0.1 * pt[lead])) & (dr < 0.4)
+    if not cand.any():
+        return out
+    j = int(np.argmax(np.where(cand, pt[others], -1)))
+    H = int(others[j])
+    out.update(has_partner=True, partner_pt=float(pt[H]), partner_is_nb=H in nbs, partner_same_string=H in chL,
+               partner_steps=abs(chL.index(H) - k) if H in chL else -1,
+               n_soft_closer=int((soft & (dr < dr[j])).sum()))
+    return out
+
+
 def event_quantities(rows, cols, shift, rng, pthat):
     st = rows[:, cols["pstat"]].astype(int)
     m = np.isin(st, (0, 1, 22))
@@ -194,6 +225,7 @@ def event_quantities(rows, cols, shift, rng, pthat):
     n_real = len(idx)
     pt = np.hypot(p[idx, 1], p[idx, 2])
     lead = int(np.argmax(pt))
+    part = hard_partner(ch, Pext, lead, n_real, pt)
     # the shift on all positive partons, in stored order, after the colours; the remnants never pair
     if shift:
         ps = p.copy()
@@ -208,7 +240,7 @@ def event_quantities(rows, cols, shift, rng, pthat):
     ss = strings_summary(ch, Pext, pidx, pthat)
     return dict(**ss, m_seg=segs[k][0], dy=segs[k][1], remnant=segs[k][2], e_nb=segs[k][3], n_seg=len(segs),
                 lead_gluon=int(pidx[lead] == 21), lead_pt=float(pt[lead]), pool=pool,
-                lead_lab=float(rap(Pext[lead])))
+                lead_lab=float(rap(Pext[lead])), **part)
 
 
 def read_arm(pattern, shift, max_events, seed=12345):
@@ -302,6 +334,17 @@ def summarize(ev, yields):
              **{k: float(np.mean([q[k] for q in ev])) for k in
                 ("n_strings", "n_mini", "n_mini_z3", "n_mini_z5", "e_mini", "n_join")},
              hist_m_seg=np.histogram(m, M_EDGES)[0].tolist(), hist_pool=np.histogram(pool, POOL_EDGES)[0].tolist())
+    hp = np.array([q["has_partner"] for q in ev])
+    st = np.array([q["partner_steps"] for q in ev])
+    s.update(partner_frac=float(hp.mean()),
+             partner_pt_mean=float(np.mean([q["partner_pt"] for q in ev if q["has_partner"]])) if hp.any() else None,
+             partner_is_nb=float(np.mean([q["partner_is_nb"] for q in ev if q["has_partner"]])) if hp.any() else None,
+             partner_same_string=float(np.mean([q["partner_same_string"] for q in ev if q["has_partner"]]))
+             if hp.any() else None,
+             partner_steps_median=float(np.median(st[hp & (st >= 0)])) if (hp & (st >= 0)).any() else None,
+             n_soft_cone=float(np.mean([q["n_soft_cone"] for q in ev])),
+             n_soft_closer=float(np.mean([q["n_soft_closer"] for q in ev if q["has_partner"]])) if hp.any() else None,
+             nb_pt_median=float(np.median([q["nb_pt"] for q in ev])))
     # the hadron yields in bins of m_seg and of pool
     for name, x, edges in (("by_m_seg", m, M_EDGES), ("by_pool", pool, POOL_EDGES)):
         rows = []
@@ -347,7 +390,11 @@ def main(argv=None):
                   f"  pool mean {s['pool_mean']:.2f} GeV  lead gluon {s['frac_lead_gluon']:.2f}\n"
                   f"{'':11s} strings {s['n_strings']:.1f}  ministrings {s['n_mini']:.1f} ({s['e_mini']:.1f} GeV),"
                   f" above z 0.3 / 0.5: {s['n_mini_z3']:.3f} / {s['n_mini_z5']:.3f}  joins (< mJoin) {s['n_join']:.1f}"
-                  f"  | ch yield z>0.3 {s['mean_yield'][0]:.3f}, z>0.5 {s['mean_yield'][1]:.4f}", flush=True)
+                  f"  | ch yield z>0.3 {s['mean_yield'][0]:.3f}, z>0.5 {s['mean_yield'][1]:.4f}\n"
+                  f"{'':11s} hard partner {s['partner_frac']:.2f} (pT {s['partner_pt_mean'] or 0:.2f}), colour neighbour "
+                  f"{s['partner_is_nb'] or 0:.2f}, same string {s['partner_same_string'] or 0:.2f}, steps "
+                  f"{s['partner_steps_median'] if s['partner_steps_median'] is not None else float('nan'):.0f}; soft in cone "
+                  f"{s['n_soft_cone']:.1f}, closer {s['n_soft_closer'] or 0:.1f}; neighbour pT median {s['nb_pt_median']:.2f}", flush=True)
     Path(a.out).write_text(json.dumps(res, indent=1))
     print(f"wrote {a.out}")
 
