@@ -1,7 +1,7 @@
 # README_pthat — p̂T windows and event counts for a dijet production for CMS HIN-25-012
 
-2026-12-13. The question: how many Pb+Pb 0–30 % dijet events with the wake (two-stage, the
-particlize route with ≥ 40 oversamples offline) does a model comparison with CMS's η-separated
+2026-12-13. The question: how many Pb+Pb 0–30 % dijet events with the wake (two-stage, ≥ 40
+oversamples; first planned on the particlize route, now hadrons only in the job, section 5) does a model comparison with CMS's η-separated
 dijet wake ([arXiv:2602.19431](https://arxiv.org/abs/2602.19431), HEPData ins3123406;
 [`PLAN_dijet_deta_wake.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/Plans/PLAN_dijet_deta_wake.md) Phase C) need,
 to match CMS's statistical errors, and which p̂T windows give that at the lowest cost?
@@ -110,8 +110,8 @@ is enough for the comparison.
   densities. So F's noise (13 per effective Z, the targets above) holds for `--oversample 40
   --n-frag 40`. `bulk_bg`'s oversamples matter only for the truth path T and the bulk B
   (`bulk_jet − bulk_bg`).
-- **For the dijet production on the particlize route:** `hadronize.py --oversample N --n-frag N
-  --correlated` with N ≥ 40, **`--n-frag` equal to `--oversample`**. With fewer fragmentations
+- **For the dijet production** (in the job, or `hadronize.py` on the particlize route):
+  `--oversample N --n-frag N --correlated` with N ≥ 40, **`--n-frag` equal to `--oversample`**. With fewer fragmentations
   each one is reused for several bulk samples: e.g. 50 / 10 (the GB10's December two-stage run)
   reuses each 5 times, and the fragments' noise falls only as √10. That matters more for dijets
   than for the Z: jet1's own fragments sit on the near side, next to the signal region.
@@ -265,14 +265,37 @@ events per window:
 | events per window (equal) | 16.3k | 13.8k |
 | events (nominal; vacuum … δ̄ = 0.2) | ~65k (50k … 87k) | ~55k (42k … 74k) |
 | RTX box alone / with the GB10 | ~4.5–5.5 / ~3 days | ~4–4.5 / ~2.5 days |
+| Lambda 2× A6000 ($2.18/h, ~1,200 events/h) | ~54 h, ~$120 | ~46 h, ~$100 |
+| disk, hadrons only (~5.3 MB/event) | ~345 GB | ~290 GB |
+| disk, particlize files (~130–170 MB/event) | 8.5–11 TB | 7–9 TB |
 
 - `--jets-per-bin 10`: 40 jet events per background (4 windows × 10).
-- Hadronization on the particlize route: `hadronize.py --oversample 40 --n-frag 40 --correlated`.
+- **Hadrons only, in the job** (changed 2026-12-13; before, the plan was the particlize route
+  with `hadronize.py --oversample 40 --n-frag 40 --correlated` offline): `--oversample 40
+  --n-frag 40 --correlated --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8
+  --keep-primaries 0`. Particlize files for the whole campaign would take 7–11 TB. If wanted, a
+  particlize subset of 2–5k events, with the same seeds and `--file-uuid`, keeps re-hadronization
+  open.
 - The optimal split per window is within 0.2 % of equal for this layout.
 - Stages: a pilot of ~1,000 events per window first (section 6, last item), then the main run,
   topped up per window with more seeds if the pilot asks for it.
 - **The ptmin = 110 alternative:** `60-100,100-115,115-130,130-150,150-600`, ~77k without a y cut,
   loses 1.2 % instead of 1.6 %.
+
+**Measured on the GB10** (2026-12-13; Pb+Pb 0–30 %, `b_max` 8.57, 2 jobs × 12 events, the
+hadrons-only options above):
+
+- 16.0 / 17.9 s per event in steady state, ~424 events/h together at ~83 % GPU (~7 GB10
+  GPU-seconds per event); the first event of a background 41 / 50 s.
+- CPU 22–29 core-seconds per event; peak memory 11.9 / 12.9 GB per job.
+- Disk 4.6 MB/event (N_coll 811) and 6.4 MB/event (N_coll 1300), ~5.3 MB/event on average.
+- Particlize only (8 events, N_coll 589): 11.5 s per event; 126 MB per event for the jet surfaces
+  plus ~3 MB per event for the background's (124 MB per background, 40 events each).
+- The other machines are scaled from this, not measured: the GB10's GPU is ~1.75× slower than an
+  RTX 3090, and an A6000 about as fast as a 3090. A 1-hour test on the target machine comes
+  before the campaign.
+- Lambda: no egress fees; the root disk is lost when the instance is terminated, so the files
+  go out (`upload_follow.py`) while the run goes on.
 
 ## 6. Caveats
 
