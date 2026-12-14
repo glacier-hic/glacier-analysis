@@ -103,6 +103,25 @@ source env/use_tree.sh ~/glacier             # a source build: sets it to the ch
 The installed folder of the container and the wheel is read-only: give the productions an output
 directory of yours (`--outdir`, run_jobs.sh's OUTDIR), or work in your `glacier-examples` copy.
 
+## Versions
+
+glacier-analysis has its own versions, not GLACIER's: the analyses change at their own pace.
+
+- **`main`** is the living version: clone it and `git pull`. It works with GLACIER
+  **1.1.0 or newer**; `python env/check_env.py` says so, and fails with an older GLACIER. The
+  minimum (`MIN_GLACIER` in `env/check_env.py`) is raised in the commit that makes an analysis
+  need newer readers.
+- **Publication tags**, `paper-<name>`: the analyses as a result used them. Each tag's
+  message records the GLACIER version (and image), the productions and the cuts; a tag can get
+  its own Zenodo DOI. Check one out to reproduce that result.
+- **`v1.9`**: the analyses for js-contrib v1.9 (below). The tags `glacier-v1.0.0` and
+  `glacier-v1.1.0` mark the commits GLACIER 1.0.0 and 1.1.0 were tested with; later GLACIER
+  releases get no such tag.
+
+GLACIER's manifest (`glacier.lock.toml`) pins a glacier-analysis commit only as "tested with":
+GLACIER's gate runs these tests and analyses against each GLACIER release. It is not a release
+of the analyses.
+
 ## Tests
 
 ```bash

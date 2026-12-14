@@ -35,6 +35,9 @@ REQUIRED = ["numpy", "h5py", "hdf5plugin", "yaml", "uproot", "awkward", "scipy",
 JUPYTER = ["notebook", "ipykernel", "ipywidgets"]
 VIZ = ["pyvista", "vtk", "imageio", "imageio_ffmpeg"]
 BLOSC = 32001                      # HDF5 filter id of Blosc, the default compression
+#: the oldest GLACIER whose readers (pyglacier) every analysis on this branch works with; raise
+#: it in the commit that makes an analysis need a newer one (README.md, "Versions")
+MIN_GLACIER = "1.1.0"
 
 # a pair file is <stem>.h5; the other .h5 next to it are <stem>_particlize / _hadrons_*
 SUFFIXES = ("_particlize.h5", "_hadrons_bulk_jet.h5", "_hadrons_bulk_bg.h5",
@@ -54,6 +57,29 @@ def warn(msg):
 def fail(msg):
     print(f"  FAIL  {msg}")
     failed.append(msg)
+
+
+def _release(text):
+    """(major, minor, patch) of the first X.Y.Z in text, None if there is none."""
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", text or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def glacier_version_check(v, minimum=MIN_GLACIER):
+    """('ok' | 'warn' | 'fail', message) for pyglacier version string v (pyglacier.version:
+    '1.1.0', 'git v1.1.0-15-g5503b3b' for a checkout past a tag, 'git <sha>', 'unknown')."""
+    have, need = _release(v), _release(minimum)
+    if have is None:
+        return "warn", (f"GLACIER version {v!r}: cannot tell whether it is {minimum} or newer, "
+                        "which these analyses need")
+    if have >= need:
+        return "ok", f"GLACIER {v} (these analyses need {minimum} or newer)"
+    if v.startswith("git "):          # a checkout past an older tag may already have the readers
+        return "warn", (f"GLACIER {v}: a checkout past {'.'.join(map(str, have))}; these "
+                        f"analyses need {minimum} or newer, make sure it has their readers")
+    return "fail", (f"GLACIER {v} is older than {minimum}, which these analyses need: update "
+                    "GLACIER (image, Mac wheel or checkout), or check out the glacier-analysis "
+                    "tag of a publication made with your version (README.md, \"Versions\")")
 
 
 def version(name):
@@ -85,6 +111,13 @@ def check_packages():
         import pyglacier
         from pyglacier.hadrons_h5 import HadronFileReader  # noqa: F401
         ok(f"jetscape from {os.path.dirname(pyglacier.__file__)}")
+        try:
+            from pyglacier.version import version as glacier_version
+            status, msg = glacier_version_check(glacier_version())
+        except ImportError:
+            status, msg = "warn", f"GLACIER's version unknown (no pyglacier.version); these " \
+                                  f"analyses need {MIN_GLACIER} or newer"
+        {"ok": ok, "warn": warn, "fail": fail}[status](msg)
         if pyglacier.HAS_CORE:
             ok("pyjetscape_core is importable (not needed here)")
         else:
