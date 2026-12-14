@@ -21,9 +21,14 @@ Pb+Pb pilot. Model results, not vetted.**
   `--pthat-bins 80-90,90-100,100-115,115-140,140-600` with equal events per window needs ~118k
   and keeps 98 % of the dijets.
 - **With a cut on the leading parton's p_T after ISR/MPI**, applied before shower and hydro as
-  `--parton-ymax` is: ~**55k–100k**. The cut does not exist yet; it would be a proposed
-  `--parton-ptmin`. At 110 GeV it loses 1.2 % of the selected dijets, and
-  `--pthat-bins 60-100,100-115,115-130,130-150,150-600` needs **~77k**.
+  `--parton-ymax` is: ~**55k–100k**. The cut is `--parton-ptmin` (GLACIER 1.2.0, X-SCAPE's
+  `<partonPtMin>`, glacier-hic/X-SCAPE#2). At 110 GeV it loses 1.2 % of the selected dijets, and
+  `--pthat-bins 60-100,100-115,115-130,130-150,150-600` needs **~77k**; at 115 GeV,
+  `60-105,105-125,125-150,150-600` needs **~65k**.
+- **For consideration: a parton rapidity cut in the `any` mode** (section 5). jet1 must have
+  \|η\| < 1.0, so `--parton-ymax 1.2 --parton-y-mode any` together with `--parton-ptmin 115`
+  loses no further dijets and needs **~55k** (15 % fewer), but the sample then serves only
+  selections with a central jet.
 - **Equal or optimal events per window differ by 3–5 %** for the good layouts. The usual
   `--jets-per-bin` layout is fine: 5 windows × `--jets-per-bin 5` = 25 events per background.
 - **Time** (RTX box, an estimated 500–600 dijet events/h): ~77k events ≈ 5–6 days, or ~3 with
@@ -151,7 +156,8 @@ is enough for the comparison.
   160, 180, 200, 230, 260, 300, 400, 600.
 - **Generator-level pre-filters** happen before shower and hydro, so a rejected event costs
   nothing; the window σ is × the kept fraction.
-  - Rapidity: \|y\| < Y on both hardest partons (`--parton-ymax Y --parton-y-mode both`).
+  - Rapidity: \|y\| < Y on both hardest partons (`--parton-ymax Y --parton-y-mode both`), on the
+    hardest (`leading`) or on either of the two (`any`): the fifth field of `--scenario`.
   - **p_T: the hardest status-62 parton above p_T,min.** These partons already carry the ISR kick
     that lifts a jet above p̂T, so the cut rejects most low-p̂T events that will never make jet1
     > 130 GeV.
@@ -171,8 +177,9 @@ is enough for the comparison.
 | events kept by p_T,parton > 110 | 2.2 % | 12.6 % | 26.9 % | 59.6 % | 95.5 % | 99.2 % | 100 % | … | | | | |
 
 The 60–80 GeV share rests on 9 selected events of 30k; 80–90 on 124. Class shares: < 0.5:
-29–31 %, 0.5–1.0: 30 %, 1.0–1.5: 24–25 %, 1.5–2.0: 16 %. A parton rapidity cut (\|y\| < 2.2–2.5)
-loses 2–3 % of the selected dijets and gains little, so it is not used.
+29–31 %, 0.5–1.0: 30 %, 1.0–1.5: 24–25 %, 1.5–2.0: 16 %. A parton rapidity cut on both partons
+(\|y\| < 2.2–2.5, mode `both`) loses 2–3 % of the selected dijets and gains little, so the table
+below has none; the `any` mode is the better choice (section 5).
 
 **The best layouts** (`python window_layout_dijet.py --complete 0.975`; N = events for all three
 targets, equal events per window unless "optimal"):
@@ -205,12 +212,69 @@ Without the filter the vacuum case needs ~160k events for full completeness, and
   in the printout. That needs a separate set of jobs per window group. Equal windows cost 2–5 %
   more in the layouts of the table, but ~20 % more in the 80-90,90-100,… layout with the parton
   cut (the cut makes the low windows' σ small, so they need fewer events than an equal share).
-- **`--parton-ptmin` would be new.** It is the analogue of PythiaGun's `<partonYMax>` (regenerate
-  before any shower or hydro, cross section × kept / tried), on the hardest status-62 parton's
-  p_T. It is a small X-SCAPE PythiaGun change plus the `run_prod_jet.py` option, with the
-  acceptance recorded per window as for `--parton-ymax`. Without it, use the "none" rows.
+- **`--parton-ptmin`** (GLACIER 1.2.0) is the analogue of PythiaGun's `<partonYMax>` (regenerate
+  before any shower or hydro, cross section × kept / tried), on the hardest handed-over parton's
+  p_T: X-SCAPE's `<partonPtMin>`, recorded per window as `--parton-ymax` is. A 4,000-event vacuum
+  test at 115 GeV kept 4.2 % of 60–105 and 72 % of 105–125, as the sample predicts (4.15 %, 73.5 %).
+  With an older GLACIER, use the "none" rows.
 
-## 5. Caveats
+## 5. For consideration: the campaign and the parton rapidity cut
+
+Added 2026-12-13, after `--parton-ptmin` went into GLACIER 1.2.0. Same sample and stand-ins
+(δ̄ = 0.11, σ_bg = 10 GeV), `--complete 0.975`.
+
+**CMS's η cuts are jet1 \|η\| < 1.0 and jet2 \|η\| < 2.0** (2602.19431, p. 3); the \|η\| < 2.4 is
+the tracks'. The paper gives full trigger efficiency and the best JER as the reason. Probably
+also: jet1 is the reference of Δη_ch,jet1, and a central jet1 keeps the signal region (−2.4 to
+−0.6) and the sideband (1.5 to 2.5) mostly inside the tracker (not stated by CMS).
+
+**The parton y cut, on top of `--parton-ptmin 115`**, layout 60-105,105-125,125-150,150-600, equal
+events per window:
+
+| y cut (`--parton-ymax`, `--parton-y-mode`) | N | dijets lost (worst class) |
+|---|---|---|
+| none | 65.1k | 1.6 % |
+| `both`, \|y\| < 2.5 | 59.2k | 3.6 % |
+| `both`, \|y\| < 2.0 | 48.7k | 6.5 % |
+| `leading`, \|y\| < 2.0 | 58.2k | 1.6 % |
+| `leading`, \|y\| < 1.8 | 56.2k | 2.8 % |
+| `any`, \|y\| < 1.3 | 57.3k | 1.6 % |
+| **`any`, \|y\| < 1.2** | **55.2k** | 1.6 % |
+| `any`, \|y\| < 1.1 | 52.7k | 1.6 % |
+| `any`, \|y\| < 1.0 | 50.0k | 1.7 % |
+| `any`, \|y\| < 0.9 | 48.1k | 6.0 % |
+
+- **`both` is the wrong mode here:** jet2 may sit at \|η\| < 2, and its parton often further out.
+  **`any`** fits: jet1 (\|η\| < 1) comes from one of the two hardest partons.
+- `any`, \|y\| < 1.2 saves 15 % in every scenario: vacuum 49.7k → 41.9k, δ̄ = 0.2 86.5k → 73.9k.
+  The four windows stay the best equal layout with the cut (`--windows 4`).
+- **Why 1.2 and not 1.0:** the loss jumps at 0.9, and this sample has FSR off, so its jets follow
+  the partons closely. In production MATTER showers them and the medium broadens them, which
+  moves the jet axis further from the parton's y. The margin of 0.2 costs ~10 % more events
+  than 1.0. The pilot checks it: the files record the partons' y per event, so jet1's η − parton
+  y comes out directly.
+- **The price:** a sample with the y cut serves only selections with a central jet. With
+  `--parton-ptmin` alone it also serves other dijet selections with jets out to \|η\| ≈ 2 (as long
+  as jet1 > ~130 GeV); the pT cut ties the sample to this selection less than the y cut does.
+
+**The campaign, as considered** (estimates, not vetted):
+
+| | pT cut only | pT and y cut |
+|---|---|---|
+| options | `--pthat-bins 60-105,105-125,125-150,150-600 --parton-ptmin 115` | the same, plus `--parton-ymax 1.2 --parton-y-mode any` |
+| events per window (equal) | 16.3k | 13.8k |
+| events (nominal; vacuum … δ̄ = 0.2) | ~65k (50k … 87k) | ~55k (42k … 74k) |
+| RTX box alone / with the GB10 | ~4.5–5.5 / ~3 days | ~4–4.5 / ~2.5 days |
+
+- `--jets-per-bin 10`: 40 jet events per background (4 windows × 10).
+- Hadronization on the particlize route: `hadronize.py --oversample 40 --n-frag 40 --correlated`.
+- The optimal split per window is within 0.2 % of equal for this layout.
+- Stages: a pilot of ~1,000 events per window first (section 6, last item), then the main run,
+  topped up per window with more seeds if the pilot asks for it.
+- **The ptmin = 110 alternative:** `60-100,100-115,115-130,130-150,150-600`, ~77k without a y cut,
+  loses 1.2 % instead of 1.6 %.
+
+## 6. Caveats
 
 - **Vacuum PYTHIA, not MATTER/LBT in the medium:**
   - the quenching is a p_T scaling with a Gamma spread, and the background a Gaussian (real
@@ -229,7 +293,7 @@ Without the filter the vacuum case needs ~160k events for full completeness, and
   through the map step and `deta.py`'s R4, then `pthat_alloc.py`'s method on its per-event rows,
   replaces these estimates.
 
-## 6. Use
+## 7. Use
 
 ```bash
 cd analysis/dijet
@@ -237,10 +301,12 @@ python pthat_vacuum.py                        # ~3 min, 15 processes -> ../runs/
 python window_layout_dijet.py                 # the scenarios above, keep >= 99 %   (seconds)
 python window_layout_dijet.py --complete 0.975
 python window_layout_dijet.py --scenario 0.11,10,,110 --eval 60-100,100-115,115-130,130-150,150-600
+python window_layout_dijet.py --complete 0.975 --windows 4 --scenario 0.11,10,1.2,115,any --eval 60-105,105-125,125-150,150-600
 python window_layout_dijet.py --help          # targets, Kish factor, numbers of windows
 ```
 
-`--scenario dbar,sigma_bg[,ymax[,ptmin]]`; `--eval` takes edges on the grid. The samples
+`--scenario dbar,sigma_bg[,ymax[,ptmin[,ymode]]]`, ymode `both` (default), `leading` or `any`;
+`--eval` takes edges on the grid. The samples
 (`runs/dijet_pthat/data/vacuum_{nofsr,fsr}/w_*.npz`, 34 and 23 MB) are git-ignored with `runs/`.
 
 **Related tools:**

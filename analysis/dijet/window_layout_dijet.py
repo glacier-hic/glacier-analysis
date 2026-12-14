@@ -19,8 +19,9 @@ Pb+Pb stand-ins on the vacuum jets: each jet's pT x (1 - delta), delta ~ Gamma(s
 CMS's cuts: the two hardest jets in |eta| < 2, jet1 > 130 GeV with |eta| < 1, jet2 > 50 GeV, dphi > 5pi/6.
 
 Generator-level pre-filters, applied before shower and hydro (rejected events cost nothing; sigma x kept
-fraction): the two hardest status-62 partons |y| < ymax (run_prod_jet.py --parton-ymax Y --parton-y-mode
-both), and the hardest one pT > ptmin (a proposed --parton-ptmin: not an option of run_prod_jet.py today).
+fraction): the two hardest status-62 partons and |y| < ymax (run_prod_jet.py --parton-ymax Y --parton-y-mode
+MODE: 'both' both partons (the default here), 'leading' the hardest, 'any' either of the two), and the hardest
+one pT > ptmin (run_prod_jet.py --parton-ptmin, GLACIER 1.2.0 with X-SCAPE's <partonPtMin>).
 
 No bias: the windows (lower edge, upper edge) and the filters together keep >= --complete of every class's
 selected sigma; without this the lower edge moves to 130 GeV and drops a third of the selected dijets."""
@@ -84,12 +85,13 @@ class Sample:
 class Layout:
     """the per-interval sums of one scenario on the EDGES grid"""
 
-    def __init__(self, S, dbar, sbg, ymax, ptmin, kish):
+    def __init__(self, S, dbar, sbg, ymax, ptmin, kish, ymode="both"):
         self.kish = kish
         cls = S.select(dbar, sbg)
         keep = np.ones(len(S.pth), bool)
         if ymax:
-            keep &= np.abs(S.p62[:, :, 1]).max(1) < ymax
+            ay = np.abs(S.p62[:, :, 1])
+            keep &= {"both": ay.max(1), "leading": ay[:, 0], "any": ay.min(1)}[ymode] < ymax
         if ptmin:
             keep &= S.p62[:, 0, 0] > ptmin
         self.keep_frac = (S.dens * keep).sum() / S.dens.sum()
@@ -140,8 +142,12 @@ class Layout:
 
 
 def parse_scenario(s):
-    v = (s.split(",") + ["", "", "", ""])[:4]
-    return float(v[0] or 0), float(v[1] or 0), float(v[2]) if v[2] else None, float(v[3]) if v[3] else None
+    v = (s.split(",") + ["", "", "", "", ""])[:5]
+    ymode = v[4] or "both"
+    if ymode not in ("both", "leading", "any"):
+        raise SystemExit(f"--scenario: the y mode is both, leading or any, got '{ymode}'")
+    return (float(v[0] or 0), float(v[1] or 0), float(v[2]) if v[2] else None, float(v[3]) if v[3] else None,
+            ymode)
 
 
 def main():
@@ -150,7 +156,8 @@ def main():
     ap.add_argument("--vacuum", default=runs.data("dijet_pthat", "vacuum_nofsr"),
                     help="pthat_vacuum.py's directory (default runs/dijet_pthat/data/vacuum_nofsr)")
     ap.add_argument("--scenario", action="append",
-                    help="dbar,sigma_bg[,ymax[,ptmin]], e.g. 0.11,10,,110 (repeatable; default: README_pthat.md's)")
+                    help="dbar,sigma_bg[,ymax[,ptmin[,ymode]]], e.g. 0.11,10,,110 or 0.11,10,1.2,115,any; ymode "
+                         "both (default), leading or any (repeatable; default: README_pthat.md's)")
     ap.add_argument("--complete", type=float, default=0.99,
                     help="windows x filters keep at least this fraction of every class's selected sigma (0.99)")
     ap.add_argument("--kish", type=float, default=0.848,
@@ -165,9 +172,10 @@ def main():
           f"{min(w[0] for w in S.windows):g}-{max(w[1] for w in S.windows):g} GeV; edge grid {' '.join(f'{e:g}' for e in EDGES)}; "
           f"kept >= {100 * a.complete:g} %; targets " + ", ".join(f"{g} {T}" for g, T in TARGET.items()))
     for sc in a.scenario or SCENARIOS:
-        dbar, sbg, ymax, ptmin = parse_scenario(sc)
-        L = Layout(S, dbar, sbg, ymax, ptmin, a.kish)
-        print(f"\n=== dbar {dbar:g}, sigma_bg {sbg:g} GeV, |y_parton| < {ymax}, pT_parton > {ptmin}: class shares "
+        dbar, sbg, ymax, ptmin, ymode = parse_scenario(sc)
+        L = Layout(S, dbar, sbg, ymax, ptmin, a.kish, ymode)
+        print(f"\n=== dbar {dbar:g}, sigma_bg {sbg:g} GeV, |y_parton| < {ymax}"
+              + (f" ({ymode})" if ymax else "") + f", pT_parton > {ptmin}: class shares "
               + ", ".join(f"{g} {100 * v:.0f}%" for g, v in L.share.items())
               + f"; the filter keeps {100 * L.keep_frac:.2f}% of the generated sigma and loses "
               f"{100 * L.filt_loss:.1f}% of the selected (worst class)")
