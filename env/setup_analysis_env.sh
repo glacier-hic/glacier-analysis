@@ -172,15 +172,21 @@ else                                                               # GLACIER
     [ -f "$GL_DIR/glacier.lock.toml" ] || die "$GL_DIR is not a glacier checkout"
     PKG="$GL_DIR/python"                                           # pyglacier (+ the jetscape shim)
     EXDIR="$GL_DIR/production"
-    # glacier-contrib (FastHydro, Visualization): where tools/glacier fetch puts it
-    CONTRIBS="$GL_DIR/external/xscape/external_packages/js-contrib/contribs"
+    # glacier-contrib (FastHydro, Visualization): where tools/glacier fetch puts it, by the
+    # manifest's name for it: external/glacier-contrib from GLACIER 1.3 (component
+    # glacier-contrib), X-SCAPE's external_packages/js-contrib before (component js-contrib)
+    if grep -q '^\[components\.glacier-contrib\]' "$GL_DIR/glacier.lock.toml"; then
+        CONTRIB_COMP=glacier-contrib; CONTRIBS="$GL_DIR/external/glacier-contrib/contribs"
+    else
+        CONTRIB_COMP=js-contrib; CONTRIBS="$GL_DIR/external/xscape/external_packages/js-contrib/contribs"
+    fi
 fi
 glacier_contrib() {  # glacier-contrib at the manifest's commit, unless the checkout has it
     [ -z "$GL_DIR" ] || [ -d "$CONTRIBS" ] && return 0
     local c
-    c=$(awk '/^\[components\.js-contrib\]/ {f = 1; next} /^\[/ {f = 0}
+    c=$(awk -v comp="$CONTRIB_COMP" '$0 == "[components." comp "]" {f = 1; next} /^\[/ {f = 0}
              f && /^commit/ {gsub(/"/, "", $3); print $3; exit}' "$GL_DIR/glacier.lock.toml")
-    [ -n "$c" ] || die "no js-contrib commit in $GL_DIR/glacier.lock.toml"
+    [ -n "$c" ] || die "no $CONTRIB_COMP commit in $GL_DIR/glacier.lock.toml"
     clone_at https://github.com/glacier-hic/glacier-contrib.git "$(dirname "$CONTRIBS")" "$c"
 }
 
