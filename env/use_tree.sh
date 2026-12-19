@@ -1,4 +1,10 @@
-# env/use_tree.sh -- use glacier-analysis with a GLACIER source build, in its own (conda) environment.
+# env/use_tree.sh -- point glacier-analysis at a GLACIER tree other than the environment's own.
+#
+# Not needed for the tree a js_fno environment was made from: its install script installs that
+# checkout's pyglacier and glacier-contrib (editable), and pyglacier.paths finds its production/
+# and external/xscape/build_gpu.  `conda activate js_fno` is all the analyses need there.  This
+# script is for another tree in the same shell: a second checkout or worktree, another build
+# directory, a js-contrib-era tree (v1.9).
 #
 #   conda activate js_fno                                   # the env the tree was built in
 #   source ~/JetScape/glacier-analysis/env/use_tree.sh ~/JetScape/glacier [BUILD_DIR]   # a GLACIER checkout
@@ -11,7 +17,8 @@
 #   JS_EXAMPLE       = <tree>/external_packages/js-contrib/contribs/PyJetscape/example
 #   JETSCAPE_BUILD   = BUILD_DIR, default <tree>/build_gpu
 # A GLACIER checkout (or its external/xscape) instead: the package (pyglacier, with its jetscape
-# shim) and the examples from glacier's python/, FastHydro from the tree's js-contrib, X-SCAPE in
+# shim) and the examples from glacier's python/, FastHydro from its glacier-contrib (1.3 on:
+# external/glacier-contrib; up to 1.2 in X-SCAPE's external_packages/js-contrib), X-SCAPE in
 # glacier/external/xscape.
 # Source it again with another tree to switch (several trees side by side: production,
 # glacier, worktrees). Nothing is installed; it works in bash and zsh. The analysis packages
@@ -25,14 +32,21 @@ if [ -n "$_jsa_tree" ] && [ -f "$_jsa_tree/glacier.lock.toml" ]; then           
 elif [ -n "$_jsa_tree" ] && [ -f "$_jsa_tree/../../glacier.lock.toml" ]; then  # its external/xscape
     _jsa_glacier=$(cd "$_jsa_tree/../.." && pwd)
 fi
-if [ -z "$_jsa_tree" ] || [ ! -d "$_jsa_tree/external_packages/js-contrib/contribs" ]; then
-    echo "use_tree.sh: give an X-SCAPE tree with external_packages/js-contrib, or a glacier" \
-         "checkout, e.g. source env/use_tree.sh ~/JetScape/X-SCAPE" >&2
-    unset _jsa_tree _jsa_glacier
+# the contribs: a glacier checkout's external/glacier-contrib (GLACIER 1.3 on), else the tree's
+# external_packages/js-contrib (GLACIER up to 1.2, js-contrib-era trees)
+_jsa_jsc=""
+if [ -n "$_jsa_glacier" ] && [ -d "$_jsa_glacier/external/glacier-contrib/contribs" ]; then
+    _jsa_jsc="$_jsa_glacier/external/glacier-contrib/contribs"
+elif [ -n "$_jsa_tree" ] && [ -d "$_jsa_tree/external_packages/js-contrib/contribs" ]; then
+    _jsa_jsc=$(cd "$_jsa_tree/external_packages/js-contrib/contribs" && pwd)
+fi
+if [ -z "$_jsa_tree" ] || [ ! -d "$_jsa_tree" ] || [ -z "$_jsa_jsc" ]; then
+    echo "use_tree.sh: give a glacier checkout (with tools/glacier fetch run), or an X-SCAPE tree" \
+         "with external_packages/js-contrib, e.g. source env/use_tree.sh ~/glacier" >&2
+    unset _jsa_tree _jsa_glacier _jsa_jsc
     return 1 2>/dev/null || exit 1
 fi
 _jsa_tree=$(cd "$_jsa_tree" && pwd)
-_jsa_jsc="$_jsa_tree/external_packages/js-contrib/contribs"
 if [ -n "$_jsa_glacier" ]; then                    # GLACIER: python/python (step 5), or python/
     _jsa_pkg="$_jsa_glacier/python/python"; [ -d "$_jsa_pkg/pyglacier" ] || _jsa_pkg="$_jsa_glacier/python"
     _jsa_example="$_jsa_glacier/python/example"; [ -d "$_jsa_example" ] || _jsa_example="$_jsa_glacier/production"
@@ -45,6 +59,7 @@ _jsa_clean=""
 while IFS= read -r _jsa_p; do                    # one path per line: the same in bash and zsh
     case "$_jsa_p" in
         */external_packages/js-contrib/contribs/PyJetscape/python|*/external_packages/js-contrib/contribs/FastHydro/python) ;;
+        */external/glacier-contrib/contribs/FastHydro/python) ;;
         "$_jsa_pkg"|*/python/python|*/glacier/python) ;;    # a glacier tree's package, set before
         "") ;;
         *) _jsa_clean="${_jsa_clean:+$_jsa_clean:}$_jsa_p" ;;

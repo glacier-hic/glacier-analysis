@@ -23,7 +23,7 @@ Ask the user if it is not clear; the commands differ.
 | **analysis venv** | `~/.venvs/glacier_analysis` (made by `env/setup_analysis_env.sh` of this clone) | `source ~/.venvs/glacier_analysis/bin/activate`, then `python analysis/...` |
 | **Mac wheel** (glacier-macos) | `~/.venvs/glacier-VER`; this clone usually at `~/glacier-work/glacier-analysis` | `source ~/.venvs/glacier-VER/bin/activate`, then `python analysis/...` |
 | **production container** | `docker` or `apptainer` on the host; this clone inside the folder mounted at `/work` (`$WORK/glacier-analysis`, `/work/glacier-analysis` inside) | wrapped: `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/glacier-analysis IMAGE python analysis/...` (no `--gpus` for analyses; Apptainer: `apptainer exec --pwd /work/glacier-analysis --bind "$WORK:/work" glacier_prod.sif python ...`) |
-| **GLACIER source build** | a conda env (`js_fno`) and a glacier checkout with `external/xscape/build_gpu` | `conda activate js_fno; source env/use_tree.sh <glacier checkout>`, then `python analysis/...` |
+| **GLACIER source build** | a conda env (`js_fno`) and a glacier checkout with `external/xscape/build_gpu` | `conda activate js_fno`, then `python analysis/...` (`source env/use_tree.sh <tree>` only for another tree than the env's own) |
 
 On a Mac the user's Terminal runs zsh, which hands a pasted `# comment` on to the command unless
 `interactivecomments` is on, and then runs nothing of the pasted block (`zsh: number expected`):
@@ -113,7 +113,7 @@ environment:
 
 ```bash
 EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers
-export JS_EXAMPLE=$EX                       # what the scripts here use (a source build: use_tree.sh sets it)
+export JS_EXAMPLE=$EX                       # what the scripts here use (use_tree.sh sets it for another tree)
 ```
 
 - The scripts here that **make their own input files** run those drivers:

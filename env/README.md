@@ -77,17 +77,28 @@ instead of `-v`. More: [`README_Container_Usage.md`](https://github.com/glacier-
 
 ## With an X-SCAPE source build (conda)
 
-A source build's environment (for example `js_fno`, or `fno_env_mlx` on the M3) does not
-install the `jetscape` package: the analyses take it, with the drivers and the build, from
-one X-SCAPE tree. `use_tree.sh` points the current shell at it; nothing is installed:
+**GLACIER 1.3 and later, `js_fno` from its install script:** nothing to do. The script installs
+the checkout's pyglacier and glacier-contrib (editable), and `pyglacier.paths` finds the
+checkout's `production/` and `external/xscape/build_gpu`:
 
 ```bash
 conda activate js_fno
-source ~/JetScape/glacier-analysis/env/use_tree.sh ~/glacier            # [BUILD_DIR], default external/xscape/build_gpu
 python analysis/wake_hadrons.py ...                                  # from your glacier-analysis clone
 ```
 
-It sets `PYTHONPATH` (a glacier checkout's `python/` and glacier-contrib's FastHydro; an X-SCAPE
+**Another tree than the environment's own** (a second checkout or worktree, another build
+directory, a js-contrib v1.9 tree, or an environment of your own such as `fno_env_mlx` on the
+M3 without the packages installed): `use_tree.sh` points the current shell at it; nothing is
+installed:
+
+```bash
+conda activate js_fno
+source ~/glacier-analysis/env/use_tree.sh ~/other-glacier             # [BUILD_DIR], default external/xscape/build_gpu
+python analysis/wake_hadrons.py ...
+```
+
+It sets `PYTHONPATH` (a glacier checkout's `python/` and glacier-contrib's FastHydro, from
+`external/glacier-contrib` from GLACIER 1.3 on, X-SCAPE's `external_packages/js-contrib` before; an X-SCAPE
 tree of js-contrib v1.9: its PyJetscape and FastHydro `python/`), `JS_EXAMPLE` (the drivers and
 configs that the data-making scripts run: the checkout's `production/`, js-contrib's
 `contribs/PyJetscape/example`) and `JETSCAPE_BUILD`. Source it again with another checkout to
