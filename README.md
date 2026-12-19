@@ -34,7 +34,7 @@ the analyses from your clone:
 | any computer | anywhere, e.g. `~/glacier-analysis` | `env/setup_analysis_env.sh` ([below](#environment)) |
 | Mac wheel (glacier-macos) | next to the examples, `~/glacier-work/glacier-analysis` | the wheel's: `source ~/.venvs/glacier-1.0.0/bin/activate`, nothing more |
 | production container | into the folder you mount at `/work`: `work/glacier-analysis`, `/work/glacier-analysis` inside | the image's (not the `-slim` tags) |
-| GLACIER source build | anywhere | its conda env, with `source env/use_tree.sh <glacier checkout>` |
+| GLACIER source build | anywhere | its conda env: `conda activate js_fno`, nothing more |
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # e.g. next to the Mac wheel's examples
@@ -80,8 +80,10 @@ source ~/.venvs/glacier-<version>/bin/activate                       # the Mac w
 docker run --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis ...   # the container: the clone in work/
 ```
 
-A GLACIER source build (for developers) works from its conda environment with
-`source env/use_tree.sh <glacier checkout>`.
+A GLACIER source build (for developers) works from its conda environment, `js_fno`: the
+install script installs the checkout's pyglacier and glacier-contrib, and pyglacier finds the
+checkout's `production/` and build. `source env/use_tree.sh <tree>` is only for pointing a shell
+at another tree (a second checkout, another build directory, a js-contrib v1.9 tree).
 
 ## Where the production drivers are
 
@@ -97,7 +99,7 @@ once per shell:
 ```bash
 export JS_EXAMPLE=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # any GLACIER setup
 export JS_EXAMPLE=~/glacier-work/production        # or your glacier-examples copy (Mac wheel; container: /work/production)
-source env/use_tree.sh ~/glacier             # a source build: sets it to the checkout's
+source env/use_tree.sh ~/other-glacier       # another tree than js_fno's own: sets it to that one's
 ```
 
 The installed folder of the container and the wheel is read-only: give the productions an output

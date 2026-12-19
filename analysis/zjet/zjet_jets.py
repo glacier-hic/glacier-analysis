@@ -556,7 +556,7 @@ def main():
         ptx = pt if sn is None else smear(pt, *sn, rng)
         c = {**z_counts(Ep, selp, wp), **pair_sums(Ep, selp, e, ptx, eta, phi, wj)}
         res[key] = with_errors(c, Ep["event"], a.blocks)
-    lines.append(f"pp: {int(selp.sum())} Z's (CMS 1702.01060's cuts) of {len(selp)} in {" ".join(a.pp)}")
+    lines.append(f"pp: {int(selp.sum())} Z's (CMS 1702.01060's cuts) of {len(selp)} in {' '.join(a.pp)}")
 
     # ── Pb+Pb
     Eb, Jb, Bb = load_jets(a.pbpb)
@@ -587,7 +587,7 @@ def main():
     rc = ak.to_numpy(ak.flatten(Jb["rc_dpt"])) if "rc_dpt" in Jb else np.zeros(0)
     sig_rc = float(np.std(rc)) if len(rc) else 0.0
     lines.append(f"Pb+Pb: {int(selb.sum())} Z's of {len(selb)} on {n_bg} hydro background(s) in "
-                 f"{" ".join(a.pbpb)}" + ("" if n_bg >= 2 else
+                 f"{' '.join(a.pbpb)}" + ("" if n_bg >= 2 else
                                 " (jackknife over events: errors underestimated)"))
     # B_own: the Z's own background, sample k of bulk_bg against sample k of the event; with
     # extra hard scatterings bulk_bg k + the event's extras (the map step's bgx, per row)

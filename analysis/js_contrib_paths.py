@@ -39,11 +39,15 @@ def pyjetscape_dir() -> Path:
 
 def contribs_dir() -> Path:
     """glacier-contrib's contribs/ (FastHydro, Visualization, ...): where tools/glacier fetch
-    and env/setup_analysis_env.sh put it, external/xscape/external_packages/js-contrib in the
-    glacier checkout; js-contrib's contribs/ up to v1.9."""
+    and env/setup_analysis_env.sh put it, external/glacier-contrib in a glacier checkout from
+    1.3 on, external/xscape/external_packages/js-contrib up to 1.2; js-contrib's contribs/ up
+    to v1.9."""
     root = pyjetscape_dir()
-    fetched = root / "external" / "xscape" / "external_packages" / "js-contrib" / "contribs"
-    return fetched if fetched.is_dir() else root.parent
+    for fetched in (root / "external" / "glacier-contrib" / "contribs",
+                    root / "external" / "xscape" / "external_packages" / "js-contrib" / "contribs"):
+        if fetched.is_dir():
+            return fetched
+    return root.parent
 
 
 def tutorials_dir() -> Path:
