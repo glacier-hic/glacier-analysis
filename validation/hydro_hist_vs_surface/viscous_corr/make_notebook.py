@@ -41,7 +41,7 @@ MUSIC's own surfaces stored. MUSIC's stored history stands in for a perfect FNO.
 | `hist` | found in the history (old lab-$v_z$ interpolation) | 0 |
 | `hist_relax` | found in the history (old interpolation) | rebuilt (prototype) |
 | `hist_relax_ufix` | the history's, $u^\mu$ interpolated in Milne components | rebuilt (prototype) |
-| **`hist_visc`** | the history's, X-SCAPE with the Milne interpolation | **rebuilt by X-SCAPE `HistoryViscous` (C++, CPU)** |
+| **`hist_visc`** | the history's, **u^μ interpolated in Milne components** (X-SCAPE, on by default) | **rebuilt by X-SCAPE `HistoryViscous` (C++, CPU)**: both fixes, the released code |
 | `hist_visc_gpu` | as `hist_visc` | the same on the GPU (CUDA) |
 
 `hist_visc` is what the released code does (`make_surfaces.py hist_visc`, the FNO route's
@@ -60,7 +60,7 @@ STYLE = {
     "ref_ideal":  dict(color="0.55", lw=1.4, ls="--", label="ref_ideal: MUSIC surface, no δf"),
     "hist":       dict(color="tab:red", lw=1.6, label="hist: history, no δf"),
     "hist_relax": dict(color="tab:blue", lw=1.4, ls="-.", label="hist_relax: history, rebuilt π, Π, old v_z interp."),
-    "hist_visc":  dict(color="tab:purple", lw=2.2, label="hist_visc: history, HistoryViscous (released)"),
+    "hist_visc":  dict(color="tab:purple", lw=2.2, label="hist_visc: history, Milne u, rebuilt π, Π (released)"),
     "ref_relax":  dict(color="tab:green", lw=1.4, ls=":", label="ref_relax: MUSIC surface, rebuilt π, Π"),
 }
 VARS = [v for v in VARS if f"had/{v}/{LEG}/dndeta" in z.files]
@@ -69,15 +69,16 @@ had = lambda v, name: z[f"had/{v}/{LEG}/{name}"]
 N_EV = had("ref", "dndeta").shape[0]
 rng = np.random.default_rng(7)
 BOOT = rng.integers(0, N_EV, (300, N_EV))
+BASE = "ref"                       # the ratios' denominator
 print("variants:", VARS, "| events:", N_EV)
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3, "font.size": 10})"""))
 C.append(code(r"""def mean_and_ratio(f, v):
     '''f(v, idx) -> array over bins (an event-set statistic).  Returns value, its bootstrap
     error, the ratio to ref and its paired bootstrap error.'''
     allidx = np.arange(N_EV)
-    val, ref = f(v, allidx), f("ref", allidx)
+    val, ref = f(v, allidx), f(BASE, allidx)
     bv = np.array([f(v, i) for i in BOOT])
-    br = np.array([f(v, i) / f("ref", i) for i in BOOT])
+    br = np.array([f(v, i) / f(BASE, i) for i in BOOT])
     return val, bv.std(0), val / ref, br.std(0)
 
 def band(ax, x, y, e, v, step=False):
@@ -89,7 +90,8 @@ def ratio_panel(ax, lo=None, hi=None):
     ax.axhline(1, color="k", lw=0.8)
     if lo is not None:
         ax.set_ylim(lo, hi)
-    ax.set_ylabel("ratio to ref")"""))
+    ax.set_ylabel(f"ratio to {BASE}")"""))
+I_PLOTS = len(C)                   # sections 1-3: reused for section 8
 C.append(md("## 1. Charged-hadron $dN/d\\eta$"))
 C.append(code(r"""ee = E["ETA_EDGES"]; xc = 0.5 * (ee[1:] + ee[:-1]); dEta = np.diff(ee)   # dndeta = counts per bin
 f = lambda v, i: had(v, "dndeta")[i].mean(0) / dEta
@@ -174,6 +176,7 @@ for v in VARS:
         y, e, r, er = mean_and_ratio(lambda v, i, n=n: vn_int(v, i, n), v)
         s.append(f"v{n}{{2}} = {y[0]:.4f}  ({100*(r[0]-1):+5.1f} ± {100*er[0]:.1f} %)")
     print(f"{v:12s} " + "   ".join(s))"""))
+I_PLOTS_END = len(C)
 C.append(md(r"""## 4. All variants against `ref`, and the jet leg
 
 `hadron_table.py` (`scripts/`): shifts relative to `ref` in % at mid-rapidity, paired
@@ -227,6 +230,89 @@ C.append(md(r"""## 7. Reading
   the history's grid ends at |η_s| = 4.84. $v_4$ is not resolved with 100 events.
 - Good enough for bulk yields, spectra, $v_2$, $v_3$ and the jet background; the wake from a
   history stays about 11 % low."""))
+# ── 8. MUSIC vs the FNO, both run from the strings ───────────────────────────────────────
+import copy
+C.append(md(r"""## 8. MUSIC against the FNO with the viscous correction, both run from the strings
+
+Sections 1–7 start from MUSIC's stored evolution. Here both routes run as normal jobs, from the
+same 3D MC-Glauber strings: **the same seeds, so the same collisions and hard scatterings**
+(the per-event multiplicities correlate at 0.99, the jets' pTHat are equal event by event).
+
+| route | driver | hydro | freeze-out |
+|---|---|---|---|
+| `music` | `run_prod_jet_single.py` (`AuAu_JS_tune_AA22_3d.xml`) | MUSIC, its own grid | MUSIC's surface, **its own** $\pi^{\mu\nu}$, $\Pi$: the truth |
+| `fno` | `run_fno_live.py` (`AuAu_0_10_fno_live_jet.xml`) | the strings to 0.7 fm/c by MUSIC, then **U400_s2** (four-velocity target, 400 training events) | X-SCAPE SurfaceFinder on the FNO grid, Milne $u$, $\pi^{\mu\nu}$, $\Pi$ **rebuilt** (`--viscous`) |
+
+Au+Au 0–10 % (b < 4.7 fm), PythiaGun pTHat 30–40 GeV, MATTER + LBT, one hydro leg (no
+liquefier: the FNO has no jet source), Colorless × 10, `--string-gpu`; 4 seeds (101–104) × 50
+events, 100 iSS samples per event; on the M3 Max (MLX, Metal), 2026-12-20. Made by
+`scripts/run_fno_vs_music.sh`, summarized by `scripts/fno_vs_music.py`
+(`results/summary_fno_vs_music.npz`). Errors: bootstrap over the 200 events, paired."""))
+C.append(code(r"""z = np.load("results/summary_fno_vs_music.npz", allow_pickle=True)
+VARS, BASE = ["music", "fno"], "music"
+STYLE.update({
+    "music": dict(color="k", lw=2.0, label="MUSIC: its own surface + δf"),
+    "fno":   dict(color="tab:purple", lw=2.2, label="FNO U400_s2: rebuilt π, Π (--viscous)"),
+})
+E = {k[6:]: z[k] for k in z.files if k.startswith("edges/")}
+had = lambda v, name: z[f"had/{v}/{LEG}/{name}"]
+N_EV = had("music", "dndeta").shape[0]
+BOOT = np.random.default_rng(7).integers(0, N_EV, (300, N_EV))
+meta = json.loads(str(z["meta"]))
+m, f = had("music", "dndeta").sum(1), had("fno", "dndeta").sum(1)
+print(f"events: {N_EV} per route, same pTHat event by event: {meta['same_pthat']}, "
+      f"multiplicity correlation {np.corrcoef(m, f)[0, 1]:.3f}")"""))
+import uuid
+for c in copy.deepcopy(C[I_PLOTS:I_PLOTS_END]):
+    c["id"] = uuid.uuid4().hex[:8]              # copies need their own cell ids
+    src = c.source
+    for a, b in (("## 1. ", "### 8.1 "), ("## 2. ", "### 8.2 "), ("## 3. ", "### 8.3 "),
+                 ("results/fig_", "results/fig_fno_vs_music_"),
+                 ("Au+Au 0–10 %, background leg: charged hadrons", "Au+Au 0–10 %: MUSIC vs FNO, charged hadrons"),
+                 ("ratio_panel(a1, 0.85, 1.05)", "ratio_panel(a1, 0.9, 1.05)"),
+                 ("ratio to ref", "ratio to MUSIC"), ("shift vs ref [%]", "vs MUSIC [%]")):
+        src = src.replace(a, b)
+    if "The history ends at" in src:
+        src = ("The FNO grid ends at $|\\eta_s|$ = 4.84 (MUSIC's at 6), so the FNO loses hadrons "
+               "beyond $|\\eta| \\approx 3$: the grid, as for `hist_visc` above.")
+    c.source = src
+    C.append(c)
+C.append(md(r"""### 8.4 The jets' hadrons
+
+Charged hadrons at $|\eta| < 1$ from Colorless on the final partons (recoils included), per
+fragmentation: the same hard scatterings losing energy in MUSIC's medium or in the FNO's."""))
+C.append(code(r"""je = z["edges/JET_PT_EDGES"]; jc = 0.5 * (je[1:] + je[:-1])
+J = {v: z[f"jet/{v}/ptspec_ch"] for v in VARS}
+fig, (a0, a1) = plt.subplots(2, 1, figsize=(7.5, 6), sharex=True,
+                             gridspec_kw=dict(height_ratios=[2.2, 1], hspace=0.05))
+for v in VARS:
+    y, e, r, er = mean_and_ratio(lambda v, i: J[v][i].mean(0), v)
+    band(a0, jc, y, e, v); band(a1, jc, r, er, v)
+a0.set_yscale("log"); a0.set_xscale("log"); a0.set_ylabel(r"$dN/dp_T$ per fragmentation [1/GeV]")
+a0.legend(fontsize=8); ratio_panel(a1, 0.6, 1.4); a1.set_xlabel(r"$p_T$ [GeV]")
+a0.set_title("jet hadrons, charged, |η| < 1 (pTHat 30–40 GeV)")
+plt.savefig("results/fig_fno_vs_music_jet_pT.png", dpi=110, bbox_inches="tight"); plt.show()
+np.seterr(divide="ignore", invalid="ignore")      # empty high-pT bins in some resamples
+for lo, hi in ((1, 4), (4, 10), (10, 40)):
+    k = (je[:-1] >= lo) & (je[1:] <= hi)
+    _, _, r, er = mean_and_ratio(lambda v, i: np.array([(J[v][i][:, k] * np.diff(je)[k]).sum(1).mean()]), "fno")
+    print(f"jet hadrons {lo}-{hi} GeV: FNO/MUSIC {r[0]:.3f} ± {er[0]:.3f}")"""))
+C.append(md(r"""### 8.5 Reading
+
+- **The bulk:** the FNO route with the rebuilt viscous terms reproduces MUSIC's own freeze-out
+  (with MUSIC's real $\pi^{\mu\nu}$, $\Pi$) to within about 0.5 % in $dN_{ch}/d\eta$, the
+  identified yields and ⟨pT⟩, and within about 3 % in $v_2\{2\}$ and $v_3\{2\}$ (at 1.5–3σ);
+  $v_4$ is not resolved. Without the correction the FNO's protons are ~28 % low and $v_2$, $v_3$
+  12 % and 30 % high (sections 1–4: what the ideal freeze-out does).
+- The integrated $v_n$ deficit comes from $p_T < 0.6$ GeV, where most hadrons are; above it
+  $v_2(p_T)$ and $v_3(p_T)$ agree with MUSIC's within the errors.
+- The $v_n$ deficit adds what the FNO itself loses (U400_s2 against MUSIC on the same grid:
+  $v_2$ −0.7 ± 2.2 %, glacier-ml-fno's hadronic comparison) and what the coarse grid and the
+  rebuilt fields lose (`hist_visc`: $v_2$ −1.0 ± 0.5 %).
+- $dN/d\eta$ is within 1 % of MUSIC's up to $|\eta| = 2$, 2 % at 3, 3.5 % at 4: the FNO grid
+  ends at $|\eta_s|$ = 4.84.
+- **The jets:** the same hard scatterings in the FNO's medium give MUSIC's jet hadrons within
+  the errors of 200 events above 4 GeV; at 1–4 GeV the FNO's are 4 ± 2 % fewer."""))
 nb["cells"] = C
 nb["metadata"]["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 nbf.write(nb, "viscous_corr.ipynb")

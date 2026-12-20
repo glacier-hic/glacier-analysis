@@ -19,8 +19,9 @@ with 100 events; the jet wake from the history stays about 11 % low (a surface e
 
 | file | what |
 |---|---|
-| [`viscous_corr.ipynb`](viscous_corr.ipynb) | the final comparison (executed): dN/dη, identified dN/dp<sub>T</sub>, v₂{2}(p<sub>T</sub>), v₃{2}(p<sub>T</sub>), all variants against `ref`, the jet leg, the cell-level comparison with MUSIC, the checks |
+| [`viscous_corr.ipynb`](viscous_corr.ipynb) | the final comparison (executed): dN/dη, identified dN/dp<sub>T</sub>, v₂{2}(p<sub>T</sub>), v₃{2}(p<sub>T</sub>), all variants against `ref`, the jet leg, the cell-level comparison with MUSIC, the checks; section 8: MUSIC against the FNO with the correction, both run from the strings |
 | `make_notebook.py` | writes the notebook from `results/` (`python make_notebook.py && jupyter nbconvert --to notebook --execute --inplace viscous_corr.ipynb`) |
+| `results/summary_fno_vs_music.npz` | MUSIC against the FNO (U400_s2, `--viscous`), both from the strings: 200 paired events (section 8) |
 | `results/summary_hist_visc.npz` | `analyze.py`'s summary of the 100 events: per event and leg the hadron histograms of `ref`, `ref_ideal`, `ref_no_shear`, `ref_relax`, `hist`, `hist_relax`, `hist_relax_ufix`, `hist_visc`, `hist_visc_gpu` |
 | `results/fig_*.png` | the notebook's figures |
 | `results/table_hist_visc_vs_ref.txt` | **the final table**: `hist`, `hist_relax_ufix`, `hist_visc`, `hist_visc_gpu`, `ref_relax` against `ref`, background leg |
@@ -99,6 +100,29 @@ Navier–Stokes is enough for Π (τ<sub>Π</sub> ≈ 0.2 fm/c at freeze-out) bu
 dN/dη of `hist_visc` against `ref`: 0.999 at η = 0, 0.987 at η = 3, 0.975 at η = 4 (the
 history's grid ends at |η<sub>s</sub>| = 4.84). Jet leg: the same within 2 % (v₂ −2.0 ± 0.5 %).
 Jet wake (ΔE at |η| < 1): `ref` 23.2 GeV, `ref_relax` 23.0 GeV, `hist_visc` 20.6 GeV.
+
+## MUSIC against the FNO, both run from the strings (notebook section 8)
+
+The full FNO route against MUSIC's: normal jobs from the same 3D MC-Glauber strings with the same
+seeds (the same collisions and hard scatterings), MUSIC with its own surface and its real
+π<sup>μν</sup>, Π (`run_prod_jet_single.py`, `AuAu_JS_tune_AA22_3d.xml`) against the FNO
+**U400_s2** (four-velocity target, 400 training events) with the viscous terms rebuilt
+(`run_fno_live.py --viscous`). Au+Au 0–10 %, jets at pTHat 30–40 GeV (MATTER + LBT, one hydro
+leg, Colorless × 10), `--string-gpu`, 200 events, 100 iSS samples; M3 Max (MLX), 2026-12-20.
+
+| FNO / MUSIC | |
+|---|---|
+| dN<sub>ch</sub>/dη, \|η\| < 0.5 (MUSIC 632) | 0.995 ± 0.001 |
+| dN/dy π, K, p | −0.4, −0.4, −0.5 % (± 0.1–0.2) |
+| ⟨p<sub>T</sub>⟩ π, K, p | −0.2, −0.3, −0.5 % |
+| v₂{2}, v₃{2} | −2.7 ± 0.9 %, −3.3 ± 1.7 % (from p<sub>T</sub> < 0.6 GeV; v<sub>n</sub>(p<sub>T</sub>) above agree) |
+| dN/dη at η = 2, 3, 4 | 0.989, 0.982, 0.966 (the FNO grid ends at \|η<sub>s</sub>\| = 4.84) |
+| jet hadrons 1–4, 4–10, 10–40 GeV | 0.96 ± 0.02, 1.02 ± 0.04, 1.04 ± 0.10 |
+
+Per-event multiplicities correlate at 0.99 between the routes. `scripts/run_fno_vs_music.sh`
+runs both (environment: `GLACIER`, `FNO_RUN`, `OUT`), `scripts/fno_vs_music.py` writes
+`results/summary_fno_vs_music.npz` (analyze.py's observables per event, the jets' charged
+hadron spectrum, the FNO's per-stage times).
 
 ## Checks of the released code
 
