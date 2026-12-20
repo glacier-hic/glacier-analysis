@@ -1,0 +1,11 @@
+leg bg, shifts relative to hist_visc [%], paired bootstrap errors
+                     hist_visc_gpu
+dNch/deta           +0.00 ±  0.00
+dN/dy pi            +0.00 ±  0.00
+<pT> pi             +0.00 ±  0.00
+dN/dy K             +0.00 ±  0.00
+<pT> K              +0.00 ±  0.00
+dN/dy p             +0.00 ±  0.00
+<pT> p              -0.00 ±  0.00
+v2{2}               +0.00 ±  0.00
+v3{2}               -0.00 ±  0.00
