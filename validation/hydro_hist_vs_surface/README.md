@@ -22,6 +22,7 @@ the reference hadrons. Only the surface changes:
 | `ref_no_bulk` | MUSIC's, $\Pi$ = 0 | shear δf only | bulk δf |
 | `ref_ideal` | MUSIC's, $\pi^{\mu\nu}$ = $\Pi$ = 0 | none | all of δf |
 | `hist` | Cornelius on the saved history (X-SCAPE `SurfaceFinder`), $T$ from MUSIC's EoS (the pair file's, 9 or 91) | none | + the coarse history |
+| `hist_visc` | as `hist` | $\pi^{\mu\nu}$ and $\Pi$ rebuilt from the history (X-SCAPE `HistoryViscous`; `--viscous-gpu`: on the GPU) | what δf from the history recovers |
 
 `hist − ref` is the total error of hadronizing from the history. It splits into the
 viscous part, `ref_ideal − ref` (itself split into shear and bulk), and the history part,
@@ -337,9 +338,29 @@ This is the only way to follow v₃ and the other shear-sensitive observables ev
 - The flow scales come from 100 events: v₃'s closure (5.5%) is at the level of its
   statistical precision.
 
+## Viscous terms from the history (`hist_visc`)
+
+`hist_visc` gives the `hist` cells the π^μν and Π that `pyglacier.viscous_history.fill_viscous`
+(X-SCAPE `HistoryViscous`) rebuilds from the saved history: MUSIC's relaxation equations
+(τ_π = 5η/(e+P), δ_ππ, λ_πΠ; τ_Π, δ_ΠΠ) integrated through the stored frames from π = Π = 0,
+with MUSIC's η/s(T) and ζ/s(T) (parametrization 3) read from the production's XML in the pair
+file. `--viscous-gpu` runs it on the GPU (music4gpu `HistoryViscousGPU`, float) where the build
+has one. The file's `hvs_settings` record the parameters, `events/hist_viscous_*` the backend
+and the time per leg (0.6 s on 5 CPU threads, 0.08 s on the M3 Max's GPU).
+
+Its prototype (numpy, the grid check of 2026-12-19: 100 events on the FNO training grid) found:
+Navier–Stokes alone ($\Pi = -\zeta\theta$) reproduces MUSIC's Π, but $2\eta\sigma$ is 1.5×
+MUSIC's π (3–10× before τ = 2 fm/c); the relaxed π matches (scale 1.00, cell-by-cell scatter
+6–9 % where most of the volume freezes out). With it and X-SCAPE's flow velocity interpolated
+in Milne components (before, the lab vz was interpolated linearly between η_s points, which
+pulled the longitudinal flow toward mid-rapidity by ~0.024 in rapidity), the history's hadrons
+match MUSIC's to 1 % at mid-rapidity: yields −0.6 to 0 %, ⟨pT⟩ −0.1 to −0.4 %, v₂{2}
+−1.0 ± 0.5 %, v₃{2} −0.1 ± 1.1 %; dN/dη within 1.3 % up to |η| = 3. The jet wake stays 11 % low
+(a surface effect, not δf).
+
 ## Next steps
 
-- **Restore δf from the history.** Estimate $\Pi = -\zeta\theta$ and
+- ~~Restore δf from the history~~: done, `hist_visc` above. Estimate $\Pi = -\zeta\theta$ and
   $\pi^{\mu\nu} = 2\eta\sigma^{\mu\nu}$ (first-order Navier–Stokes, MUSIC's η/s(T) and
   ζ/s(T)) from the stored velocity gradients, and add them to the `hist` cells as a
   `hist_ns` variant. It would show whether the 5–30% can be recovered without storing

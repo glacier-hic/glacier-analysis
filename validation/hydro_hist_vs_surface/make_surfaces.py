@@ -9,6 +9,7 @@ particlize files that ``common/hadronize.py`` hadronizes unchanged.
     python make_surfaces.py ref_ideal DATA/*_particlize.h5 --out-dir DATA/hist_vs_surface/ref_ideal
     python make_surfaces.py ref_no_bulk  ...      # Pi = 0 only
     python make_surfaces.py ref_no_shear ...      # pi^{mu nu} = 0 only
+    python make_surfaces.py hist_visc DATA/*_particlize.h5 --out-dir DATA/hist_vs_surface/hist_visc
 
 The inputs are the production's reference particlize files (``run_prod_jet.py
 --write-particlize both``): MUSIC's own freeze-out surfaces with every field iSS reads,
@@ -27,6 +28,11 @@ including pi^{mu nu} and Pi.  Each variant replaces the surfaces and keeps every
     ref_no_bulk, ref_no_shear
                 MUSIC's surface with only Pi = 0, or only pi^{mu nu} = 0: which of the two
                 viscous corrections makes the difference.
+    hist_visc   hist with the viscous terms rebuilt from the history (pyglacier
+                viscous_history.fill_viscous, X-SCAPE HistoryViscous: MUSIC's relaxation
+                equations through the stored frames, MUSIC's eta/s(T), zeta/s(T) from the
+                production's XML) instead of pi^{mu nu} = Pi = 0.  --viscous-gpu: on the GPU
+                (music4gpu HistoryViscousGPU, float) where the build has one.
 
 Why the file_uuid is kept.  hadronize.py derives every unit's iSS seed from (--seed, the
 particlize file's file_uuid, tag, unit).  With the reference's uuid, the variants draw the
@@ -76,7 +82,9 @@ from js_contrib_paths import example_dir, pyjetscape_dir, tutorials_dir  # noqa:
 PYJETSCAPE = str(pyjetscape_dir())               # js-contrib's PyJetscape (GLACIER: python/)
 sys.path.insert(0, os.path.join(PYJETSCAPE, "python"))
 
-VARIANTS = ("hist", "ref_ideal", "ref_no_bulk", "ref_no_shear")
+VARIANTS = ("hist", "ref_ideal", "ref_no_bulk", "ref_no_shear", "hist_visc")
+#: the variants whose surface is found in the saved history
+HIST = ("hist", "hist_visc")
 #: MUSIC's hotQCD tables per <EOS> (music/src/eos_hotQCD.cpp)
 EOS_TABLES = {"9": "hrg_hotqcd_eos_binary.dat", "91": "hrg_hotqcd_eos_SMASH_binary.dat"}
 
@@ -117,6 +125,8 @@ def parse_args(argv=None):
                         "these events use are written as well")
     p.add_argument("--T-sw", type=float, default=None, dest="T_sw",
                    help="switching temperature [GeV] (default: the file's T_fo, 0.15)")
+    p.add_argument("--viscous-gpu", action="store_true", dest="viscous_gpu",
+                   help="hist_visc: rebuild pi, Pi on the GPU where the build has one")
     p.add_argument("--lattice", default=None, metavar="DTAU,DX,DETA",
                    help="Cornelius lattice for hist (default: the output grid's spacing)")
     p.add_argument("--no-cap", action="store_false", dest="cap",
@@ -175,9 +185,11 @@ def milne_u(vx, vy, vz, eta):
     return np.stack([g * (ch - vz * sh), g * vx, g * vy, g * (vz * ch - sh)], axis=-1)
 
 
-def hist_surface(core, leg_arr, ntau_fo, grid, eos, T_sw, lattice, cap):
+def hist_surface(core, leg_arr, ntau_fo, grid, eos, T_sw, lattice, cap, viscous=None):
     """Surface of one leg of the history.  leg_arr: (4, nx, ny, neta, ntau) float32
-    (energy_density, vx, vy, vz).  -> (cells (N, 32) float32, diagnostics dict)."""
+    (energy_density, vx, vy, vz).  viscous: None (pi = Pi = 0), or {"attrs": the pair file's
+    attributes, "gpu": bool} to rebuild them (viscous_history.fill_viscous).
+    -> (cells (N, 32) float32, diagnostics dict)."""
     nt = min(leg_arr.shape[-1], int(ntau_fo) + 1)
     a = leg_arr[..., :nt]
     e = a[0].astype(np.float64)
@@ -196,6 +208,12 @@ def hist_surface(core, leg_arr, ntau_fo, grid, eos, T_sw, lattice, cap):
     del fields
     fd.set_hydro_status_finished()
     fd.find_freezeout_surface(T_sw, *lattice)
+    visc = None
+    if viscous is not None:
+        from pyglacier.viscous_history import fill_viscous
+        t0 = time.time()
+        visc = fill_viscous(fd, viscous["attrs"], gpu=viscous["gpu"], eos=(eos.e, eos.P, eos.T))
+        visc["seconds"] = time.time() - t0
     cells = np.asarray(fd.surface_to_numpy(), dtype=np.float32).reshape(-1, 32)
     del fd
     # thermodynamics on the T_sw isotherm, charges zero, ideal
@@ -203,7 +221,7 @@ def hist_surface(core, leg_arr, ntau_fo, grid, eos, T_sw, lattice, cap):
     ec = eos.e_of_T(Tc)
     cells[:, COL["e"]] = ec
     cells[:, COL["P"]] = eos.P_of_e(ec)
-    for name in CHARGES + VISCOUS:
+    for name in CHARGES + (() if viscous is not None else VISCOUS):
         cells[:, COL[name]] = 0.0
 
     n_cap = 0
@@ -238,6 +256,9 @@ def hist_surface(core, leg_arr, ntau_fo, grid, eos, T_sw, lattice, cap):
         "hist_T_max_eta_edge": float(T[:, :, [0, -1]].max()),
         "hist_T_max_first_frame": float(T[..., 0].max()),
     }
+    if visc is not None:
+        diag["hist_viscous_gpu"] = int(visc["backend"] == "gpu")
+        diag["hist_viscous_seconds"] = float(visc["seconds"])
     return cells, diag
 
 
@@ -300,7 +321,7 @@ def process(a, src, core, eos):
 
     pair = pair_path = None
     grid = lattice = None
-    if a.variant == "hist":
+    if a.variant in HIST:
         pair_path = os.path.join(os.path.dirname(src), str(pf.attrs.get("pair_file", "")))
         if not os.path.isfile(pair_path):
             sys.exit(f"make_surfaces.py: pair file {pair_path} of {src} not found")
@@ -320,11 +341,19 @@ def process(a, src, core, eos):
 
     settings = {"variant": a.variant, "reference": src, "T_sw": T_sw,
                 "events": [int(e) for e in events], "bg_units": units}
-    if a.variant != "hist":
+    if a.variant not in HIST:
         settings["zeroed_columns"] = list(ZEROED[a.variant])
     else:
         settings.update({"pair_file": pair_path, "lattice": list(lattice), "cap": bool(a.cap),
                          "cap_e_low": E_CAP_LOW, "eos": eos.path, "grid": grid})
+    viscous = None
+    if a.variant == "hist_visc":
+        from pyglacier.viscous_history import transport_params_of
+        viscous = {"attrs": dict(pair.attrs), "gpu": bool(a.viscous_gpu)}
+        settings["viscous"] = {"method": "X-SCAPE HistoryViscous (relaxation through the "
+                                         "stored frames, pi = Pi = 0 at the first)",
+                               "params": transport_params_of(pair.attrs),
+                               "gpu_requested": bool(a.viscous_gpu)}
 
     tmp = out + ".part"
     kw, label = h5_filter_kwargs("blosc-zstd")
@@ -367,7 +396,7 @@ def process(a, src, core, eos):
                     offsets.append(offsets[-1])
                     continue
                 t0 = time.time()
-                if a.variant != "hist":
+                if a.variant not in HIST:
                     cells, diag = zeroed_copy(pf.surface_unit(leg, u), ZEROED[a.variant]), {}
                 else:
                     e_src = u if leg == "jet" else int(bg_id[u])
@@ -375,7 +404,7 @@ def process(a, src, core, eos):
                         ("arr_bg", "ntau_freezeout_bg")
                     cells, diag = hist_surface(core, pair[name][e_src],
                                                int(pair[nfo][e_src]), grid, eos, T_sw,
-                                               lattice, a.cap)
+                                               lattice, a.cap, viscous)
                 n0 = ds.shape[0]
                 ds.resize((n0 + len(cells), 32))
                 ds[n0:] = cells
@@ -434,7 +463,7 @@ def main(argv=None):
                  "outputs keep the reference file names)")
     os.makedirs(a.out_dir, exist_ok=True)
     core = eos = None
-    if a.variant == "hist":
+    if a.variant in HIST:
         from pyglacier import pyjetscape_core as core
         eos = Eos(a.eos) if a.eos else None     # else per input: its pair file's EOS
         if tuple(core.SURFACE_CELL_COLUMNS) != tuple(COL):
