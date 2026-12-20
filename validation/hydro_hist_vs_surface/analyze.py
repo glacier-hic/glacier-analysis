@@ -261,13 +261,13 @@ def main(argv=None):
 
     if a.surface:
         import h5py
-        for v in [x for x in a.variants if x in ("ref", "hist")]:
+        for v in [x for x in a.variants if x in ("ref", "hist", "hist_visc")]:
             d = variant_dir(a, v)
             for leg in ("jet", "bg"):
                 rows = []
                 for fi, (s, el) in enumerate(zip(stems, evs)):
                     with ParticlizeFile(os.path.join(d, f"{s}_particlize.h5")) as pf:
-                        if v == "hist":
+                        if v in ("hist", "hist_visc"):
                             deta = json.loads(pf.attrs["hvs_settings"])["lattice"][2]
                         else:
                             with h5py.File(os.path.join(d, str(pf.attrs["pair_file"])),
