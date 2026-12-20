@@ -36,6 +36,7 @@ viscous part, `ref_ideal − ref` (itself split into shear and bulk), and the hi
 | `run_study.sh` | the whole study, resumable: all variants → `hadronize.py` → `analyze.py` |
 | `analyze.py` | every variant's hadron and surface files → one small `summary.npz` (per event and leg) |
 | `hydro_hist_vs_surface.ipynb` | reads `summary.npz`: figures, tables, findings |
+| [`viscous_corr/`](viscous_corr/README.md) | the viscous corrections rebuilt from the history (`hist_visc`): final notebook, results, the comparison with MUSIC, the checks, the scripts |
 | [`../../tests/test_hist_surface.py`](../../tests/test_hist_surface.py) | the `hist` surface builder on a synthetic evolution with a known surface |
 
 ## Requirements
@@ -358,9 +359,12 @@ match MUSIC's to 1 % at mid-rapidity: yields −0.6 to 0 %, ⟨pT⟩ −0.1 to �
 −1.0 ± 0.5 %, v₃{2} −0.1 ± 1.1 %; dN/dη within 1.3 % up to |η| = 3. The jet wake stays 11 % low
 (a surface effect, not δf).
 
+The final notebook, tables, the cell-level comparison with MUSIC, the checks of the C++ and GPU
+code and the scripts are in [`viscous_corr/`](viscous_corr/README.md).
+
 ## Next steps
 
-- ~~Restore δf from the history~~: done, `hist_visc` above. Estimate $\Pi = -\zeta\theta$ and
+- ~~Restore δf from the history~~: done, `hist_visc` above and [`viscous_corr/`](viscous_corr/README.md). Estimate $\Pi = -\zeta\theta$ and
   $\pi^{\mu\nu} = 2\eta\sigma^{\mu\nu}$ (first-order Navier–Stokes, MUSIC's η/s(T) and
   ζ/s(T)) from the stored velocity gradients, and add them to the `hist` cells as a
   `hist_ns` variant. It would show whether the 5–30% can be recovered without storing

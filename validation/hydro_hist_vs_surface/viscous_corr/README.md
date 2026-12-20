@@ -1,0 +1,141 @@
+# Viscous corrections rebuilt from the stored hydro history
+
+The study behind X-SCAPE's `HistoryViscous` (glacier-hic/X-SCAPE#15, MUSIC4GPU#32, glacier#33):
+can π<sup>μν</sup> and Π be rebuilt from a hydro history that holds only e and the flow
+velocity (an FNO prediction, or MUSIC's evolution on an output grid), so that iSS applies δf
+again? Here are the final results, the comparison with MUSIC at the cell and the hadron level,
+the checks of the released C++ and GPU code, and the scripts that produced them.
+
+**Result.** On MUSIC's own evolution stored on the FNO training grid, the history's surface
+with the rebuilt fields (`hist_visc`, the released code) gives iSS's hadrons within about 1 %
+of iSS on MUSIC's own surface: yields within 0.6 %, ⟨p<sub>T</sub>⟩ within 0.4 %,
+v₂{2} −1.0 ± 0.5 %, v₃{2} −0.1 ± 1.1 %, dN/dη within 1.3 % up to |η| = 3. Without them
+(`hist`): protons −27 %, ⟨p<sub>T</sub>⟩ +6 to +12 %, v₂ +8 %, v₃ +24 %. v₄ is not resolved
+with 100 events; the jet wake from the history stays about 11 % low (a surface effect, not δf).
+
+![v_n(pT)](results/fig_vn_pT.png)
+
+## Contents
+
+| file | what |
+|---|---|
+| [`viscous_corr.ipynb`](viscous_corr.ipynb) | the final comparison (executed): dN/dη, identified dN/dp<sub>T</sub>, v₂{2}(p<sub>T</sub>), v₃{2}(p<sub>T</sub>), all variants against `ref`, the jet leg, the cell-level comparison with MUSIC, the checks |
+| `make_notebook.py` | writes the notebook from `results/` (`python make_notebook.py && jupyter nbconvert --to notebook --execute --inplace viscous_corr.ipynb`) |
+| `results/summary_hist_visc.npz` | `analyze.py`'s summary of the 100 events: per event and leg the hadron histograms of `ref`, `ref_ideal`, `ref_no_shear`, `ref_relax`, `hist`, `hist_relax`, `hist_relax_ufix`, `hist_visc`, `hist_visc_gpu` |
+| `results/fig_*.png` | the notebook's figures |
+| `results/table_hist_visc_vs_ref.txt` | **the final table**: `hist`, `hist_relax_ufix`, `hist_visc`, `hist_visc_gpu`, `ref_relax` against `ref`, background leg |
+| `results/table_hist_visc_vs_ref_jet.txt` | the same for the jet leg |
+| `results/table_nsbulk_vs_ref.txt`, `table_nsbulk_vs_ref_no_shear.txt` | Navier–Stokes Π only (`*_nsbulk`) and the δf decomposition (`ref_ideal`, `ref_no_shear`) |
+| `results/table_relax_vs_ref.txt`, `table_relax_vs_ref_jet.txt`, `table_ufix_vs_ref.txt` | the prototype steps: relaxed π, Π (`hist_relax`, `ref_relax`), then the Milne interpolation (`hist_relax_ufix`) |
+| `results/table_hist_visc_vs_proto.txt` | the released C++ path against the Python prototype |
+| `results/table_gpu_vs_cpu.txt` | the GPU (CUDA) against the CPU |
+| `results/cells_navier_stokes_vs_music.txt` | cell by cell on MUSIC's surface: Navier–Stokes π, Π from the history against MUSIC's |
+| `results/cells_relaxed_vs_music.txt` | the same for the relaxed π, Π |
+| `scripts/` | the scripts and drivers (below) |
+
+## Variants
+
+All from the grid check `grid_check_AuAu_0_10` (2026-12-19): 100 events of 0–10 % Au+Au,
+`run_prod_jet.py` on the FNO training grid (64×64×32, dx 0.3875 fm, Δη<sub>s</sub> 0.3125,
+Δτ 0.1 fm/c) with MUSIC's own surfaces stored. Every variant is hadronized with the reference's
+settings and seeds (`--oversample 100 --n-frag 50 --correlated --keep-bits-p 12 --keep-bits-x 8`),
+so differences are event by event.
+
+| variant | surface | π<sup>μν</sup>, Π | made by |
+|---|---|---|---|
+| `ref` | MUSIC's | MUSIC's | the production |
+| `ref_ideal`, `ref_no_shear` | MUSIC's | 0; π = 0 | `../make_surfaces.py` |
+| `hist` | found in the history (old lab-v<sub>z</sub> interpolation) | 0 | `../make_surfaces.py` |
+| `ref_nsbulk`, `hist_nsbulk` | MUSIC's; the history's | π = 0, Π = −ζθ (Navier–Stokes) | `scripts/ns_variant.py` |
+| `ref_relax`, `hist_relax` | MUSIC's; the history's | relaxed along the history (Python prototype) | `scripts/ns_variant.py` (`ns_relax.py`) |
+| `hist_relax_ufix` | the history's, u<sup>μ</sup> in Milne components | relaxed (prototype) | `scripts/ufix_variant.py` |
+| **`hist_visc`** | the history's, X-SCAPE with the Milne interpolation | **X-SCAPE `HistoryViscous`, C++ (CPU)** | `../make_surfaces.py hist_visc` |
+| `hist_visc_gpu` | as `hist_visc` | the same on the GPU | `../make_surfaces.py hist_visc --viscous-gpu` |
+
+## The method
+
+MUSIC's relaxation equations integrated through the stored frames, from π = Π = 0 on the
+first frame, with MUSIC's η/s(T) and ζ/s(T) (parametrization 3, read from the production's
+XML):
+
+    tau_Pi D Pi + Pi = -zeta theta - delta_PiPi tau_Pi Pi theta
+    tau_pi D pi + pi = (2 eta + lambda_piPi tau_pi Pi) sigma - delta_pipi tau_pi pi theta
+
+τ<sub>π</sub> = 5η/(e+P), τ<sub>Π</sub> = ζ/[14.55 (1/3 − c<sub>s</sub>²)²(e+P)] (both within
+0.06–10 fm/c), δ<sub>ππ</sub> = 4/3, δ<sub>ΠΠ</sub> = 2/3, λ<sub>πΠ</sub> = 6/5. Gradients by
+central differences with the Milne Christoffel terms, semi-Lagrangian advection with the
+previous frame's velocity, exact exponential relaxation over each step; points below 100 MeV
+are not evolved. Each surface cell gets the values interpolated to its position, π projected to
+its u. Left out: τ<sub>ππ</sub>, φ<sub>7</sub>, λ<sub>Ππ</sub>, vorticity. The GLACIER site
+describes it in *The physics*, section 14. `scripts/ns_relax.py` is the Python prototype;
+X-SCAPE's `HistoryViscous` (C++, OpenMP) and MUSIC4GPU's `HistoryViscousGPU` (Metal, CUDA)
+implement the same.
+
+## Comparison with MUSIC
+
+**Cell by cell** (`results/cells_*.txt`; on MUSIC's own surface cells, weighted with the
+freeze-out volume, |η<sub>s</sub>| < 1):
+
+| | MUSIC | Navier–Stokes from the history | relaxed along the history |
+|---|---|---|---|
+| Π/(e+P) | −0.052 | −0.051 (scale 1.05 for τ > 1 fm/c) | −0.051 |
+| \|π\|/(e+P) | 0.039 | 0.058: 1.5× (3–10× before τ = 2 fm/c) | 0.038: scale 1.00, direction cos 0.997 |
+
+The relaxed π differs from MUSIC's by 6–9 % per cell for τ > 6 fm/c, 15–20 % for τ = 2–6 fm/c.
+Navier–Stokes is enough for Π (τ<sub>Π</sub> ≈ 0.2 fm/c at freeze-out) but not for π
+(τ<sub>π</sub> ≈ 1.5 fm/c: the shear stress lags the fast early expansion).
+
+**Hadrons**, shifts against `ref` in % (background leg, mid-rapidity; `results/table_*.txt`):
+
+| | dN/dy p | ⟨p<sub>T</sub>⟩ π | v₂{2} | v₃{2} |
+|---|---|---|---|---|
+| `ref_ideal` | −27.8 | +12.8 | +12.0 ± 0.7 | +30.5 ± 2.5 |
+| `hist` | −27.1 | +11.6 | +7.7 ± 0.6 | +23.6 ± 2.7 |
+| `hist_nsbulk` | −0.1 | −2.5 | +8.9 ± 0.6 | +23.7 ± 2.0 |
+| `ref_relax` | −0.5 | +0.3 | +1.0 ± 0.1 | +3.1 ± 0.4 |
+| `hist_relax` (old interpolation) | +0.5 | −0.8 | −3.6 ± 0.5 | −4.8 ± 1.2 |
+| **`hist_visc`** | **−0.6** | **−0.1** | **−1.0 ± 0.5** | **−0.1 ± 1.1** |
+
+dN/dη of `hist_visc` against `ref`: 0.999 at η = 0, 0.987 at η = 3, 0.975 at η = 4 (the
+history's grid ends at |η<sub>s</sub>| = 4.84). Jet leg: the same within 2 % (v₂ −2.0 ± 0.5 %).
+Jet wake (ΔE at |η| < 1): `ref` 23.2 GeV, `ref_relax` 23.0 GeV, `hist_visc` 20.6 GeV.
+
+## Checks of the released code
+
+| check | result |
+|---|---|
+| X-SCAPE unit test `history_viscous` | Bjorken flow reaches the Navier–Stokes limits within 3 %; relaxation lags; the switches; Cartesian histories refused; GPU = CPU |
+| X-SCAPE unit test `evolution_milne_velocity` | Bjorken flow at rest in Milne components between grid points; `get()` and `GetInterpolated()` agree |
+| C++ against the prototype, per cell (one event, MUSIC's 1.05 M cells) | 1e-6 without the temperature cut; 0.2 % (Π), 0.8 % (π) with T<sub>cut</sub> = 0.10 GeV |
+| C++ against the prototype, hadrons (`table_hist_visc_vs_proto.txt`) | < 0.01 % in every observable |
+| GPU against CPU, per cell | 1.2e-6 (π), 8e-7 (Π), Metal and CUDA |
+| GPU against CPU, hadrons (`table_gpu_vs_cpu.txt`) | 0.00 % |
+| the FNO route, `run_fno_live.py --viscous` / `--viscous-gpu` (MV_s2 live, GB10) | runs end to end; the hadron files record the setting; +4 % hadrons per sample against ideal |
+
+Time per surface (GB10): 0.5 s on 5 CPU threads, 0.07–0.14 s on the GPU; M3 Max 0.6 s and
+0.08–0.13 s (Metal).
+
+## Reproducing
+
+In an environment with pyglacier (glacier at or after `a72c6e3`) and a grid-check production
+(`run_prod_jet.py --write-particlize both` on the FNO grid, its reference hadrons and the
+`hist`/`ref_ideal` variants of `../run_study.sh`). The drivers take `GRID_CHECK` (the
+production, default `~/prod/hydro/grid_check_AuAu_0_10`), `OUT` (default `$GRID_CHECK/ns_check`)
+and `JS_EXAMPLE` (glacier's `production/`):
+
+| driver | step |
+|---|---|
+| `scripts/run_ns_cellcheck.sh` | Navier–Stokes π, Π against MUSIC's cells (`ns_cellcheck.py`, `ns_summary.py`) |
+| `scripts/run_relax_check.sh` | relaxed π, Π against MUSIC's cells (`ns_relax.py`, `ns_summary.py`) |
+| `scripts/run_ns_bulk.sh` | `ref_no_shear`, `ref_nsbulk`, `hist_nsbulk`: surfaces, hadrons, summary |
+| `scripts/run_relax_had.sh` | `ref_relax`, `hist_relax` |
+| `scripts/run_ufix.sh` | `hist_relax_ufix` |
+| `scripts/run_hist_visc.sh` | `hist_visc`, `hist_visc_gpu` with the released code, the final summary and tables |
+
+`scripts/hadron_table.py` makes the tables from a summary, `scripts/analyze_base.py` runs
+`../analyze.py` with the hadron files read at their stored decay level (a pyglacier decayer
+issue with 12-bit-rounded Σ⁰ masses, 2026-12-19; ratios unaffected), `scripts/gpu_vs_cpu.py`
+compares the GPU with the CPU on one event and times both. Only `hist_visc` is needed to use
+the correction; the other drivers reproduce the path to it. The per-cell outputs
+(`ns_*_bg.npz`, `relax_*_bg.npz`, ~200 MB per file) and the variants' hadron files (100 GB)
+are not kept here.
