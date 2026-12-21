@@ -1,0 +1,37 @@
+{
+ "music": {
+  "logs": [
+   "music_seed101.log",
+   "music_seed102.log"
+  ],
+  "events": 18,
+  "stages_s_per_event": {
+   "strings": 0.08127782079908583,
+   "hydro": 3.692166633076138,
+   "handoff": 0.12866666581895617,
+   "jets": 0.26127780808342826,
+   "iss": 0.430277771419949,
+   "rest": 0.16372218396928576
+  },
+  "logged_s_per_event": 4.757222222222222,
+  "sum_s_per_event": 4.757388883166843
+ },
+ "music_sgpu": {
+  "logs": [
+   "music_sgpu_seed101.log",
+   "music_sgpu_seed102.log"
+  ],
+  "events": 18,
+  "stages_s_per_event": {
+   "strings": 0.08338891135321723,
+   "hydro": 3.6623333162731595,
+   "handoff": 0.12688888443840873,
+   "jets": 0.2634444501664903,
+   "iss": 0.4232777754465739,
+   "rest": 0.16305555237664116
+  },
+  "logged_s_per_event": 4.722222222222221,
+  "sum_s_per_event": 4.722388890054491
+ },
+ "note": "10-event jobs, 2 side by side (5 threads each), seeds 101-102, events 2-10; scripts/run_profile_music.sh, scripts/profile_music.py"
+}

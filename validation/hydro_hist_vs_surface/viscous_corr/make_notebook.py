@@ -315,46 +315,93 @@ C.append(md(r"""### 8.5 Reading
   the errors of 200 events above 4 GeV; at 1–4 GeV the FNO's are 4 ± 2 % fewer."""))
 C.append(md(r"""### 8.6 Timing
 
-The same jobs (2 side by side, 5 threads each, 50 events, 100 iSS samples, jets), seeds 101–102,
-with the CPU defaults (`--string-gpu` only) and with every GPU option (`--surface-gpu`, and for the
-FNO `--viscous-gpu`), from `scripts/run_fno_vs_music.sh` and `scripts/run_fno_vs_music_timing.sh`;
-`scripts/timing_fno_vs_music.py` reads the drivers' logs (the jobs' wall time, start-up included)
-and the FNO files' per-stage times (`results/timing_fno_vs_music.json`)."""))
+**Two jobs side by side** (5 threads each, 10 of the 16 cores), 50 events per job, 100 iSS
+samples, jets, seeds 101–102, the same events in every configuration: with the CPU defaults
+(`--string-gpu` only) and with every GPU option (`--surface-gpu`, and for the FNO
+`--viscous-gpu`). MUSIC4GPU runs its hydro on the GPU in both. Seconds per event = the job's wall
+time (start-up included) over its events; events per hour = the two jobs together. This is not a
+production throughput (4–5 jobs on all cores): a common benchmark of every speed-up is still to do.
+
+The FNO's files record its stages per event. MUSIC records only each event's total, so its stages
+come from a profiling run (`scripts/run_profile_music.sh`: 10-event jobs, 2 side by side, every
+log line time-stamped, events 2–10); MUSIC finds its surface during the hydro, so the surface is
+inside the hydro there. Made by `scripts/run_fno_vs_music.sh`, `scripts/run_fno_vs_music_timing.sh`
+and `scripts/run_profile_music.sh`; read by `scripts/timing_fno_vs_music.py` and
+`scripts/profile_music.py` (`results/timing_fno_vs_music.json`, `results/profile_music.json`)."""))
 C.append(code(r"""T = json.load(open("results/timing_fno_vs_music.json"))
-print(f"seeds {T['seeds']}, {T['configs']['music']['jobs_side_by_side']} jobs side by side")
+P = json.load(open("results/profile_music.json"))
+print(f"seeds {T['seeds']}, {T['configs']['music']['jobs_side_by_side']} jobs side by side\n")
 print(f"{'':72s} {'s/event':>8s} {'events/h':>9s}")
 for k, c in T["configs"].items():
     print(f"{c['label']:72s} {c['s_per_event']:8.2f} {c['events_per_hour']:9.0f}")
+print("\nMUSIC by stage [s/event] (profiling run, events 2-10):")
+names = dict(strings="strings, init", hydro="hydro (+ surface)", handoff="hand-off", jets="jets (MATTER, LBT)",
+             iss="iSS", rest="Colorless, output")
+print(f"{'':14s}" + "".join(f"{names[k]:>20s}" for k in names) + f"{'total':>8s}")
+for k in ("music", "music_sgpu"):
+    st = P[k]["stages_s_per_event"]
+    print(f"{k:14s}" + "".join(f"{st[s]:20.2f}" for s in names) + f"{P[k]['sum_s_per_event']:8.2f}")
 for k, v in T["gpu_vs_cpu"].items():
-    print(f"{k}: hadrons per event GPU/CPU {v['hadrons_per_event_ratio_min']:.5f}-"
-          f"{v['hadrons_per_event_ratio_max']:.5f}, surface cells within {v['surface_cells_ratio_max_dev']:.0e}")
-ORDER = [("string_stage", "strings (MUSIC to 0.7 fm/c)", "tab:gray"), ("fno", "FNO prediction", "tab:purple"),
-         ("surface_ideal", "surface", "tab:blue"), ("viscous", "viscous rebuild", "tab:red"),
-         ("iss", "iSS (100 samples)", "tab:green"), ("rest", "jets, output, start-up", "tab:olive")]
-fig, ax = plt.subplots(figsize=(8, 3.2))
+    print(f"\n{k}: hadrons per event GPU/CPU {v['hadrons_per_event_ratio_min']:.5f}-"
+          f"{v['hadrons_per_event_ratio_max']:.5f}, surface cells within {v['surface_cells_ratio_max_dev']:.0e}", end="")
+print()
+
+SEG = {  # key: label, colour, hatch
+    "strings":  ("strings, init (MUSIC to 0.7 fm/c for the FNO)", "0.55", None),
+    "hydro":    ("MUSIC hydro on the GPU (+ surface)", "tab:brown", None),
+    "fno":      ("FNO prediction (MLX)", "tab:purple", None),
+    "surface":  ("surface (FNO)", "tab:blue", None),
+    "viscous":  ("viscous rebuild (FNO)", "tab:red", None),
+    "handoff":  ("hand-off, load", "0.8", None),
+    "jets":     ("jets (MATTER, LBT)", "tab:olive", None),
+    "iss":      ("iSS (100 samples)", "tab:green", None),
+    "out":      ("Colorless, output", "tab:pink", None),
+    "fno_rest": ("jets, Colorless, output, start-up (FNO)", "tab:olive", "//"),
+    "mus_rest": ("start-up, later events slower (MUSIC)", "white", "//"),
+}
+def parts(k):
+    c = T["configs"][k]; tot = c["s_per_event"]
+    if k.startswith("music"):
+        st = P[k]["stages_s_per_event"]
+        d = dict(strings=st["strings"], hydro=st["hydro"], handoff=st["handoff"], jets=st["jets"],
+                 iss=st["iss"], out=st["rest"])
+        d["mus_rest"] = tot - sum(d.values())
+    else:
+        st = c["stages_s_per_event"]
+        d = dict(strings=st["string_stage"], fno=st["fno"], handoff=st["load"] + st["handoff"],
+                 surface=st["surface"] - st["viscous"], viscous=st["viscous"], iss=st["iss"])
+        d["fno_rest"] = tot - sum(d.values())
+    return d
 rows = ["music", "music_sgpu", "fno", "fno_gpu"]
+fig, ax = plt.subplots(figsize=(8.5, 3.4))
+seen = set()
 for i, k in enumerate(rows):
-    c = T["configs"][k]; st = c.get("stages_s_per_event")
-    if st is None:
-        ax.barh(i, c["s_per_event"], color="k", alpha=0.85, label="MUSIC (whole event)" if i == 0 else None)
-        continue
-    parts = dict(string_stage=st["string_stage"], fno=st["fno"] + st["load"] + st["handoff"],
-                 surface_ideal=st["surface"] - st["viscous"], viscous=st["viscous"], iss=st["iss"])
-    parts["rest"] = c["s_per_event"] - sum(parts.values())
     x = 0
-    for key, lab, col in ORDER:
-        ax.barh(i, parts[key], left=x, color=col, label=lab if k == "fno" else None); x += parts[key]
+    for key, v in parts(k).items():
+        lab, col, h = SEG[key]
+        ax.barh(i, v, left=x, color=col, hatch=h, edgecolor="0.3", lw=0.4,
+                label=None if key in seen else lab)
+        seen.add(key); x += v
+    ax.text(x + 0.05, i, f"{x:.2f} s", va="center", fontsize=8)
 ax.set_yticks(range(len(rows)), ["MUSIC", "MUSIC --surface-gpu", "FNO --viscous", "FNO, all GPU options"])
-ax.invert_yaxis(); ax.set_xlabel("wall time per event [s] (2 jobs side by side, M3 Max)")
+ax.invert_yaxis(); ax.set_xlim(0, 6.3)
+ax.set_xlabel("wall time per event [s] (2 jobs side by side, M3 Max)")
 ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1))
 plt.savefig("results/fig_fno_vs_music_timing.png", dpi=110, bbox_inches="tight"); plt.show()"""))
-C.append(md(r"""- With every GPU option the FNO route makes **1.29×** MUSIC's events per hour (1.11× with the
-  CPU defaults). MUSIC4GPU's hydro runs on the GPU too, so on the Mac the FNO saves less of the
-  hydro's time than it would against a CPU MUSIC.
-- The viscous rebuild costs 0.62 s per event on the CPU (13 % of the event) and 0.11 s on the
-  GPU; the GPU surface search saves another 0.3 s. The FNO prediction (2.0–2.2 s with two jobs
-  on the GPU, 1.5–1.7 s alone) is now the largest part.
-- The GPU options leave the hadrons as they were, for both routes."""))
+C.append(md(r"""- **Two jobs side by side**, so not production throughput. Each route runs its expensive step
+  on the shared GPU (MUSIC's hydro, the FNO's prediction), so more jobs could move the ratio
+  either way.
+- With every GPU option the FNO route makes **1.29×** MUSIC's events per hour (1.11× with the
+  CPU defaults). MUSIC4GPU's hydro, on the GPU, is 3.7 s of a 4.7 s event; the FNO's prediction
+  replaces it with 2.0–2.2 s (1.5–1.7 s with one job alone).
+- The viscous rebuild costs 0.62 s per event on the CPU (13 % of the event), 0.11 s on the GPU;
+  the GPU surface search saves another 0.3 s on the FNO grid.
+- MUSIC's `--surface-gpu` saved 0.33 s per event in the 50-event jobs but 0.04 s in the profiling
+  run, and reruns of the same events differ by ±0.2 s: not resolved here.
+- MUSIC's events get slower through a job (about 4.9 s for events 1–10, 5.5 s for 41–50); the
+  FNO's stay flat (4.0–4.1 s on the CPU, 2.9–3.1 s with the GPU options).
+- The GPU options leave the hadrons as they were: the same hadrons and surface cells per event
+  as on the CPU, for both routes."""))
 nb["cells"] = C
 nb["metadata"]["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 nbf.write(nb, "viscous_corr.ipynb")
