@@ -47,6 +47,10 @@ def extra_observables(z, v):
     for n in (2, 3):
         out[f"v{n}{{2}} pT<{PT_SPLIT}"] = vn_bins(z, v, "bg", n, 0.2, PT_SPLIT)
         out[f"v{n}{{2}} pT>{PT_SPLIT}"] = vn_bins(z, v, "bg", n, PT_SPLIT, 3.0)
+    h = f"had/{v}/bg/"
+    ns = z[h + "n_samples"].astype(float)
+    Q4, N4 = z[h + "Q"][:, 3, -1] * ns, z[h + "NQ"][:, -1] * ns      # integrated bin
+    out["v4{2}"] = ("vn", (np.abs(Q4) ** 2 - N4) / (N4 * (N4 - 1)))
     out["wake dE |eta|<1"] = z[f"had/{v}/jet/E_eta1"] - z[f"had/{v}/bg/E_eta1"]
     return out
 
@@ -55,13 +59,24 @@ def surface_info(d):
     """cells per leg (mean over units used) and seconds per leg, from the particlize files."""
     import h5py
     import hdf5plugin  # noqa: F401
-    res = {"cells_jet": [], "cells_bg": [], "sec_jet": [], "sec_bg": []}
-    upsample = lattice = None
+    res = {"cells_jet": [], "cells_bg": [], "sec_jet": [], "sec_bg": [], "fno_s": [],
+           "fno_gb": []}
+    upsample = lattice = fno = None
+    seen = set()
     for p in sorted(glob.glob(os.path.join(d, "*_particlize.h5"))):
         with h5py.File(p, "r") as f:
             st = json.loads(f.attrs.get("hvs_settings", "{}"))
             upsample = st.get("upsample", {}).get("factors", upsample)
             lattice = st.get("lattice", lattice)
+            bf = st.get("bg_from", {}).get("file")
+            if bf and bf not in seen and os.path.exists(bf):     # the FNO prediction's cost
+                seen.add(bf)
+                with h5py.File(bf, "r") as g:
+                    for key, col in (("fno_s", "predict_seconds"), ("fno_gb", "gpu_peak_gb")):
+                        x = g[f"events/{col}"][:]
+                        res[key] += list(x[np.isfinite(x)])
+                    up = [int(v) for v in g.attrs.get("fno_refine", [])]
+                    fno = f"FNO{up}" if up and up != [1, 1, 1] else "FNO"
             for leg in ("jet", "bg"):
                 n = np.diff(f[f"surface/{leg}/offsets"][:])
                 res[f"cells_{leg}"] += list(n[n > 0])
@@ -69,6 +84,8 @@ def surface_info(d):
                 if k in f:
                     s = f[k][:]
                     res[f"sec_{leg}"] += list(s[np.isfinite(s)])
+    if fno:
+        upsample = fno + (f"+{upsample}" if upsample else "")
     return ({k: (np.mean(x) if len(x) else np.nan) for k, x in res.items()},
             upsample, lattice)
 
@@ -78,6 +95,8 @@ def main():
     ap.add_argument("summary")
     ap.add_argument("--dirs", required=True, help="the variants' parent directory")
     ap.add_argument("--variants", nargs="+", required=True, help="the first is the base")
+    ap.add_argument("--bg-only", action="store_true", dest="bg_only",
+                    help="no jet-leg rows and no wake (variants with the background leg alone)")
     a = ap.parse_args()
     z = np.load(a.summary, allow_pickle=True)
     base, vs = a.variants[0], a.variants[1:]
@@ -86,10 +105,15 @@ def main():
           f"{nev} events), background leg unless stated")
     rows = {v: {**observables(z, v, "bg"), **extra_observables(z, v)}
             for v in a.variants}
-    jet = {v: observables(z, v, "jet") for v in a.variants}
-    for v in a.variants:
-        for k in ("v2{2}", "v3{2}", "dNch/deta"):
-            rows[v][f"{k} (jet leg)"] = jet[v][k]
+    if a.bg_only:
+        for v in a.variants:
+            rows[v] = {k: x for k, x in rows[v].items()
+                       if not (k.startswith("wake") or k.startswith("jet "))}
+    else:
+        jet = {v: observables(z, v, "jet") for v in a.variants}
+        for v in a.variants:
+            for k in ("v2{2}", "v3{2}", "dNch/deta"):
+                rows[v][f"{k} (jet leg)"] = jet[v][k]
     names = [k for k in rows[base] if not k.startswith("dNch/deta |eta|")] + \
         [k for k in rows[base] if k.startswith("dNch/deta |eta|")]
     w = 17
@@ -103,16 +127,17 @@ def main():
     print("\nabsolute values")
     print(f"{'':26s}" + "".join(f"{v:>{w}s}" for v in a.variants))
     from hadron_table import value
-    for k in ("dNch/deta", "v2{2}", "v3{2}", "v2{2} pT<0.6", "v2{2} pT>0.6",
-              "wake dE |eta|<1"):
+    for k in ("dNch/deta", "v2{2}", "v3{2}", "v4{2}", "v2{2} pT<0.6", "v2{2} pT>0.6") + \
+            (() if a.bg_only else ("wake dE |eta|<1",)):
         print(f"{k:26s}" + "".join(f"{value(rows[v][k]):{w}.4g}" for v in a.variants))
     print("\nsurfaces (mean per leg)")
     print(f"{'':10s}{'cells jet':>12s}{'cells bg':>12s}{'s/leg jet':>11s}{'s/leg bg':>10s}"
-          "  upsample  lattice (dtau,dx,deta)")
+          f"{'FNO s/ev':>10s}{'FNO GB':>8s}  refinement  lattice (dtau,dx,deta)")
     for v in a.variants:
         info, up, lat = surface_info(os.path.join(a.dirs, v))
         print(f"{v:10s}{info['cells_jet']:12.0f}{info['cells_bg']:12.0f}"
-              f"{info['sec_jet']:11.1f}{info['sec_bg']:10.1f}  {str(up):8s}  {lat}")
+              f"{info['sec_jet']:11.1f}{info['sec_bg']:10.1f}{info['fno_s']:10.1f}"
+              f"{info['fno_gb']:8.1f}  {str(up):10s}  {lat}")
 
 
 if __name__ == "__main__":
