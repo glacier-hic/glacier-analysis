@@ -57,6 +57,17 @@ The hist surface, in detail:
     d^3sigma = (dx dy deta, 0, 0, 0) (MUSIC's evolve.cpp FreezeOut_equal_tau_Surface_XY).
     MUSIC does this at its first freeze-out step; the history starts later (tau_min of the
     output grid), so the hist cap sits there.
+  * --upsample KX,KY,KETA (opt-in, a super-resolution test): each leg is refined before the
+    surface finder, tau unchanged, in the quantities the U-FNOs predict (e^(3/4) and the
+    Milne four-velocity u^x, u^y, tau u^eta), frame by frame, then back to e (clipped at 0)
+    and the lab velocity.  The fine grid is cell-centred with the same box edges (spacing
+    d / K, first centre edge + d / (2 K)); the cap, the diagnostics and the default
+    --lattice then use it.  --upsample-kind spectral (default): DCT-II along each refined
+    axis (the even extension: no wrap at the edges), coefficients zero-padded, the inverse
+    with the fine grid's normalisation, i.e. the band-limited interpolant with the coarse
+    grid's Fourier content, which is what an FNO's zero-shot super-resolution gives.
+    linear: multilinear interpolation of the same quantities (held in the outer half
+    cells).  events/hist_seconds_* is the time per leg (upsampling included).
   * Diagnostics per event go to events/hist_* (see the README): the largest T on the
     transverse and eta edges of the grid (an open surface there), and in the last kept frame.
 
@@ -129,6 +140,14 @@ def parse_args(argv=None):
                    help="hist_visc: rebuild pi, Pi on the GPU where the build has one")
     p.add_argument("--lattice", default=None, metavar="DTAU,DX,DETA",
                    help="Cornelius lattice for hist (default: the output grid's spacing)")
+    p.add_argument("--upsample", default=None, metavar="KX,KY,KETA",
+                   help="hist variants: refine each leg's grid by these integer factors "
+                        "before the surface finder (tau unchanged; see upsample_leg). The "
+                        "default --lattice then is the fine grid's spacing")
+    p.add_argument("--upsample-kind", default="spectral", choices=("spectral", "linear"),
+                   dest="upsample_kind",
+                   help="--upsample by DCT-II zero padding (band-limited, default) or by "
+                        "multilinear interpolation")
     p.add_argument("--no-cap", action="store_false", dest="cap",
                    help="hist: no low-temperature cap at the first frame (see above)")
     p.add_argument("--eos", default=None,
@@ -183,6 +202,73 @@ def milne_u(vx, vy, vz, eta):
     g = 1 / np.sqrt(1 - v2)
     ch, sh = np.cosh(eta), np.sinh(eta)
     return np.stack([g * (ch - vz * sh), g * vx, g * vy, g * (vz * ch - sh)], axis=-1)
+
+
+# ── super-resolution (--upsample) ────────────────────────────────────────────────
+def upsample_matrix(n, k, kind):
+    """(n k, n) matrix taking n cell-centred samples on [0, 1] to the n k cell centres of the
+    same interval.  spectral: DCT-II of the samples (the even extension: no wrap at the box
+    edges), the coefficients zero-padded to n k, inverse DCT-II with the n k normalisation:
+    the band-limited interpolant (cosines up to the coarse Nyquist frequency) evaluated at the
+    fine centres.  linear: piecewise linear between the coarse centres, held constant in the
+    outer half cells."""
+    m = n * k
+    if kind == "spectral":
+        def dct_ortho(N):
+            j = np.arange(N)
+            c = np.cos(np.pi * np.outer(j, j + 0.5) / N) * np.sqrt(2.0 / N)
+            c[0] /= np.sqrt(2.0)
+            return c                       # (N, N): X = c @ f, f = c.T @ X
+        return np.sqrt(k) * dct_ortho(m)[:n].T @ dct_ortho(n)
+    t = np.clip((np.arange(m) + 0.5) / k - 0.5, 0, n - 1)
+    i0 = np.minimum(np.floor(t).astype(int), n - 2)
+    w = t - i0
+    u = np.zeros((m, n))
+    u[np.arange(m), i0] = 1 - w
+    u[np.arange(m), i0 + 1] = w
+    return u
+
+
+def fine_grid(grid, shape, K):
+    """The grid dict (and shape) of the refined grid: same box edges, cell-centred,
+    spacing d / K, first centre edge + d / (2 K)."""
+    g = dict(grid)
+    for ax, (lo, d), n, k in zip("x y eta".split(), (("x_min", "dx"), ("y_min", "dy"),
+                                                     ("eta_min", "deta")), shape, K):
+        edge = grid[lo] - 0.5 * grid[d]
+        g[d] = grid[d] / k
+        g[lo] = edge + 0.5 * g[d]
+    return g, tuple(n * k for n, k in zip(shape, K))
+
+
+def upsample_leg(leg_arr, grid, K, kind):
+    """Refine one leg (4, nx, ny, neta, nt) [e, vx, vy, vz lab] by K = (kx, ky, keta) in
+    the quantities the U-FNOs predict: e^(3/4) and the Milne four-velocity u^x, u^y,
+    tau u^eta.  Each tau frame is refined on its own (tau unchanged); back to e (clipped at
+    0) and the lab velocity.  -> (4, nx kx, ny ky, neta keta, nt) float32."""
+    _, nx, ny, neta, nt = leg_arr.shape
+    gf, (NX, NY, NE) = fine_grid(grid, (nx, ny, neta), K)
+    U = [upsample_matrix(n, k, kind) for n, k in zip((nx, ny, neta), K)]
+    eta_c = grid["eta_min"] + grid["deta"] * np.arange(neta)
+    eta_f = gf["eta_min"] + gf["deta"] * np.arange(NE)
+    chf, shf = np.cosh(eta_f), np.sinh(eta_f)
+    out = np.empty((4, NX, NY, NE, nt), dtype=np.float32)
+    for it in range(nt):
+        a = leg_arr[..., it].astype(np.float64)
+        u = milne_u(a[1], a[2], a[3], eta_c[None, None, :])
+        q = [np.clip(a[0], 0, None) ** 0.75, u[..., 1], u[..., 2], u[..., 3]]
+        del u
+        qf = [np.einsum("ai,bj,ck,ijk->abc", U[0], U[1], U[2], x, optimize=True) for x in q]
+        e = np.clip(qf[0], 0, None) ** (4.0 / 3.0)
+        ux, uy, ue = qf[1], qf[2], qf[3]
+        utau = np.sqrt(1 + ux * ux + uy * uy + ue * ue)
+        ut = utau * chf + ue * shf
+        uz = utau * shf + ue * chf
+        out[0, ..., it] = e
+        out[1, ..., it] = ux / ut
+        out[2, ..., it] = uy / ut
+        out[3, ..., it] = uz / ut
+    return out
 
 
 def hist_surface(core, leg_arr, ntau_fo, grid, eos, T_sw, lattice, cap, viscous=None):
@@ -331,6 +417,13 @@ def process(a, src, core, eos):
             eos = Eos(eos_table_of(A))
         grid = {k: float(A[k]) for k in ("tau_min", "dtau", "x_min", "dx", "y_min", "dy",
                                          "eta_min", "deta")}
+        upsample = None
+        if a.upsample:
+            upsample = tuple(int(v) for v in a.upsample.split(","))
+            if len(upsample) != 3 or min(upsample) < 1:
+                sys.exit("make_surfaces.py: --upsample wants KX,KY,KETA (integers >= 1)")
+            grid_coarse = grid
+            grid, fine_shape = fine_grid(grid, pair["arr"].shape[2:5], upsample)
         lattice = ((grid["dtau"], grid["dx"], grid["deta"]) if not a.lattice
                    else tuple(float(v) for v in a.lattice.split(",")))
         if len(lattice) != 3:
@@ -346,6 +439,10 @@ def process(a, src, core, eos):
     else:
         settings.update({"pair_file": pair_path, "lattice": list(lattice), "cap": bool(a.cap),
                          "cap_e_low": E_CAP_LOW, "eos": eos.path, "grid": grid})
+        if upsample:
+            settings["upsample"] = {"factors": list(upsample), "kind": a.upsample_kind,
+                                    "shape": list(fine_shape),
+                                    "quantities": "e^(3/4), Milne u^x, u^y, tau u^eta"}
     viscous = None
     if a.variant == "hist_visc":
         from pyglacier.viscous_history import transport_params_of
@@ -402,9 +499,21 @@ def process(a, src, core, eos):
                     e_src = u if leg == "jet" else int(bg_id[u])
                     name, nfo = ("arr", "ntau_freezeout") if leg == "jet" else \
                         ("arr_bg", "ntau_freezeout_bg")
-                    cells, diag = hist_surface(core, pair[name][e_src],
-                                               int(pair[nfo][e_src]), grid, eos, T_sw,
+                    leg_arr = pair[name][e_src]
+                    nfo_e = int(pair[nfo][e_src])
+                    t_up = 0.0
+                    if upsample:
+                        t1 = time.time()
+                        ntu = min(leg_arr.shape[-1], nfo_e + 1)
+                        leg_arr = upsample_leg(leg_arr[..., :ntu], grid_coarse, upsample,
+                                               a.upsample_kind)
+                        t_up = time.time() - t1
+                    cells, diag = hist_surface(core, leg_arr, nfo_e, grid, eos, T_sw,
                                                lattice, a.cap, viscous)
+                    del leg_arr
+                    diag["hist_seconds"] = time.time() - t0
+                    if upsample:
+                        diag["hist_upsample_seconds"] = t_up
                 n0 = ds.shape[0]
                 ds.resize((n0 + len(cells), 32))
                 ds[n0:] = cells

@@ -33,6 +33,7 @@ with 100 events; the jet wake from the history stays about 11 % low (a surface e
 | `results/table_gpu_vs_cpu.txt` | the GPU (CUDA) against the CPU |
 | `results/cells_navier_stokes_vs_music.txt` | cell by cell on MUSIC's surface: Navier–Stokes π, Π from the history against MUSIC's |
 | `results/cells_relaxed_vs_music.txt` | the same for the relaxed π, Π |
+| `results/summary_superres.npz`, `table_superres_*.txt` | the super-resolution ceiling: `hist_visc` on MUSIC's history refined before the surface finder (V1–V5), against `ref` and against `hist_visc` |
 | `scripts/` | the scripts and drivers (below) |
 
 ## Variants
@@ -165,6 +166,59 @@ logs, 10-event jobs, events 2–10, the surface found inside MUSIC's hydro):
 profile (`scripts/profile_music.py`), `scripts/timing_fno_vs_music.py` reads the drivers' logs and
 the files (`results/timing_fno_vs_music.json`, `results/profile_music.json`).
 
+## Super-resolution ceiling (step 1: MUSIC's own history, no FNO)
+
+Would a smoother, finer field, which is what an FNO's zero-shot super-resolution gives
+(band-limited, no Fourier content beyond the coarse grid's), close the remaining gaps of
+`hist_visc`: v₂{2} −1.0 % and the jet wake ~11 % low? Here MUSIC's own history on the FNO grid
+(dx 0.3875 fm, Δη 0.3125; MUSIC ran at 0.3 fm and 0.2) is refined before the surface finder
+(`make_surfaces.py --upsample KX,KY,KETA --upsample-kind spectral|linear`, τ unchanged; refined
+in e<sup>3/4</sup> and the Milne u<sup>x</sup>, u<sup>y</sup>, τu<sup>η</sup>, the U-FNOs'
+quantities; spectral = DCT-II with zero padding, no wrap at the box edges). If refining MUSIC's own
+coarse history spectrally does not help, FNO super-resolution will not either. All variants are
+`hist_visc`, with the same seeds as `ref` (`--correlated`). 100 events (the grid check), background
+leg, |η| < 1 for v<sub>n</sub>, mid-rapidity yields; wake dE = E(|η| < 1) of the jet leg minus its
+background.
+
+| variant | what | v₂{2} vs ref | wake dE vs ref | v₂{2} vs V0 | wake dE vs V0 | cells / leg | s / leg |
+|---|---|---|---|---|---|---|---|
+| V0 `hist_visc` | coarse grid (the baseline) | −1.04 ± 0.50 % | −11.0 ± 1.4 % | | | 0.56 M | 1.7 |
+| V1 | coarse data, Cornelius lattice 0.19375 fm, 0.15625 | −0.39 ± 0.52 | −10.6 ± 1.4 | +0.66 ± 0.48 | +0.5 ± 0.9 | 2.35 M | 15 |
+| V2 | linear 2,2,2 | +0.32 ± 0.50 | −9.6 ± 1.3 | +1.37 ± 0.39 | +1.6 ± 0.9 | 2.39 M | 14 |
+| V3 | spectral 2,2,1 (x, y) | +0.18 ± 0.44 | −11.3 ± 1.4 | +1.23 ± 0.38 | −0.3 ± 1.0 | 1.57 M | 8 |
+| V4 | spectral 1,1,2 (η) | −0.48 ± 0.47 | −7.3 ± 1.4 | +0.56 ± 0.43 | +4.2 ± 0.9 | 0.93 M | 4 |
+| V5 | spectral 2,2,2 | +0.84 ± 0.52 | −5.9 ± 1.3 | +1.90 ± 0.44 | +5.7 ± 1.1 | 2.40 M | 14 |
+| `ref` | MUSIC's surface | | (23.2 GeV) | +1.05 ± 0.51 | +12.4 ± 1.7 | 1.10 M | |
+
+Errors are paired bootstraps over the events. The times are per leg on the GB10 with four jobs in
+parallel (5 threads each, surface finder and viscous rebuild on the GPU), upsampling included;
+V5 needs 11.5 GB per process.
+
+- **v₂: closed by the transverse refinement, linear or spectral alike.** V0's −1.0 % goes to
+  +0.2 to +0.8 % (V2, V3, V5; V5 −V0 = +1.9 ± 0.4 %); the jet leg's v₂ from −2.0 to −0.6 %. A finer
+  Cornelius lattice on the coarse data (V1) gets about half of it.
+- **The wake: about half of it, from the spectral refinement in η.** V5 brings the wake from
+  20.6 to 21.8 GeV (MUSIC 23.2): +5.7 ± 1.1 % of the +12.4 % gap. η alone (V4) gives +4.2 %, the
+  transverse plane alone (V3) nothing, linear 2,2,2 (V2) +1.6 %, the finer lattice (V1) +0.5 %.
+  The rest, ~6 %, is not in the band-limited content of the coarse grid. δf is not the cause:
+  `ref_ideal` (MUSIC's surface without δf) has the wake of `ref` within 0.5 ± 0.9 %.
+- **Everything else stays within ~0.3 % of V0:** dN<sub>ch</sub>/dη, identified yields and
+  ⟨p<sub>T</sub>⟩, v₃{2}. The forward dN/dη improves: at 3 < |η| < 4, −1.55 % (V0) → −0.79 % (V5),
+  −0.94 % (V2).
+- **For the FNO:** zero-shot super-resolution of a U-FNO trained on this grid can at best do what
+  V5 does with MUSIC's own coarse fields: v₂ and about half of the wake deficit; the other half
+  needs information the coarse grid does not carry (a finer training grid). This is the ceiling,
+  without the model's own errors.
+
+The build is glacier main 40c0e2d (X-SCAPE 4656992); `ref`, `ref_ideal` and `hist` were
+re-hadronized with it. `ref_old`, the 12-19 hadrons of build 7e05490, equals `ref` exactly; the old
+`hist` (`hist_old`) does not (the surface finder changed), so only same-build variants are compared.
+Tables: `results/table_superres_vs_ref.txt` (all observables, also v<sub>n</sub> below and above
+p<sub>T</sub> = 0.6 GeV, the η shape, cells and times), `results/table_superres_vs_V0.txt`,
+`results/table_superres_hadrons_vs_ref{,_jet}.txt` (`hadron_table.py`); summary
+`results/summary_superres.npz`. Driver: `scripts/run_superres.sh` (outputs in
+`$GRID_CHECK/superres`), table: `scripts/superres_table.py`.
+
 ## Checks of the released code
 
 | check | result |
@@ -196,6 +250,7 @@ and `JS_EXAMPLE` (glacier's `production/`):
 | `scripts/run_relax_had.sh` | `ref_relax`, `hist_relax` |
 | `scripts/run_ufix.sh` | `hist_relax_ufix` |
 | `scripts/run_hist_visc.sh` | `hist_visc`, `hist_visc_gpu` with the released code, the final summary and tables |
+| `scripts/run_superres.sh` | the super-resolution ceiling: `ref`, `ref_ideal`, `hist` re-hadronized, `hist_visc` V0–V5 (`--upsample`, `--lattice`), summary and tables (`superres_table.py`); `FILES="0001"` for one file first, `OUT` default `$GRID_CHECK/superres` |
 
 `scripts/hadron_table.py` makes the tables from a summary, `scripts/analyze_base.py` runs
 `../analyze.py` with the hadron files read at their stored decay level (a pyglacier decayer
