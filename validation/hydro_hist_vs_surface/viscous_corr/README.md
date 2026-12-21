@@ -34,6 +34,7 @@ with 100 events; the jet wake from the history stays about 11 % low (a surface e
 | `results/cells_navier_stokes_vs_music.txt` | cell by cell on MUSIC's surface: Navier–Stokes π, Π from the history against MUSIC's |
 | `results/cells_relaxed_vs_music.txt` | the same for the relaxed π, Π |
 | `results/summary_superres.npz`, `table_superres_*.txt` | the super-resolution ceiling: `hist_visc` on MUSIC's history refined before the surface finder (V1–V5), against `ref` and against `hist_visc` |
+| `results/summary_superres_fno.npz`, `table_fno_*.txt`, `spectra_fno.npz` | step 2a: zero-shot FNO super-resolution (U800_s2 on refined grids, F0–F4), background leg, against `ref`, against F0, and the power spectra of e against MUSIC |
 | `scripts/` | the scripts and drivers (below) |
 
 ## Variants
@@ -219,6 +220,58 @@ p<sub>T</sub> = 0.6 GeV, the η shape, cells and times), `results/table_superres
 `results/summary_superres.npz`. Driver: `scripts/run_superres.sh` (outputs in
 `$GRID_CHECK/superres`), table: `scripts/superres_table.py`.
 
+## Zero-shot FNO super-resolution (step 2a)
+
+Does the FNO itself, run on a finer grid than it was trained on, do what V5 does with MUSIC's
+fields? U800_s2 (n_modes 32, 32, 16, 16: |n| ≤ 16 of the 64 x, y points, ≤ 8 of the 32 η points)
+predicts the background leg of the 100 grid-check events from MUSIC's first frame (τ = 0.5 fm/c),
+refined spectrally to the finer grid, with `FnoPredictor(refine=(kx, ky, keta))` (glacier-ml-fno
+PR #27: cell-centred grid with the same edges, the grid embedding shifted to match; τ unchanged).
+Frames after the last with max e > e(T = 0.15 GeV), plus 3, are zero (MUSIC's convention to
+within a frame). Each prediction then goes through `hist_visc` (`make_surfaces.py --bg-from
+--legs bg`) and the same iSS seeds as `ref`. The FNO has no jet source, so there is no wake here.
+
+| variant | what | dN<sub>ch</sub>/dη, \|η\| < 0.5 | 3 < \|η\| < 4 | ⟨p<sub>T</sub>⟩ π | dN/dy p | v₂{2} | v₃{2} | v₄{2} | cells | FNO s/ev | GPU GB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `hist_visc` | MUSIC, coarse | −0.15 ± 0.03 % | −1.55 | −0.10 | −0.60 | −1.04 ± 0.50 % | −0.1 ± 1.1 % | +1.8 ± 2.7 % | 0.55 M | | |
+| V5 | MUSIC, spectral 2,2,2 | +0.08 ± 0.03 | −0.79 | +0.05 | −0.35 | +0.84 ± 0.52 | +1.1 ± 1.3 | +7.5 ± 2.2 | 2.39 M | | |
+| F0 | FNO on its grid | −0.45 ± 0.12 | −1.78 | −0.15 | −0.59 | −1.77 ± 0.77 | +1.0 ± 1.6 | −0.5 ± 2.9 | 0.55 M | 2.1 | 10.1 |
+| F1 | zero-shot 2,2,1 | −0.16 ± 0.13 | −1.55 | −0.03 | −0.25 | −1.21 ± 0.72 | +1.2 ± 1.4 | −1.1 ± 2.9 | 1.57 M | 9.4 | 36.7 |
+| F2 | zero-shot 1,1,2 | −0.49 ± 0.12 | −1.38 | −0.15 | −0.72 | −1.54 ± 0.72 | +1.2 ± 1.4 | +0.5 ± 3.1 | 0.92 M | 4.2 | 19.0 |
+| F3 | zero-shot 2,2,2 | −0.23 ± 0.12 | −1.13 | −0.05 | −0.38 | −1.51 ± 0.74 | +0.3 ± 1.3 | −1.0 ± 3.2 | 2.39 M | 40.6 | 72.3 |
+| F4 | F0 refined spectrally 2,2,2 | −0.21 ± 0.12 | −1.07 | −0.03 | −0.42 | −1.54 ± 0.76 | −0.5 ± 1.5 | −1.2 ± 3.1 | 2.40 M | 2.1 | 10.1 |
+
+Shifts against `ref` (MUSIC's surface, v₂{2} = 0.0292, v₄{2} = 0.0059), paired bootstraps over
+the 100 events, background leg, v<sub>n</sub> at |η| < 1; the errors of the η bins, ⟨p<sub>T</sub>⟩
+and dN/dy p are 0.12, 0.03 and 0.19 % for the FNO rows. FNO s/ev and GPU GB are the
+prediction's wall time and peak CUDA memory per event on the GB10 (batch 1; F3's first event 61 s,
+then ~35 s; F4 adds the refinement in the surface step, ~11 s).
+
+- **Zero-shot is spectral interpolation of the coarse prediction.** The power the model puts
+  beyond its training grid is 1e-7 to 1e-6 of the total; F3 and F4 agree in every observable
+  (F3 − F4 within 0.1 % in the yields, 0.03 % in v₂), and the spectra of F1–F3 match F4's band by
+  band within 2 %. F3 costs 19× the GPU time and 7× the memory of F0; F4 does the same refinement
+  in the surface step for +11 s per event.
+- **Refining the FNO's fields helps the yields and the forward dN/dη, not v₂.** Against F0, F3
+  and F4 raise dN<sub>ch</sub>/dη by 0.2 % and at 3 < |η| < 4 by 0.7 % (−1.78 → −1.1 %, MUSIC's V5
+  −0.8 %): the mid-rapidity gain from x, y (F1), the forward one from both. v₂{2} moves by +0.27 ± 0.42 % (F3) and +0.24 ± 0.39 % (F4), where
+  refining MUSIC's coarse fields gave +1.90 ± 0.44 % (V5 − V0); V5 − F0 is +2.7 ± 0.9 %. v₃ and v₄
+  stay within their errors (±1.5 %, ±3 %).
+- **The spectra:** against MUSIC refined the same way (M5), the FNO's transverse power at
+  17 ≤ |n| ≤ 31 is 70, 59 and 25 % of MUSIC's at τ = 0.6, 1.6, 3.6 fm/c (9–16: 98, 98, 91 %);
+  in η the band 9 ≤ |n| ≤ 15 is 3.5× MUSIC's at τ = 0.6 and 0.8–0.86× later (5–8: 0.94, 0.89,
+  0.95). Mode numbers count on the same box, so a mode is the same k on every grid. That
+  refinement gives v₂ for MUSIC and not for the FNO is consistent with the v₂ gain needing the
+  fine transverse structure the FNO's truncated modes (|n| ≤ 16) do not carry; the more-modes arms
+  (glacier-ml-fno branch `more-modes`, step 2b) test that.
+
+Tables: `results/table_fno_superres.txt` (against `ref`, with absolute values, cells, times),
+`results/table_fno_vs_F0.txt`, `results/table_fno_vs_ref_bg.txt` (`hadron_table.py`),
+`results/table_fno_spectra.txt` (band ratios over M5; the last band is the fraction of the total
+power), `results/spectra_fno.npz`; summary `results/summary_superres_fno.npz`. Driver:
+`scripts/run_superres_fno.sh` (predictions `scripts/superres_fno_predict.py` into
+`$GRID_CHECK/superres/fno_pred/F0..F3`, 205 GB; spectra `scripts/superres_fno_spectra.py`).
+
 ## Checks of the released code
 
 | check | result |
@@ -251,6 +304,7 @@ and `JS_EXAMPLE` (glacier's `production/`):
 | `scripts/run_ufix.sh` | `hist_relax_ufix` |
 | `scripts/run_hist_visc.sh` | `hist_visc`, `hist_visc_gpu` with the released code, the final summary and tables |
 | `scripts/run_superres.sh` | the super-resolution ceiling: `ref`, `ref_ideal`, `hist` re-hadronized, `hist_visc` V0–V5 (`--upsample`, `--lattice`), summary and tables (`superres_table.py`); `FILES="0001"` for one file first, `OUT` default `$GRID_CHECK/superres` |
+| `scripts/run_superres_fno.sh` | zero-shot FNO super-resolution F0–F4 after `run_superres.sh` (same `OUT`): FNO predictions of the background leg (`superres_fno_predict.py`, `FNO_RUN` default U800_s2, `FNO_PY` a glacier-ml-fno with `FnoPredictor(refine=...)`), `hist_visc` surfaces, hadrons, summary, tables, spectra (`superres_fno_spectra.py`) |
 
 `scripts/hadron_table.py` makes the tables from a summary, `scripts/analyze_base.py` runs
 `../analyze.py` with the hadron files read at their stored decay level (a pyglacier decayer
