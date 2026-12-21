@@ -153,8 +153,12 @@ logs, 10-event jobs, events 2–10, the surface found inside MUSIC's hydro):
   defaults): MUSIC4GPU's hydro, on the GPU, is 3.7 s of a 4.7 s event; the FNO's prediction takes
   2.0–2.2 s with two jobs on the GPU (1.5–1.7 s alone).
 - MUSIC's `--surface-gpu` saved 0.33 s per event in the 50-event jobs, 0.04 s in the profiling
-  run; reruns of the same events differ by ±0.2 s: not resolved. MUSIC's events get slower
-  through a job (4.9 s for events 1–10, 5.5 s for 41–50); the FNO's stay flat.
+  run; reruns of the same events differ by ±0.2 s: not resolved. The Mac slows over its
+  first minutes under load: MUSIC's first jobs (seeds 101–102) went from 4.9 to 5.5 s per event
+  over 50 events, the next ones (103–104, started warm) stayed flat at about 5.5 s, the FNO's
+  (all run warm) flat too. Warm against warm (seeds 103–104, CPU defaults): MUSIC 5.86 s per
+  event, the FNO 4.76 s, 1.23× instead of 1.11×. Configurations should be timed warmed up and
+  interleaved.
 - The GPU options give the same hadrons and surface cells per event as the CPU, for both routes.
 
 `scripts/run_fno_vs_music_timing.sh` runs the GPU jobs, `scripts/run_profile_music.sh` the MUSIC

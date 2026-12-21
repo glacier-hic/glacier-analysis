@@ -398,8 +398,13 @@ C.append(md(r"""- **Two jobs side by side**, so not production throughput. Each 
   the GPU surface search saves another 0.3 s on the FNO grid.
 - MUSIC's `--surface-gpu` saved 0.33 s per event in the 50-event jobs but 0.04 s in the profiling
   run, and reruns of the same events differ by ±0.2 s: not resolved here.
-- MUSIC's events get slower through a job (about 4.9 s for events 1–10, 5.5 s for 41–50); the
-  FNO's stay flat (4.0–4.1 s on the CPU, 2.9–3.1 s with the GPU options).
+- **The order of the runs matters:** the Mac slows over its first minutes under load. MUSIC's
+  first jobs (seeds 101–102, a cool machine) went from 4.9 s per event (events 1–10) to 5.5 s
+  (41–50), with the multiplicity taken out: +0.08–0.10 s per 10 events, 4–5σ; the next MUSIC
+  jobs (103–104, started warm) stayed flat at about 5.5 s, with the same growth of memory
+  (4.4 to 9–10 GB per job), so not MUSIC itself. The FNO jobs ran warm and stayed flat. Warm
+  against warm (seeds 103–104, CPU defaults): MUSIC 5.86 s per event, the FNO 4.76 s, **1.23×**
+  instead of the 1.11× above; the configurations should be timed warmed up and interleaved.
 - The GPU options leave the hadrons as they were: the same hadrons and surface cells per event
   as on the CPU, for both routes."""))
 nb["cells"] = C
