@@ -54,7 +54,7 @@ def shift(o, b, n_boot=400, seed=3):
     for _ in range(n_boot):
         i = rng.integers(0, N, N)
         bs.append(value(take(o, i)) / value(take(b, i)) - 1)
-    return r0, np.std(bs)
+    return r0, np.nanstd(bs)   # v_n^2 < 0 in a bootstrap sample (small v3): sqrt -> nan
 
 
 def main():
