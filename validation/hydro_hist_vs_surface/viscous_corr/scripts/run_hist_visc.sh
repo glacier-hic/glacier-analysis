@@ -22,14 +22,14 @@ echo "$(ts) surfaces done: $(ls $V/hist_visc/*_particlize.h5 | wc -l) $(ls $V/hi
 for v in hist_visc hist_visc_gpu; do
   echo "$(ts) hadronize $v"
   OMP_NUM_THREADS=5 python $JS_EXAMPLE/common/run_hadronize.py $V/$v -j 4 $O > $NS/log_hadronize_$v.txt 2>&1
-  echo "$(ts) hadronize $v exit $?"
+  rc=$?; echo "$(ts) hadronize $v exit $rc"
 done
 echo "$(ts) analysis"
 cd $HVS
 python $S/analyze_base.py analyze.py --ref $D --variants-dir $V \
   --variants ref ref_ideal hist ref_no_shear hist_relax hist_relax_ufix ref_relax hist_visc hist_visc_gpu --no-surface \
   --out $NS/summary_hist_visc.npz > $NS/log_analyze_hist_visc.txt 2>&1
-echo "$(ts) analysis exit $?"
+rc=$?; echo "$(ts) analysis exit $rc"
 cd $NS
 python $S/hadron_table.py summary_hist_visc.npz --base ref --variants hist hist_relax_ufix hist_visc hist_visc_gpu ref_relax > table_hist_visc_vs_ref.txt 2>&1
 python $S/hadron_table.py summary_hist_visc.npz --base hist_relax_ufix --variants hist_visc hist_visc_gpu > table_hist_visc_vs_proto.txt 2>&1

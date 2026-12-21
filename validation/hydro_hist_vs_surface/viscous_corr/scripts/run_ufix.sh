@@ -12,11 +12,11 @@ echo "$(ts) surfaces"
 seq -w 1 10 | sed 's/^/00/' | xargs -P 10 -I{} env OMP_NUM_THREADS=2 python $S/ufix_variant.py $V/hist_relax $D $V/hist_relax_ufix --files {} >> $NS/log_ufix.txt 2>&1
 echo "$(ts) hadronize"
 OMP_NUM_THREADS=5 python $JS_EXAMPLE/common/run_hadronize.py $V/hist_relax_ufix -j 4 $O > $NS/log_hadronize_hist_relax_ufix.txt 2>&1
-echo "$(ts) hadronize exit $?"
+rc=$?; echo "$(ts) hadronize exit $rc"
 cd $HVS
 python $S/analyze_base.py analyze.py --ref $D --variants-dir $V \
   --variants ref ref_ideal hist ref_no_shear ref_nsbulk hist_nsbulk ref_relax hist_relax hist_relax_ufix --no-surface \
   --out $NS/summary_ufix.npz > $NS/log_analyze_ufix.txt 2>&1
-echo "$(ts) analysis exit $?"
+rc=$?; echo "$(ts) analysis exit $rc"
 cd $NS; python $S/hadron_table.py summary_ufix.npz --base ref --variants hist hist_relax hist_relax_ufix ref_relax > table_ufix_vs_ref.txt 2>&1
 echo "$(ts) DONE"

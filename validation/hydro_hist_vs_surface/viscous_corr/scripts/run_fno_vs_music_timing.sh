@@ -11,10 +11,10 @@ ts() { date +%H:%M:%S; }
 fno() { python $P3D/example/run_fno_live.py --run $RUN --user-xml $P3D/config/AuAu_0_10_fno_live_jet.xml \
   --pthat 30 40 --events 50 --seed $1 --string-gpu --oversample 100 --n-frag 10 --viscous \
   --surface-gpu --viscous-gpu \
-  --out-dir $B/fno_gpu --workdir $B/fno_gpu/work/seed$1 > $B/logs/fno_gpu_seed$1.log 2>&1; echo "$(ts) fno_gpu seed $1 exit $?"; }
+  --out-dir $B/fno_gpu --workdir $B/fno_gpu/work/seed$1 > $B/logs/fno_gpu_seed$1.log 2>&1; rc=$?; echo "$(ts) fno_gpu seed $1 exit $rc"; }
 music() { python $G/production/prod_jet/run_prod_jet_single.py --user-xml $G/production/config/AuAu_JS_tune_AA22_3d.xml \
   --events 50 --reuse 1 --pthat-bins 30-40 --seed $1 --string-gpu --surface-gpu --bulk-oversample 100 --n-frag 10 \
-  --outdir $B/music_sgpu > $B/logs/music_sgpu_seed$1.log 2>&1; echo "$(ts) music_sgpu seed $1 exit $?"; }
+  --outdir $B/music_sgpu > $B/logs/music_sgpu_seed$1.log 2>&1; rc=$?; echo "$(ts) music_sgpu seed $1 exit $rc"; }
 mkdir -p $B/logs $B/fno_gpu $B/music_sgpu
 echo "$(ts) start"
 fno 101 & fno 102 & wait

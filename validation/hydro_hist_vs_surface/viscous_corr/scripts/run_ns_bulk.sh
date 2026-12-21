@@ -23,7 +23,7 @@ echo "$(ts) surfaces done: $(ls $V/ref_no_shear/*_particlize.h5 | wc -l) $(ls $V
 for v in ref_no_shear ref_nsbulk hist_nsbulk; do
   echo "$(ts) hadronize $v"
   OMP_NUM_THREADS=5 python $JS_EXAMPLE/common/run_hadronize.py $V/$v -j 4 $O > $NS/log_hadronize_$v.txt 2>&1
-  echo "$(ts) hadronize $v exit $?"
+  rc=$?; echo "$(ts) hadronize $v exit $rc"
 done
 
 echo "$(ts) analysis"
@@ -31,5 +31,5 @@ cd $HVS
 python $S/analyze_base.py analyze.py --ref $D --variants-dir $V \
   --variants ref ref_ideal hist ref_no_shear ref_nsbulk hist_nsbulk --no-surface \
   --out $NS/summary_nsbulk.npz > $NS/log_analyze_nsbulk.txt 2>&1
-echo "$(ts) analysis exit $?"
+rc=$?; echo "$(ts) analysis exit $rc"
 echo "$(ts) DONE"

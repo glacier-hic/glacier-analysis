@@ -10,7 +10,7 @@ ts() { date +%H:%M:%S; }
 music() { # name seed extra-flags
   python $HERE/profile_music.py run $B/logs/$1_seed$2.log -- python $G/production/prod_jet/run_prod_jet_single.py \
     --user-xml $G/production/config/AuAu_JS_tune_AA22_3d.xml --events 10 --reuse 1 --pthat-bins 30-40 \
-    --seed $2 --string-gpu $3 --bulk-oversample 100 --n-frag 10 --outdir $B/$1; echo "$(ts) $1 seed $2 exit $?"; }
+    --seed $2 --string-gpu $3 --bulk-oversample 100 --n-frag 10 --outdir $B/$1; rc=$?; echo "$(ts) $1 seed $2 exit $rc"; }
 mkdir -p $B/logs $B/music $B/music_sgpu
 echo "$(ts) start"
 music music 101 & music music 102 & wait
