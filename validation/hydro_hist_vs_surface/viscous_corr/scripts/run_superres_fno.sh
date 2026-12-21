@@ -8,14 +8,14 @@
 #   F4  F0's output refined spectrally 2,2,2 afterwards (make_surfaces --upsample)
 # compared with ref (MUSIC's surface), hist_visc (V0) and V5 of step 1 (run_superres.sh,
 # which must have run: ref, ref_ideal, hist_visc, V5 are read from $SR).
-# Needs glacierfno with FnoPredictor(refine=) (glacier-ml-fno branch zero-shot-superres):
-# FNO_PY=<that checkout>/python.  F3 takes ~61 s and 72 GB (GPU) per background on the GB10.
+# Needs glacierfno with FnoPredictor(refine=) (glacier-ml-fno PR #27, on main since then):
+# FNO_PY=<that checkout>/python.  F3 takes ~35-61 s and 72 GB (GPU) per background on the GB10.
 set -o pipefail
 G=${GRID_CHECK:-$HOME/prod/hydro/grid_check_AuAu_0_10}
 SR=${OUT:-$G/superres}
 D=$G/data
 RUN=${FNO_RUN:-$HOME/Glacier/glacier-ml-fno/workflow_torch/runs/larger_check/U800_s2}
-FNO_PY=${FNO_PY:-$HOME/Glacier/glacier-ml-fno-superres/python}
+FNO_PY=${FNO_PY:-$HOME/Glacier/glacier-ml-fno/python}
 FILES=${FILES:-"0001 0002 0003 0004 0005 0006 0007 0008 0009 0010"}
 P=${SURF_J:-3}
 S=$(cd "$(dirname "$0")" && pwd)
