@@ -65,4 +65,6 @@ cd $SR
 python $S/hadron_table.py summary_superres.npz --base ref --variants ${VARS#ref } > table_vs_ref_bg.txt 2>&1
 python $S/hadron_table.py summary_superres.npz --base ref --variants ${VARS#ref } --leg jet > table_vs_ref_jet.txt 2>&1
 python $S/superres_table.py summary_superres.npz --dirs $SR --variants $VARS > table_superres.txt 2>&1
+python $S/superres_table.py summary_superres.npz --dirs $SR --variants hist_visc V1 V2 V3 V4 V5 ref \
+  > table_superres_vs_V0.txt 2>&1
 echo "$(ts) DONE"
