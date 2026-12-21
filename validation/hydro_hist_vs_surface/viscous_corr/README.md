@@ -19,8 +19,10 @@ with 100 events; the jet wake from the history stays about 11 % low (a surface e
 
 | file | what |
 |---|---|
-| [`viscous_corr.ipynb`](viscous_corr.ipynb) | the final comparison (executed): dN/dη, identified dN/dp<sub>T</sub>, v₂{2}(p<sub>T</sub>), v₃{2}(p<sub>T</sub>), all variants against `ref`, the jet leg, the cell-level comparison with MUSIC, the checks |
+| [`viscous_corr.ipynb`](viscous_corr.ipynb) | the final comparison (executed): dN/dη, identified dN/dp<sub>T</sub>, v₂{2}(p<sub>T</sub>), v₃{2}(p<sub>T</sub>), all variants against `ref`, the jet leg, the cell-level comparison with MUSIC, the checks; section 8: MUSIC against the FNO with the correction, both run from the strings, and their timing |
 | `make_notebook.py` | writes the notebook from `results/` (`python make_notebook.py && jupyter nbconvert --to notebook --execute --inplace viscous_corr.ipynb`) |
+| `results/summary_fno_vs_music.npz` | MUSIC against the FNO (U400_s2, `--viscous`), both from the strings: 200 paired events (section 8) |
+| `results/timing_fno_vs_music.json`, `profile_music.json` | their timing, CPU defaults and all GPU options, MUSIC by stage, and the GPU-against-CPU hadron check (section 8.6) |
 | `results/summary_hist_visc.npz` | `analyze.py`'s summary of the 100 events: per event and leg the hadron histograms of `ref`, `ref_ideal`, `ref_no_shear`, `ref_relax`, `hist`, `hist_relax`, `hist_relax_ufix`, `hist_visc`, `hist_visc_gpu` |
 | `results/fig_*.png` | the notebook's figures |
 | `results/table_hist_visc_vs_ref.txt` | **the final table**: `hist`, `hist_relax_ufix`, `hist_visc`, `hist_visc_gpu`, `ref_relax` against `ref`, background leg |
@@ -99,6 +101,69 @@ Navier–Stokes is enough for Π (τ<sub>Π</sub> ≈ 0.2 fm/c at freeze-out) bu
 dN/dη of `hist_visc` against `ref`: 0.999 at η = 0, 0.987 at η = 3, 0.975 at η = 4 (the
 history's grid ends at |η<sub>s</sub>| = 4.84). Jet leg: the same within 2 % (v₂ −2.0 ± 0.5 %).
 Jet wake (ΔE at |η| < 1): `ref` 23.2 GeV, `ref_relax` 23.0 GeV, `hist_visc` 20.6 GeV.
+
+## MUSIC against the FNO, both run from the strings (notebook section 8)
+
+The full FNO route against MUSIC's: normal jobs from the same 3D MC-Glauber strings with the same
+seeds (the same collisions and hard scatterings), MUSIC with its own surface and its real
+π<sup>μν</sup>, Π (`run_prod_jet_single.py`, `AuAu_JS_tune_AA22_3d.xml`) against the FNO
+**U400_s2** (four-velocity target, 400 training events) with the viscous terms rebuilt
+(`run_fno_live.py --viscous`). Au+Au 0–10 %, jets at pTHat 30–40 GeV (MATTER + LBT, one hydro
+leg, Colorless × 10), `--string-gpu`, 200 events, 100 iSS samples; M3 Max (MLX), 2026-12-20.
+
+| FNO / MUSIC | |
+|---|---|
+| dN<sub>ch</sub>/dη, \|η\| < 0.5 (MUSIC 632) | 0.995 ± 0.001 |
+| dN/dy π, K, p | −0.4, −0.4, −0.5 % (± 0.1–0.2) |
+| ⟨p<sub>T</sub>⟩ π, K, p | −0.2, −0.3, −0.5 % |
+| v₂{2}, v₃{2} | −2.7 ± 0.9 %, −3.3 ± 1.7 % (from p<sub>T</sub> < 0.6 GeV; v<sub>n</sub>(p<sub>T</sub>) above agree) |
+| dN/dη at η = 2, 3, 4 | 0.989, 0.982, 0.966 (the FNO grid ends at \|η<sub>s</sub>\| = 4.84) |
+| jet hadrons 1–4, 4–10, 10–40 GeV | 0.96 ± 0.02, 1.02 ± 0.04, 1.04 ± 0.10 |
+
+Per-event multiplicities correlate at 0.99 between the routes. `scripts/run_fno_vs_music.sh`
+runs both (environment: `GLACIER`, `FNO_RUN`, `OUT`), `scripts/fno_vs_music.py` writes
+`results/summary_fno_vs_music.npz` (analyze.py's observables per event, the jets' charged
+hadron spectrum, the FNO's per-stage times).
+
+### Timing
+
+**Two jobs side by side** (5 threads each, 10 of the 16 cores), 50 events per job, 100 iSS
+samples, jets, seeds 101–102, the same events in every configuration. Seconds per event are the
+job's wall time (start-up included) over its events; events per hour those of the two jobs
+together. Not a production throughput (4–5 jobs on all cores): a common benchmark of every
+speed-up is still to do.
+
+| | s/event | events/h |
+|---|---|---|
+| MUSIC, `--string-gpu` (CPU defaults; the hydro on the GPU) | 5.48 | 1314 |
+| MUSIC, `--string-gpu --surface-gpu` | 5.12 | 1406 |
+| FNO `--viscous`, `--string-gpu` (CPU defaults) | 4.95 | 1452 |
+| FNO `--viscous`, `--string-gpu --surface-gpu --viscous-gpu` | **3.96** | **1818** |
+
+By stage, s/event (the FNO's from its files; MUSIC's from a profiling run with time-stamped
+logs, 10-event jobs, events 2–10, the surface found inside MUSIC's hydro):
+
+| | strings, init | hydro / FNO prediction | surface (viscous) | iSS | jets, Colorless, output |
+|---|---|---|---|---|---|
+| MUSIC | 0.08 | 3.69 | in the hydro | 0.43 | 0.26 + 0.16 (+ hand-off 0.13) |
+| FNO, CPU defaults | 0.34 | 2.21 | 1.10 (0.62) | 0.27 | about 0.9 with start-up |
+| FNO, all GPU options | 0.33 | 1.99 | 0.31 (0.11) | 0.28 | about 0.9 with start-up |
+
+- With every GPU option the FNO route makes 1.29× MUSIC's events per hour (1.11× with the CPU
+  defaults): MUSIC4GPU's hydro, on the GPU, is 3.7 s of a 4.7 s event; the FNO's prediction takes
+  2.0–2.2 s with two jobs on the GPU (1.5–1.7 s alone).
+- MUSIC's `--surface-gpu` saved 0.33 s per event in the 50-event jobs, 0.04 s in the profiling
+  run; reruns of the same events differ by ±0.2 s: not resolved. The Mac slows over its
+  first minutes under load: MUSIC's first jobs (seeds 101–102) went from 4.9 to 5.5 s per event
+  over 50 events, the next ones (103–104, started warm) stayed flat at about 5.5 s, the FNO's
+  (all run warm) flat too. Warm against warm (seeds 103–104, CPU defaults): MUSIC 5.86 s per
+  event, the FNO 4.76 s, 1.23× instead of 1.11×. Configurations should be timed warmed up and
+  interleaved.
+- The GPU options give the same hadrons and surface cells per event as the CPU, for both routes.
+
+`scripts/run_fno_vs_music_timing.sh` runs the GPU jobs, `scripts/run_profile_music.sh` the MUSIC
+profile (`scripts/profile_music.py`), `scripts/timing_fno_vs_music.py` reads the drivers' logs and
+the files (`results/timing_fno_vs_music.json`, `results/profile_music.json`).
 
 ## Checks of the released code
 
