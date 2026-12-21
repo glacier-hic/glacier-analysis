@@ -68,6 +68,11 @@ The hist surface, in detail:
     grid's Fourier content, which is what an FNO's zero-shot super-resolution gives.
     linear: multilinear interpolation of the same quantities (held in the outer half
     cells).  events/hist_seconds_* is the time per leg (upsampling included).
+  * --bg-from DIR (opt-in, step 2a of the super-resolution test): the background legs come
+    from DIR/<pair file name>, a pair-like file of viscous_corr/scripts/superres_fno_predict.py
+    (an FNO's prediction: arr_bg, ntau_freezeout_bg, its own grid, possibly refined), not from
+    the pair file; T_sw, the EoS and the transport parameters stay the pair file's.  --legs bg
+    leaves the jet leg's units empty (a background-only study).
   * Diagnostics per event go to events/hist_* (see the README): the largest T on the
     transverse and eta edges of the grid (an open surface there), and in the last kept frame.
 
@@ -148,6 +153,12 @@ def parse_args(argv=None):
                    dest="upsample_kind",
                    help="--upsample by DCT-II zero padding (band-limited, default) or by "
                         "multilinear interpolation")
+    p.add_argument("--bg-from", default=None, dest="bg_from", metavar="DIR",
+                   help="hist variants: the background legs from DIR/<pair file name> "
+                        "(superres_fno_predict.py's files) instead of the pair file's arr_bg")
+    p.add_argument("--legs", default="jet,bg", choices=("jet,bg", "bg", "jet"),
+                   help="the legs whose surfaces are made; the other's units stay empty "
+                        "(default both)")
     p.add_argument("--no-cap", action="store_false", dest="cap",
                    help="hist: no low-temperature cap at the first frame (see above)")
     p.add_argument("--eos", default=None,
@@ -407,6 +418,8 @@ def process(a, src, core, eos):
 
     pair = pair_path = None
     grid = lattice = None
+    upsample = None
+    leg_src = {}
     if a.variant in HIST:
         pair_path = os.path.join(os.path.dirname(src), str(pf.attrs.get("pair_file", "")))
         if not os.path.isfile(pair_path):
@@ -415,22 +428,41 @@ def process(a, src, core, eos):
         A = pair.attrs
         if not a.eos:
             eos = Eos(eos_table_of(A))
-        grid = {k: float(A[k]) for k in ("tau_min", "dtau", "x_min", "dx", "y_min", "dy",
-                                         "eta_min", "deta")}
-        upsample = None
         if a.upsample:
             upsample = tuple(int(v) for v in a.upsample.split(","))
             if len(upsample) != 3 or min(upsample) < 1:
                 sys.exit("make_surfaces.py: --upsample wants KX,KY,KETA (integers >= 1)")
-            grid_coarse = grid
-            grid, fine_shape = fine_grid(grid, pair["arr"].shape[2:5], upsample)
-        lattice = ((grid["dtau"], grid["dx"], grid["deta"]) if not a.lattice
+        # per leg: (file, array, freeze-out frames, coarse grid, grid of the surface, lattice)
+        files = {"jet": (pair, pair_path, "arr", "ntau_freezeout"),
+                 "bg": (pair, pair_path, "arr_bg", "ntau_freezeout_bg")}
+        if a.bg_from:
+            bg_path = os.path.join(a.bg_from, os.path.basename(pair_path))
+            if not os.path.isfile(bg_path):
+                sys.exit(f"make_surfaces.py: --bg-from: {bg_path} not found")
+            bg_file = h5py.File(bg_path, "r")
+            if not bg_file.attrs.get("complete", False):
+                sys.exit(f"make_surfaces.py: --bg-from: {bg_path} is not complete")
+            files["bg"] = (bg_file, bg_path, "arr_bg", "ntau_freezeout_bg")
+        for leg, (f, path, name, nfo) in files.items():
+            FA = f.attrs
+            g0 = {k: float(FA[k]) for k in ("tau_min", "dtau", "x_min", "dx", "y_min", "dy",
+                                            "eta_min", "deta")}
+            g, shape = g0, f[name].shape[2:5]
+            if upsample:
+                g, shape = fine_grid(g0, shape, upsample)
+            lat = ((g["dtau"], g["dx"], g["deta"]) if not a.lattice
                    else tuple(float(v) for v in a.lattice.split(",")))
-        if len(lattice) != 3:
-            sys.exit("make_surfaces.py: --lattice wants DTAU,DX,DETA")
-        if list(pair["arr"].attrs.get("feature_names", A.get("feature_names", []))) [:4] \
-                != ["energy_density", "vx", "vy", "vz"]:
-            sys.exit(f"make_surfaces.py: {pair_path}: features are not e, vx, vy, vz")
+            if len(lat) != 3:
+                sys.exit("make_surfaces.py: --lattice wants DTAU,DX,DETA")
+            if list(f[name].attrs.get("feature_names", FA.get("feature_names", [])))[:4] \
+                    != ["energy_density", "vx", "vy", "vz"]:
+                sys.exit(f"make_surfaces.py: {path}: features are not e, vx, vy, vz")
+            leg_src[leg] = {"file": f, "path": path, "name": name, "nfo": nfo,
+                            "grid_coarse": g0, "grid": g, "shape": tuple(shape),
+                            "lattice": lat}
+        # what the settings record: the background's (the study's leg)
+        grid, lattice = leg_src["bg"]["grid"], leg_src["bg"]["lattice"]
+        fine_shape = leg_src["bg"]["shape"]
 
     settings = {"variant": a.variant, "reference": src, "T_sw": T_sw,
                 "events": [int(e) for e in events], "bg_units": units}
@@ -438,7 +470,15 @@ def process(a, src, core, eos):
         settings["zeroed_columns"] = list(ZEROED[a.variant])
     else:
         settings.update({"pair_file": pair_path, "lattice": list(lattice), "cap": bool(a.cap),
-                         "cap_e_low": E_CAP_LOW, "eos": eos.path, "grid": grid})
+                         "cap_e_low": E_CAP_LOW, "eos": eos.path, "grid": grid,
+                         "legs": a.legs})
+        if a.bg_from:
+            bf = leg_src["bg"]["file"]
+            settings["bg_from"] = {"file": leg_src["bg"]["path"],
+                                   "fno_refine": [int(v) for v in bf.attrs.get("fno_refine", [])],
+                                   "fno_info": json.loads(bf.attrs.get("fno_info", "{}")),
+                                   "freezeout_rule": str(bf.attrs.get("fno_freezeout_rule", ""))}
+            settings["grid_jet"] = leg_src["jet"]["grid"]
         if upsample:
             settings["upsample"] = {"factors": list(upsample), "kind": a.upsample_kind,
                                     "shape": list(fine_shape),
@@ -488,6 +528,8 @@ def process(a, src, core, eos):
                     ds.attrs[k] = v
             offsets = [0]
             wanted = set(events) if leg == "jet" else set(units)
+            if leg not in a.legs.split(","):
+                wanted = set()
             for u in range(n_units):
                 if u not in wanted:
                     offsets.append(offsets[-1])
@@ -497,19 +539,18 @@ def process(a, src, core, eos):
                     cells, diag = zeroed_copy(pf.surface_unit(leg, u), ZEROED[a.variant]), {}
                 else:
                     e_src = u if leg == "jet" else int(bg_id[u])
-                    name, nfo = ("arr", "ntau_freezeout") if leg == "jet" else \
-                        ("arr_bg", "ntau_freezeout_bg")
-                    leg_arr = pair[name][e_src]
-                    nfo_e = int(pair[nfo][e_src])
+                    ls = leg_src[leg]
+                    leg_arr = ls["file"][ls["name"]][e_src]
+                    nfo_e = int(ls["file"][ls["nfo"]][e_src])
                     t_up = 0.0
                     if upsample:
                         t1 = time.time()
                         ntu = min(leg_arr.shape[-1], nfo_e + 1)
-                        leg_arr = upsample_leg(leg_arr[..., :ntu], grid_coarse, upsample,
+                        leg_arr = upsample_leg(leg_arr[..., :ntu], ls["grid_coarse"], upsample,
                                                a.upsample_kind)
                         t_up = time.time() - t1
-                    cells, diag = hist_surface(core, leg_arr, nfo_e, grid, eos, T_sw,
-                                               lattice, a.cap, viscous)
+                    cells, diag = hist_surface(core, leg_arr, nfo_e, ls["grid"], eos, T_sw,
+                                               ls["lattice"], a.cap, viscous)
                     del leg_arr
                     diag["hist_seconds"] = time.time() - t0
                     if upsample:
@@ -552,6 +593,8 @@ def process(a, src, core, eos):
     pf.close()
     if pair is not None:
         pair.close()
+    if a.bg_from and leg_src:
+        leg_src["bg"]["file"].close()
     os.replace(tmp, out)
     print(f"make_surfaces.py: {a.variant} -> {out} ({os.path.getsize(out) / 1e9:.2f} GB, "
           f"{time.time() - t_start:.0f} s)", flush=True)
