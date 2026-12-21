@@ -313,6 +313,48 @@ C.append(md(r"""### 8.5 Reading
   ends at $|\eta_s|$ = 4.84.
 - **The jets:** the same hard scatterings in the FNO's medium give MUSIC's jet hadrons within
   the errors of 200 events above 4 GeV; at 1–4 GeV the FNO's are 4 ± 2 % fewer."""))
+C.append(md(r"""### 8.6 Timing
+
+The same jobs (2 side by side, 5 threads each, 50 events, 100 iSS samples, jets), seeds 101–102,
+with the CPU defaults (`--string-gpu` only) and with every GPU option (`--surface-gpu`, and for the
+FNO `--viscous-gpu`), from `scripts/run_fno_vs_music.sh` and `scripts/run_fno_vs_music_timing.sh`;
+`scripts/timing_fno_vs_music.py` reads the drivers' logs (the jobs' wall time, start-up included)
+and the FNO files' per-stage times (`results/timing_fno_vs_music.json`)."""))
+C.append(code(r"""T = json.load(open("results/timing_fno_vs_music.json"))
+print(f"seeds {T['seeds']}, {T['configs']['music']['jobs_side_by_side']} jobs side by side")
+print(f"{'':72s} {'s/event':>8s} {'events/h':>9s}")
+for k, c in T["configs"].items():
+    print(f"{c['label']:72s} {c['s_per_event']:8.2f} {c['events_per_hour']:9.0f}")
+for k, v in T["gpu_vs_cpu"].items():
+    print(f"{k}: hadrons per event GPU/CPU {v['hadrons_per_event_ratio_min']:.5f}-"
+          f"{v['hadrons_per_event_ratio_max']:.5f}, surface cells within {v['surface_cells_ratio_max_dev']:.0e}")
+ORDER = [("string_stage", "strings (MUSIC to 0.7 fm/c)", "tab:gray"), ("fno", "FNO prediction", "tab:purple"),
+         ("surface_ideal", "surface", "tab:blue"), ("viscous", "viscous rebuild", "tab:red"),
+         ("iss", "iSS (100 samples)", "tab:green"), ("rest", "jets, output, start-up", "tab:olive")]
+fig, ax = plt.subplots(figsize=(8, 3.2))
+rows = ["music", "music_sgpu", "fno", "fno_gpu"]
+for i, k in enumerate(rows):
+    c = T["configs"][k]; st = c.get("stages_s_per_event")
+    if st is None:
+        ax.barh(i, c["s_per_event"], color="k", alpha=0.85, label="MUSIC (whole event)" if i == 0 else None)
+        continue
+    parts = dict(string_stage=st["string_stage"], fno=st["fno"] + st["load"] + st["handoff"],
+                 surface_ideal=st["surface"] - st["viscous"], viscous=st["viscous"], iss=st["iss"])
+    parts["rest"] = c["s_per_event"] - sum(parts.values())
+    x = 0
+    for key, lab, col in ORDER:
+        ax.barh(i, parts[key], left=x, color=col, label=lab if k == "fno" else None); x += parts[key]
+ax.set_yticks(range(len(rows)), ["MUSIC", "MUSIC --surface-gpu", "FNO --viscous", "FNO, all GPU options"])
+ax.invert_yaxis(); ax.set_xlabel("wall time per event [s] (2 jobs side by side, M3 Max)")
+ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1))
+plt.savefig("results/fig_fno_vs_music_timing.png", dpi=110, bbox_inches="tight"); plt.show()"""))
+C.append(md(r"""- With every GPU option the FNO route makes **1.29×** MUSIC's events per hour (1.11× with the
+  CPU defaults). MUSIC4GPU's hydro runs on the GPU too, so on the Mac the FNO saves less of the
+  hydro's time than it would against a CPU MUSIC.
+- The viscous rebuild costs 0.62 s per event on the CPU (13 % of the event) and 0.11 s on the
+  GPU; the GPU surface search saves another 0.3 s. The FNO prediction (2.0–2.2 s with two jobs
+  on the GPU, 1.5–1.7 s alone) is now the largest part.
+- The GPU options leave the hadrons as they were, for both routes."""))
 nb["cells"] = C
 nb["metadata"]["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 nbf.write(nb, "viscous_corr.ipynb")

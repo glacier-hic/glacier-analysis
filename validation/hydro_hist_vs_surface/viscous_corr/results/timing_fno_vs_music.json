@@ -1,0 +1,88 @@
+{
+ "seeds": [
+  101,
+  102
+ ],
+ "configs": {
+  "music": {
+   "label": "MUSIC, CPU defaults (--string-gpu)",
+   "events": 100,
+   "jobs_side_by_side": 2,
+   "job_wall_s": [
+    274.0,
+    274.0
+   ],
+   "s_per_event": 5.48,
+   "events_per_hour": 1313.8686131386862,
+   "logged_s_per_event": 5.159699999999999
+  },
+  "music_sgpu": {
+   "label": "MUSIC, all GPU options (--string-gpu --surface-gpu)",
+   "events": 100,
+   "jobs_side_by_side": 2,
+   "job_wall_s": [
+    256.0,
+    256.0
+   ],
+   "s_per_event": 5.12,
+   "events_per_hour": 1406.25,
+   "logged_s_per_event": 4.8196
+  },
+  "fno": {
+   "label": "FNO U400_s2 --viscous, CPU defaults (--string-gpu)",
+   "events": 100,
+   "jobs_side_by_side": 2,
+   "job_wall_s": [
+    247.0,
+    248.0
+   ],
+   "s_per_event": 4.95,
+   "events_per_hour": 1451.6129032258063,
+   "stages_s_per_event": {
+    "event": 4.0718000000000005,
+    "fno": 2.20551,
+    "handoff": 0.03716,
+    "iss": 0.26681,
+    "load": 0.08140999999999998,
+    "string_stage": 0.34154,
+    "surface": 1.0978500000000002,
+    "viscous": 0.61517
+   }
+  },
+  "fno_gpu": {
+   "label": "FNO U400_s2 --viscous, all GPU options (+ --surface-gpu --viscous-gpu)",
+   "events": 100,
+   "jobs_side_by_side": 2,
+   "job_wall_s": [
+    198.0,
+    198.0
+   ],
+   "s_per_event": 3.96,
+   "events_per_hour": 1818.1818181818182,
+   "stages_s_per_event": {
+    "event": 3.0593999999999992,
+    "fno": 1.98915,
+    "handoff": 0.036230000000000005,
+    "iss": 0.28042,
+    "load": 0.07848999999999998,
+    "string_stage": 0.33059,
+    "surface": 0.3136,
+    "viscous": 0.11349000000000002
+   }
+  }
+ },
+ "gpu_vs_cpu": {
+  "music_sgpu": {
+   "hadrons_per_event_ratio_min": 1.0,
+   "hadrons_per_event_ratio_max": 1.0,
+   "hadrons_total_ratio": 1.0,
+   "surface_cells_ratio_max_dev": 0.0
+  },
+  "fno_gpu": {
+   "hadrons_per_event_ratio_min": 1.0,
+   "hadrons_per_event_ratio_max": 1.0,
+   "hadrons_total_ratio": 1.0,
+   "surface_cells_ratio_max_dev": 0.0
+  }
+ }
+}
