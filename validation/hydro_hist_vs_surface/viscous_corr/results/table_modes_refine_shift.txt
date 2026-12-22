@@ -1,0 +1,61 @@
+Refinement shifts F4 vs F0 (V5 vs hist_visc for MUSIC), background leg, [%], paired bootstrap over 100 events
+== V5 vs hist_visc
+leg bg, shifts relative to hist_visc [%], paired bootstrap errors
+                                V5
+dNch/deta           +0.23 ±  0.03
+dN/dy pi            +0.19 ±  0.03
+<pT> pi             +0.15 ±  0.02
+dN/dy K             +0.20 ±  0.06
+<pT> K              +0.21 ±  0.04
+dN/dy p             +0.25 ±  0.10
+<pT> p              +0.13 ±  0.06
+v2{2}               +1.90 ±  0.44
+v3{2}               +1.22 ±  1.13
+== F4 vs F0
+leg bg, shifts relative to F0 [%], paired bootstrap errors
+                                F4
+dNch/deta           +0.24 ±  0.03
+dN/dy pi            +0.24 ±  0.03
+<pT> pi             +0.12 ±  0.02
+dN/dy K             +0.20 ±  0.06
+<pT> K              +0.21 ±  0.04
+dN/dy p             +0.16 ±  0.10
+<pT> p              +0.23 ±  0.05
+v2{2}               +0.24 ±  0.39
+v3{2}               -1.41 ±  1.19
+== U400_F4 vs U400_F0
+leg bg, shifts relative to U400_F0 [%], paired bootstrap errors
+                           U400_F4
+dNch/deta           +0.23 ±  0.03
+dN/dy pi            +0.17 ±  0.03
+<pT> pi             +0.14 ±  0.02
+dN/dy K             +0.20 ±  0.06
+<pT> K              +0.21 ±  0.04
+dN/dy p             +0.13 ±  0.11
+<pT> p              +0.15 ±  0.06
+v2{2}               +0.36 ±  0.50
+v3{2}               -1.16 ±  1.09
+== M48T_F4 vs M48T_F0
+leg bg, shifts relative to M48T_F0 [%], paired bootstrap errors
+                           M48T_F4
+dNch/deta           +0.25 ±  0.03
+dN/dy pi            +0.26 ±  0.03
+<pT> pi             +0.11 ±  0.02
+dN/dy K             +0.16 ±  0.06
+<pT> K              +0.13 ±  0.04
+dN/dy p             +0.18 ±  0.10
+<pT> p              +0.18 ±  0.05
+v2{2}               -0.57 ±  0.51
+v3{2}               -0.70 ±  1.20
+== M64T_F4 vs M64T_F0
+leg bg, shifts relative to M64T_F0 [%], paired bootstrap errors
+                           M64T_F4
+dNch/deta           +0.28 ±  0.03
+dN/dy pi            +0.25 ±  0.03
+<pT> pi             +0.11 ±  0.02
+dN/dy K             +0.17 ±  0.06
+<pT> K              +0.18 ±  0.04
+dN/dy p             +0.19 ±  0.09
+<pT> p              +0.17 ±  0.06
+v2{2}               +0.57 ±  0.46
+v3{2}               -0.52 ±  1.03
