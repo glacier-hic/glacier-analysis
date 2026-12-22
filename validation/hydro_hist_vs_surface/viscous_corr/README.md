@@ -35,6 +35,7 @@ with 100 events; the jet wake from the history stays about 11 % low (a surface e
 | `results/cells_relaxed_vs_music.txt` | the same for the relaxed π, Π |
 | `results/summary_superres.npz`, `table_superres_*.txt` | the super-resolution ceiling: `hist_visc` on MUSIC's history refined before the surface finder (V1–V5), against `ref` and against `hist_visc` |
 | `results/summary_superres_fno.npz`, `table_fno_*.txt`, `spectra_fno.npz` | step 2a: zero-shot FNO super-resolution (U800_s2 on refined grids, F0–F4), background leg, against `ref`, against F0, and the power spectra of e against MUSIC |
+| `results/summary_superres_modes.npz`, `table_modes_*.txt`, `spectra_modes.npz` | step 2c: the more-modes FNOs (U400M48T, U400M64T) and U400_s1 as F0 and F4, against `ref`, F4 against F0, and the power spectra |
 | `scripts/` | the scripts and drivers (below) |
 
 ## Variants
@@ -263,7 +264,7 @@ then ~35 s; F4 adds the refinement in the surface step, ~11 s).
   0.95). Mode numbers count on the same box, so a mode is the same k on every grid. That
   refinement gives v₂ for MUSIC and not for the FNO is consistent with the v₂ gain needing the
   fine transverse structure the FNO's truncated modes (|n| ≤ 16) do not carry; the more-modes arms
-  (glacier-ml-fno branch `more-modes`, step 2b) test that.
+  (glacier-ml-fno branch `more-modes`, step 2b) test that: step 2c below.
 
 Tables: `results/table_fno_superres.txt` (against `ref`, with absolute values, cells, times),
 `results/table_fno_vs_F0.txt`, `results/table_fno_vs_ref_bg.txt` (`hadron_table.py`),
@@ -271,6 +272,46 @@ Tables: `results/table_fno_superres.txt` (against `ref`, with absolute values, c
 power), `results/spectra_fno.npz`; summary `results/summary_superres_fno.npz`. Driver:
 `scripts/run_superres_fno.sh` (predictions `scripts/superres_fno_predict.py` into
 `$GRID_CHECK/superres/fno_pred/F0..F3`, 205 GB; spectra `scripts/superres_fno_spectra.py`).
+
+## More Fourier modes, refined (step 2c)
+
+Does refining the FNO's fields raise v₂ once the FNO carries more of the short-wavelength power?
+The same 100 backgrounds as step 2a, predicted from their τ = 0.5 fm/c frame by the glacier-ml-fno
+`larger_check` arms U400M48T_s1 (n_modes 48, 48, 24, 16, Tucker rank 0.15, 168 M parameters) and
+U400M64T_s1 (64, 64, 32, 16, Tucker 0.15, 410 M), both trained on the U400 data, and by U400_s1
+(32, 32, 16, 16, dense, 302 M) as the same-data baseline; each as F0 (the training grid) and F4
+(F0 refined spectrally 2,2,2 in the surface step), then `hist_visc` on the background leg with
+`ref`'s seeds. Zero-shot variants are left out (step 2a: F3 ≈ F4). GLACIER main 9b6f392
+(X-SCAPE 4656992), GB10, 2026-12-22.
+
+| | v₂{2} F4 − F0 | v₂{2} F0 vs `ref` | v₂{2} F4 vs `ref` | power 17 ≤ \|n\| ≤ 31 / M5, τ = 0.6, 1.6, 3.6 fm/c |
+|---|---|---|---|---|
+| MUSIC (V5 − `hist_visc`) | **+1.90 ± 0.44 %** | −1.04 ± 0.50 % | +0.84 ± 0.52 % | 1 (M) |
+| U800_s2 (step 2a) | +0.24 ± 0.39 | −1.77 ± 0.77 | −1.54 ± 0.76 | 0.70, 0.59, 0.25 |
+| U400_s1 | +0.36 ± 0.50 | −2.90 ± 0.94 | −2.55 ± 1.00 | 0.78, 0.54, 0.30 |
+| U400M48T_s1 | −0.57 ± 0.51 | −1.50 ± 1.36 | −2.06 ± 1.39 | 0.96, 0.80, 0.53 |
+| U400M64T_s1 | +0.57 ± 0.46 | −1.01 ± 0.84 | −0.45 ± 0.77 | 0.96, 0.81, 0.51 |
+
+Paired bootstraps over the 100 events, background leg, v<sub>n</sub> at |η| < 1; power is the
+transverse power of e in the band against MUSIC refined the same way (M5).
+
+- **No mode count brings back the refinement's v₂.** Refining the predictions moves v₂{2} by
+  −0.6 to +0.6 % (±0.5), against +1.9 ± 0.4 % for MUSIC's coarse fields. The more-modes arms
+  restore much of the power near the grid scale (0.5–0.96 of MUSIC's at 17 ≤ |n| ≤ 31, against
+  0.25–0.78 with 32 modes), but not the structure that raises v₂ when refined.
+- **The yields' refinement shift is geometric:** F4 − F0 is +0.23 to +0.28 % in dN<sub>ch</sub>/dη
+  and +0.11 to +0.15 % in ⟨p<sub>T</sub>⟩ π for every model and for MUSIC alike.
+- M64T is the closest to `ref` in v₂ (F4 −0.45 ± 0.77 %), within the errors and the seed spread of
+  the U400 seeds (step 2b). M48T has 13× MUSIC's η power at 9 ≤ |n| ≤ 15 at τ = 0.6 fm/c, the
+  excess seen on its test set.
+
+Tables: `results/table_modes_superres.txt` (against `ref`, absolute values, cells, times; with
+step 1's and 2a's variants), `results/table_modes_refine_shift.txt` (F4 against F0, V5 against
+`hist_visc`, `hadron_table.py --base`), `results/table_modes_vs_ref_bg.txt`,
+`results/table_modes_spectra.txt` (band ratios over M5), `results/spectra_modes.npz`; summary
+`results/summary_superres_modes.npz`. Driver: `scripts/run_superres_modes.sh` (after
+`run_superres.sh` and `run_superres_fno.sh`, same `OUT`; `ARMS`, `RUNS_ROOT`; predictions into
+`$GRID_CHECK/superres/fno_pred/<arm>_F0`).
 
 ## Checks of the released code
 
@@ -305,6 +346,7 @@ and `JS_EXAMPLE` (glacier's `production/`):
 | `scripts/run_hist_visc.sh` | `hist_visc`, `hist_visc_gpu` with the released code, the final summary and tables |
 | `scripts/run_superres.sh` | the super-resolution ceiling: `ref`, `ref_ideal`, `hist` re-hadronized, `hist_visc` V0–V5 (`--upsample`, `--lattice`), summary and tables (`superres_table.py`); `FILES="0001"` for one file first, `OUT` default `$GRID_CHECK/superres` |
 | `scripts/run_superres_fno.sh` | zero-shot FNO super-resolution F0–F4 after `run_superres.sh` (same `OUT`): FNO predictions of the background leg (`superres_fno_predict.py`, `FNO_RUN` default U800_s2, `FNO_PY` a glacier-ml-fno with `FnoPredictor(refine=...)`), `hist_visc` surfaces, hadrons, summary, tables, spectra (`superres_fno_spectra.py`) |
+| `scripts/run_superres_modes.sh` | step 2c after `run_superres_fno.sh` (same `OUT`): F0 and F4 for the more-modes arms and U400_s1 (`ARMS`, default `U400:U400_s1 M48T:U400M48T_s1 M64T:U400M64T_s1`, `RUNS_ROOT` glacier-ml-fno `runs/larger_check`), surfaces, hadrons, summary, tables, spectra |
 
 `scripts/hadron_table.py` makes the tables from a summary, `scripts/analyze_base.py` runs
 `../analyze.py` with the hadron files read at their stored decay level (a pyglacier decayer
