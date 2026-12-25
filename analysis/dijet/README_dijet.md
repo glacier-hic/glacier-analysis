@@ -1,0 +1,80 @@
+# README_dijet — CMS HIN-25-012 with real dijets, step by step
+
+The η-separated dijet–hadron analysis of CMS HIN-25-012
+([arXiv:2602.19431](https://arxiv.org/abs/2602.19431), HEPData ins3123406) on a two-stage Pb+Pb
+0–30 % dijet campaign and its p+p reference. The same analysis with a Z as jet1 is in
+[ANA_Deta.md](ANA_Deta.md), the choice of the p̂T windows in [README_pthat.md](README_pthat.md).
+
+**Results are not public yet:** the notebook, the maps and the figures stay in `results/`
+(git-ignored).
+
+## The files
+
+| file | what |
+|---|---|
+| `production/dijet_campaign_eta4p6.sh`, `production/grid_PbPb_eta4p6.yaml` | the Pb+Pb campaign: 65,280 events, 2 GPUs, MUSIC box \|η_s\| < 4.6 |
+| `production/dijet_pp.sh` | the p+p reference: 100,000 events, CPU only |
+| `dijet_map.py` | the map step for one file: the dijets and their tracks |
+| `bulk_lab.py` | every background's lab η density, for the mixed events of the bulk |
+| `dijet_map.sh` | both on all files → `results/` |
+| `dijet_deta.py` | the final step: mixed events, sideband, R_asym − R_sym, errors |
+| `cms25012.py`, `../jetcorr/deta_asym.py` | CMS's tables; the classes and the observable (shared with the Z+jet analysis) |
+
+## The selection
+
+| | |
+|---|---|
+| jets | anti-k_T R = 0.4, ρA subtracted (CMS: by constituent); jet1 and jet2 the two hardest in \|η\| < 2 |
+| jet1, jet2 | p_T > 130 GeV, \|η\| < 1; p_T > 50 GeV, \|η\| < 2; Δφ > 5π/6 |
+| gap classes | \|Δη(jet1, jet2)\| < 0.5 (R_sym); 0.5–1, 1–1.5, 1.5–2 (R_asym); reflected so that η_jet1 > η_jet2 |
+| tracks | charged, 1–2 and 2–4 GeV, \|η\| < 2.4, near side of jet1 (\|Δφ\| < π/2) |
+| acceptance | mixed events within 10 classes of N_coll (CMS: 0.5 % of centrality) |
+| level | the mean at 1.5 < Δη < 2.5 subtracted per class |
+| signal | −2.4 < Δη < −0.6: CMS's 10 bins of 0.2 |
+| centrality | 0–30 % as an impact parameter cut, b < 8.57 fm |
+
+There are no detector effects. Each of the 40 oversamples of an event is analysed as its own event;
+the errors are a jackknife over the hydro backgrounds, which 40 events share. `dijet_deta.py`'s
+docstring lists the contents (full event, wake + fragments, wake, no wake, bulk) and what their
+mixed events are made of.
+
+CMS's tables name no unit. `dijet_deta.CONV` has both readings: per 0.2 bin, and per unit Δη and
+radian.
+
+## Run it
+
+In GLACIER's environment (`conda activate js_fno`), from this folder. The productions need a
+GLACIER checkout (`GLACIER=<folder>`); the campaign ran with 1.4.0 (`cb0c009f`).
+
+```bash
+export WPB=<folder for the Pb+Pb files> WPP=<folder for the p+p files>
+W=$WPB ./production/dijet_campaign_eta4p6.sh     # ~9 h on 2 x RTX 3090; DRY=1 prints the jobs
+W=$WPP ./production/dijet_pp.sh                  # ~20 min with 14 processes
+NP=12 ./dijet_map.sh                             # -> results/maps/, results/bulk_lab.npz
+OUT=results/hepdata bash ../zjet/get_hepdata.sh 25012
+python dijet_deta.py results/maps/PbPb/*.npz --bulk results/bulk_lab.npz
+python dijet_deta.py results/maps/pp/*.npz --mix 1
+```
+
+Every step can be repeated and keeps what is finished; `dijet_map.sh` can also run next to the
+campaign.
+
+**Seeds.** The campaign draws a random seed per job, recorded in every file and in the output
+folder's `seeds_used.tsv`. A new run is therefore a new, statistically independent sample. The p+p
+seeds are fixed: they repeat the hard events and the showers, while the fragmentation draws new
+seeds in every file.
+
+## `results/`
+
+`results/` holds everything the notebook reads, so the folder can be copied to another clone
+without the hadron files:
+
+| in `results/` | what |
+|---|---|
+| `dijet_wake_cms.ipynb`, `make_dijet_notebook.py` | the notebook, and the script that writes and runs it |
+| `maps/PbPb/`, `maps/pp/`, `bulk_lab.npz` | `dijet_map.sh`'s output (~85 MB) |
+| `hepdata/HEPData-ins3123406-v1-yaml/` | CMS's record |
+| `SETTINGS.txt`, `seeds_used.tsv` | the campaign's versions and seeds |
+
+The notebook imports `dijet_deta.py` and `cms25012.py` from the folder above it: keep it in
+`analysis/dijet/results/`.
