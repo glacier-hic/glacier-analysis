@@ -13,10 +13,11 @@ The η-separated dijet–hadron analysis of CMS HIN-25-012
 | file | what |
 |---|---|
 | `production/dijet_campaign_eta4p6.sh`, `production/grid_PbPb_eta4p6.yaml` | the Pb+Pb campaign: 65,280 events, 2 GPUs, MUSIC box \|η_s\| < 4.6 |
+| `production/dijet_wake_delta.sh` | more events with the same settings on an NCSA Delta A40 node (SLURM, container); only its dry run is tested |
 | `production/dijet_pp.sh` | the p+p reference: 100,000 events, CPU only |
-| `../jetcorr/jetfile.py` | one file's jets, found once and kept (shared, nothing dijet specific) |
+| `../jetcorr/jetfile.py` | one file's jets and decayed charged tracks, once and kept (shared, nothing dijet specific) |
 | `../jetcorr/jetres.py` | CMS's jet energy resolution, for smearing the jets (shared) |
-| `dijet_map.py` | the map step for one file: the dijets from its jets, and their tracks |
+| `dijet_map.py` | the map step for one file: the dijets from its jets, and the tracks around them |
 | `bulk_lab.py` | every background's lab η density, for the mixed events of the bulk |
 | `dijet_map.sh` | all three on all files → `results/` |
 | `dijet_deta.py` | the final step: mixed events, sideband, R_asym − R_sym, errors |
@@ -52,7 +53,7 @@ GLACIER checkout (`GLACIER=<folder>`); the campaign ran with 1.4.0 (`cb0c009f`).
 export WPB=<folder for the Pb+Pb files> WPP=<folder for the p+p files>
 W=$WPB ./production/dijet_campaign_eta4p6.sh     # ~9 h on 2 x RTX 3090; DRY=1 prints the jobs
 W=$WPP ./production/dijet_pp.sh                  # ~20 min with 14 processes
-NP=12 ./dijet_map.sh                             # -> results/jets/, results/maps/, results/bulk_lab.npz
+NP=12 ./dijet_map.sh                             # -> results/jets/, tracks/, maps/ and bulk_lab.npz
 OUT=results/hepdata bash ../zjet/get_hepdata.sh 25012
 python dijet_deta.py results/maps/PbPb/*.npz --bulk results/bulk_lab.npz
 python dijet_deta.py results/maps/pp/*.npz --mix 1
@@ -61,16 +62,21 @@ python dijet_deta.py results/maps/pp/*.npz --mix 1
 Every step can be repeated and keeps what is finished; `dijet_map.sh` can also run next to the
 campaign.
 
-**Two steps.** Finding the jets takes nearly all of the time, 10–15 min of one core per Pb+Pb file (3,200 full
+**Two steps.** Finding the jets takes nearly all of the time, about 20 min of one core per Pb+Pb file (3,200 full
 events), so it is done once: `jetcorr/jetfile.py` keeps every sample's jets above 30 GeV with both
-subtractions, and those of the fragments alone. Other cuts, classes or the other subtraction then
+subtractions, those of the fragments alone, and the charged tracks of 1–4 GeV. Other cuts, classes or the other subtraction then
 take seconds per file. A new pass is needed for another radius, other settings of the constituent
 subtraction, or jets below 30 GeV.
 
+**Decays.** The productions store π⁰, η, Σ⁰ and K⁰ undecayed. `jetfile.py` decays them when it reads the files, with
+the same decays as GLACIER's readers (`--decay-to auto`; stable are species with cτ > 10 mm). Every later step works
+from its files, which record the level. `DECAY=stored ./dijet_map.sh` leaves the hadrons as stored, into another `OUT`.
+
 **Constituent subtraction.** CMS subtracts the jets' background by constituent. It is an option of
 the shared jet finder, `../jetcorr/jetmap.py` (`Clusterer(fj, R, cs=CS())`), so any analysis can use
-it; ρA is the default. ρA corrects a jet's p_T and leaves its axis where the bulk pulled it;
-constituent subtraction takes p_T, axis and mass from what remains of the jet's particles.
+it; ρA is the default. ρA corrects only a jet's p_T: its axis is the pseudorapidity of the jet with the bulk still in it,
+which the bulk's mass moves outwards (next paragraph). Constituent subtraction takes p_T, axis and mass from what remains
+of the jet's particles.
 
 ```bash
 SET=PbPb_cs MAPARGS="--subtraction cs" NP=12 ./dijet_map.sh  # -> results/maps/PbPb_cs/, from the same jets
@@ -81,6 +87,18 @@ The paper does not give its settings. The defaults are those of CMSSW's heavy-io
 `--cs-alpha` and `--cs-dmax` vary them. ρ and ρ_m stay this package's (k_T median in a strip of rapidity, ghost area
 0.01), taken at each ghost's rapidity; CMSSW has its own estimate and ghost area 0.005.
 `tests/test_constituent_subtraction.py` compares with fastjet-contrib's `ConstituentSubtractor`.
+
+**Jet1's axis.** Δη is taken from jet1's pseudorapidity, as CMS does. For a jet with mass that lies further out than its
+rapidity, where its particles are. `--axis y` takes the rapidity instead (cuts, gap classes and reflection stay in
+pseudorapidity), to see what this does near Δη = 0:
+
+```bash
+SET=PbPb_cs_y MAPARGS="--subtraction cs --axis y" PPSET=pp_y PPARGS="--axis y" NP=12 ./dijet_map.sh
+```
+
+**Mixed events.** `dijet_deta.mixed_events` moves the bulk's density to jet1's exact axis: a lab bin is shared between the two
+Δη bins it overlaps. `deta_asym.mixed_event` moves it by whole bins, which rounds the axis to 0.1. With axes that end at
+|η| = 1, that leaves a false slope in the bulk (`tests/test_dijet_deta.py::test_no_false_slope`).
 
 **Jet energy resolution.** CMS cuts on the measured jet p_T and does not unfold its resolution. `--jer` smears every jet's
 p_T before the cuts (off by default), from the same jet files:
@@ -108,7 +126,7 @@ without the hadron files:
 |---|---|
 | `dijet_wake_cms.ipynb`, `make_dijet_notebook.py` | the notebook, and the script that writes and runs it |
 | `maps/PbPb/`, `maps/pp/`, `bulk_lab.npz` | `dijet_map.sh`'s output (~85 MB) |
-| `jets/` | the jet files (~1.3 GB); the notebook does not need them |
+| `jets/`, `tracks/` | the jet and track files (~1.5 and ~21 GB); the notebook does not need them |
 | `hepdata/HEPData-ins3123406-v1-yaml/` | CMS's record |
 | `SETTINGS.txt`, `seeds_used.tsv` | the campaign's versions and seeds |
 

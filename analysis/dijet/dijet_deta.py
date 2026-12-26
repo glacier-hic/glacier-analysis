@@ -38,27 +38,27 @@ NORM = da.full_acceptance(1.0)              # jet1's |eta| < 1
 
 
 def mixed_events(ev, cls, y, flip, dens, group, n_events):
-    """deta_asym.mixed_event of every selected oversample (event ev, gap class cls, axis y,
-    reflected where flip), summed per event and class -> (n_events, 4, 2, N_DY).  dens: (n_groups,
-    2, N_ETA), group: every event's.  The lab and Delta eta bins are equally wide, so an axis only
-    shifts the density by whole bins; equal shifts of an event are added once."""
-    out, nE = np.zeros((n_events, 4, 2, da.N_DY)), len(da.ETAC)
-    j = np.searchsorted(da.DY, da.ETAC[None, :] - y[:, None], side="right") - 1
-    ok = (j == j[:, :1] + np.arange(nE)).all(1)          # not where a bin centre falls on an edge
-    key, n = np.unique(np.column_stack([ev, cls, j[:, 0], flip])[ok], axis=0, return_counts=True)
+    """The mixed event of every selected oversample (event ev, gap class cls, axis y, reflected where
+    flip), summed per event and class -> (n_events, 4, 2, N_DY).  dens: (n_groups, 2, N_ETA), group:
+    every event's.  Seen from an axis, a lab bin lies across two Delta eta bins and is shared between
+    them, as the tracks are.  (deta_asym.mixed_event moves it into one, which rounds the axis to 0.1:
+    with axes that end at |eta| = 1 that leaves a false slope in the bulk.)  Equal whole shifts of an
+    event are added once."""
+    nE = len(da.ETAC)
+    out = np.zeros((n_events, 4, 2, da.N_DY))
+    u = (da.ETA[0] - y - da.DY[0]) / da.WIDTH                # where the first lab bin starts
+    j = np.floor(u + 1e-9).astype(int)
+    f = np.clip(u - j, 0, 1)                                 # the share in the next Delta eta bin
+    key, inv = np.unique(np.column_stack([ev, cls, j, flip]).astype(int), axis=0, return_inverse=True)
+    share = [np.bincount(inv.ravel(), x, len(key))[:, None, None] for x in (1 - f, f)]
     for j0 in np.unique(key[:, 2]):
-        for r in (0, 1):
+        for r in (0, 1):                                     # apart: += adds an event and class once
             k = (key[:, 2] == j0) & (key[:, 3] == r)
-            h = np.zeros((k.sum(), 2, da.N_DY))
-            h[..., j0:j0 + nE] = dens[group[key[k, 0]]] * n[k][:, None, None]
+            h = np.zeros((k.sum(), 2, da.N_DY + 1))
+            for i in (0, 1):
+                h[..., j0 + i:j0 + i + nE] += dens[group[key[k, 0]]] * share[i][k]
+            h = h[..., :-1]
             out[key[k, 0], key[k, 1]] += h[..., ::-1] if r else h
-    if not ok.all():
-        ev, cls, y, flip = (x[~ok] for x in (ev, cls, y, flip))
-        m, g = np.zeros((len(ev), 2, da.N_DY)), group[ev]
-        for q in np.unique(g):
-            m[g == q] = da.mixed_event(y[g == q], dens[q])
-        m[flip] = m[flip][..., ::-1]
-        np.add.at(out, (ev, cls), m)
     return out
 
 
