@@ -1,12 +1,14 @@
 """The map step of CMS HIN-25-012's dijet analysis (arXiv:2602.19431) for one hadrons-only file.
 
-    python dijet_map.py OUT.npz STEM [--pp] [--events FIRST LAST]
+    python ../jetcorr/jetfile.py JETS.npz STEM [--pp]                       # its jets: slow, once
+    python dijet_map.py OUT.npz STEM JETS.npz [--subtraction rhoA|cs] [--jer pp|PbPb|C S N]   # the dijets and their tracks
 
 STEM: the file's path without ``_hadrons_*.h5``.  Per oversample k of an event the full event is
-bulk_jet k + jet_frag k (``--pp``: a vacuum file, jet_frag alone).  Jets: anti-kT R = 0.4, rho A
-subtracted (jetcorr.jetmap; not for p+p); jet1 and jet2 are the two hardest in |eta| < 2, with
-jet1 > 130 GeV and |eta| < 1, jet2 > 50 GeV, dphi > 5 pi / 6; gap class and reflection per
-oversample (jetcorr.deta_asym).
+bulk_jet k + jet_frag k (p+p: jet_frag alone).  Jets (jetcorr.jetfile): anti-kT R = 0.4, rho A
+subtracted, or by constituent (p+p: neither); jet1 and jet2 are the two hardest in |eta| < 2,
+with jet1 > 130 GeV and |eta| < 1, jet2 > 50 GeV, dphi > 5 pi / 6; gap class and reflection per
+oversample (jetcorr.deta_asym).  ``--jer``: every jet's p_T smeared with a detector's resolution first
+(jetcorr.jetres).
 
 Contents per event and class, summed over the event's oversamples: charged tracks in |eta| < 2.4
 on jet1's near side, 1-2 and 2-4 GeV, on deta_asym's Delta eta grid:
@@ -15,50 +17,24 @@ on jet1's near side, 1-2 and 2-4 GeV, on deta_asym's Delta eta grid:
     G  the jet's fragments       B  the event's bulk_bg twin (wake + fragments = F - B)
 
 and every event's lab eta density of the full event (``lab``), for the mixed events.  Oversamples
-whose fragments alone have no jet above PRE are skipped.
+whose fragments alone have no jet above 75 GeV (jetfile.py's --pre) are skipped: 0.7 % of the dijets.
 """
 import argparse
 import json
 import os
 import sys
 
-import fastjet as fj
-import h5py
-import hdf5plugin  # noqa: F401
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from jetcorr import deta_asym as da  # noqa: E402
-from jetcorr.jetmap import Clusterer  # noqa: E402
+from jetcorr.jetfile import Hadrons, JetFile  # noqa: E402
+from jetcorr.jetres import CMS, JER, smear  # noqa: E402
+from jetcorr.keys import event_key  # noqa: E402
 
-PRE = 75.0                                  # GeV; loses 0.7 % of the dijets
 NAMES = ("F", "O", "G", "B")
 PT_BINS = [-.5, .5, 1.5]                    # the index of 1-2 and 2-4 GeV
 NEUTRAL = np.array([22, 111, 130, 310, 311, 221, 331, 333, 223, 113, 2112, 3122, 3212, 3322, 12, 14, 16])
-NEUTRINOS = (12, 14, 16)
-
-
-class Hadrons:
-    """One hadron file: a unit's hadrons and the edges of its oversamples"""
-
-    def __init__(self, path):
-        self.f = h5py.File(path)
-        h = self.f["hadrons"]
-        self.p, self.pid = h["p"], h["pid"]
-        self.uo, self.so = h["unit_offsets"][:], h["sample_offsets"][:]
-
-    def __len__(self):
-        return len(self.uo) - 1
-
-    def unit(self, u):
-        """-> p (n, 4: E, px, py, pz), |pid|, the oversamples' edges"""
-        a, b = self.uo[u], self.uo[u + 1]
-        o = self.so[a:b + 1]
-        return self.p[o[0]:o[-1]].astype(float), np.abs(self.pid[o[0]:o[-1]]), o - o[0]
-
-
-def pseudojets(p, pid):
-    return [fj.PseudoJet(q[1], q[2], q[3], q[0]) for q in p[~np.isin(pid, NEUTRINOS)].tolist()]
 
 
 def tracks(p, pid):
@@ -94,11 +70,13 @@ def dijet(js):
     return (j1, j2) if ok else None
 
 
-def main(out, stem, first=0, last=None, pp=False):
+def main(out, stem, jetfile, subtraction="rhoA", jer=None, seed=1):
+    jf = JetFile(jetfile)
+    assert jf.stem == os.path.basename(stem) and jf.info["R"] == 0.4, (jetfile, jf.stem, jf.info)
+    first, last, pp = jf.first, jf.last, jf.info["pp"]
     G = Hadrons(f"{stem}_hadrons_jet_frag.h5")
     J, B = (None, None) if pp else (Hadrons(f"{stem}_hadrons_{t}.h5") for t in ("bulk_jet", "bulk_bg"))
     nev = len(G)
-    last = nev if last is None else min(last, nev)
     U = {k: G.f["units"][k][:] for k in ("pthat_bin", "pthat")}
     if pp:                                  # every event its own block of the jackknife
         U.update(bg_unit=np.arange(nev), n_coll=np.ones(nev))
@@ -109,7 +87,6 @@ def main(out, stem, first=0, last=None, pp=False):
     for u in () if pp else {int(x) for x in U["bg_unit"][first:last]}:
         p, i, o = B.unit(u)
         btr[u] = [tracks(p[a:b], i[a:b]) for a, b in zip(o[:-1], o[1:])]
-    C = Clusterer(fj, 0.4)
     rows, ev, cont, D = [], [], [], []
     L = np.zeros((last - first, 2, len(da.ETAC)))
     for e in range(first, last):
@@ -120,20 +97,15 @@ def main(out, stem, first=0, last=None, pp=False):
             p, i, o = J.unit(e)
             assert len(o) - 1 == ns
             L[e - first] = (lab(tracks(p, i)) + L[e - first] * ns) / ns
+        key = event_key(seed, jf.stem, e)
         X, d, one = np.zeros((4, 4, 2, da.N_DY)), np.zeros((2, 4)), (7 * e + 3) % ns
         for k in range(ns):
             g = slice(go[k], go[k + 1])
-            if pp:
-                jj = dijet(C.jets(pseudojets(gp[g], gi[g]), False, 30.0))
-                ref = jj[0][1] if jj else 0.0
-            else:
-                js = C.jets(pseudojets(gp[g], gi[g]), False, 5.0)
-                if not js or js[0][1] <= PRE:
-                    continue
-                ref, b = js[0][1], slice(o[k], o[k + 1])
-                jj = dijet(C.jets(pseudojets(np.concatenate([p[b], gp[g]]), np.concatenate([i[b], gi[g]])), True, 30.0))
+            js = jf.jets("frag" if pp else subtraction, e, k)
+            jj = dijet(js if jer is None else smear(js, jer, key, k))
             if jj is None:
                 continue
+            ref = jf.jets("frag", e, k)[0][1]
             j1, j2 = jj
             c, r = da.gap_class(np.array([j1[2]]), np.array([j2[2]]))
             c, r = int(c[0]), bool(r[0])
@@ -143,6 +115,7 @@ def main(out, stem, first=0, last=None, pp=False):
             full = frag = near(tracks(gp[g], gi[g]), j1[2], j1[3])
             bg = np.zeros_like(frag)
             if not pp:
+                b = slice(o[k], o[k + 1])
                 full = near(tracks(p[b], i[b]), j1[2], j1[3]) + frag
                 bg = near(btr[int(U["bg_unit"][e])][k], j1[2], j1[3])
             for n, h in enumerate((full, full * (k == one), frag, bg)):
@@ -157,6 +130,7 @@ def main(out, stem, first=0, last=None, pp=False):
     np.savez_compressed(
         out, rows=np.array(rows, float).reshape(-1, 9), ev=np.array(ev, int), D=np.array(D).reshape(N, 2, 4),
         lab=L.astype(np.float32), first=first, last=last, stem=os.path.basename(stem),
+        subtraction="none" if pp else subtraction, jer=np.full(3, np.nan) if jer is None else np.array(jer),
         **{n: np.array([x[m] for x in cont], np.float32).reshape(N, 4, 2, da.N_DY) for m, n in enumerate(NAMES)},
         **{k: v[first:last] for k, v in U.items()}, bin_sigma=js["pthat_bin_sigma_gen_mb"],
         bin_n=np.bincount(U["pthat_bin"][first:last].astype(int), minlength=4))
@@ -166,7 +140,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")
     ap.add_argument("stem")
-    ap.add_argument("--pp", action="store_true", help="a vacuum file: jet_frag alone, no background")
-    ap.add_argument("--events", type=int, nargs=2, default=(0, None), metavar=("FIRST", "LAST"))
+    ap.add_argument("jets", help="its jet file (../jetcorr/jetfile.py), which also says whether it is p+p")
+    ap.add_argument("--subtraction", choices=("rhoA", "cs"), default="rhoA", help="Pb+Pb: rho A (default) or by constituent")
+    ap.add_argument("--jer", nargs="+", metavar="X", help="smear the jets' p_T: pp or PbPb (CMS's C and S), or C S [N]")
+    ap.add_argument("--jer-seed", type=int, default=1, help="another seed, another smearing (default %(default)s)")
     a = ap.parse_args()
-    main(a.out, a.stem, *a.events, pp=a.pp)
+    jer = a.jer and (CMS[a.jer[0]] if a.jer[0] in CMS else JER(*map(float, a.jer)))
+    main(a.out, a.stem, a.jets, a.subtraction, jer, a.jer_seed)

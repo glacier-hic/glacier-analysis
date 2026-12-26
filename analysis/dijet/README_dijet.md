@@ -14,9 +14,11 @@ The η-separated dijet–hadron analysis of CMS HIN-25-012
 |---|---|
 | `production/dijet_campaign_eta4p6.sh`, `production/grid_PbPb_eta4p6.yaml` | the Pb+Pb campaign: 65,280 events, 2 GPUs, MUSIC box \|η_s\| < 4.6 |
 | `production/dijet_pp.sh` | the p+p reference: 100,000 events, CPU only |
-| `dijet_map.py` | the map step for one file: the dijets and their tracks |
+| `../jetcorr/jetfile.py` | one file's jets, found once and kept (shared, nothing dijet specific) |
+| `../jetcorr/jetres.py` | CMS's jet energy resolution, for smearing the jets (shared) |
+| `dijet_map.py` | the map step for one file: the dijets from its jets, and their tracks |
 | `bulk_lab.py` | every background's lab η density, for the mixed events of the bulk |
-| `dijet_map.sh` | both on all files → `results/` |
+| `dijet_map.sh` | all three on all files → `results/` |
 | `dijet_deta.py` | the final step: mixed events, sideband, R_asym − R_sym, errors |
 | `cms25012.py`, `../jetcorr/deta_asym.py` | CMS's tables; the classes and the observable (shared with the Z+jet analysis) |
 
@@ -24,7 +26,7 @@ The η-separated dijet–hadron analysis of CMS HIN-25-012
 
 | | |
 |---|---|
-| jets | anti-k_T R = 0.4, ρA subtracted (CMS: by constituent); jet1 and jet2 the two hardest in \|η\| < 2 |
+| jets | anti-k_T R = 0.4, ρA subtracted, or by constituent as CMS (`--subtraction cs`, below); jet1 and jet2 the two hardest in \|η\| < 2 |
 | jet1, jet2 | p_T > 130 GeV, \|η\| < 1; p_T > 50 GeV, \|η\| < 2; Δφ > 5π/6 |
 | gap classes | \|Δη(jet1, jet2)\| < 0.5 (R_sym); 0.5–1, 1–1.5, 1.5–2 (R_asym); reflected so that η_jet1 > η_jet2 |
 | tracks | charged, 1–2 and 2–4 GeV, \|η\| < 2.4, near side of jet1 (\|Δφ\| < π/2) |
@@ -50,7 +52,7 @@ GLACIER checkout (`GLACIER=<folder>`); the campaign ran with 1.4.0 (`cb0c009f`).
 export WPB=<folder for the Pb+Pb files> WPP=<folder for the p+p files>
 W=$WPB ./production/dijet_campaign_eta4p6.sh     # ~9 h on 2 x RTX 3090; DRY=1 prints the jobs
 W=$WPP ./production/dijet_pp.sh                  # ~20 min with 14 processes
-NP=12 ./dijet_map.sh                             # -> results/maps/, results/bulk_lab.npz
+NP=12 ./dijet_map.sh                             # -> results/jets/, results/maps/, results/bulk_lab.npz
 OUT=results/hepdata bash ../zjet/get_hepdata.sh 25012
 python dijet_deta.py results/maps/PbPb/*.npz --bulk results/bulk_lab.npz
 python dijet_deta.py results/maps/pp/*.npz --mix 1
@@ -58,6 +60,39 @@ python dijet_deta.py results/maps/pp/*.npz --mix 1
 
 Every step can be repeated and keeps what is finished; `dijet_map.sh` can also run next to the
 campaign.
+
+**Two steps.** Finding the jets takes nearly all of the time, 10–15 min of one core per Pb+Pb file (3,200 full
+events), so it is done once: `jetcorr/jetfile.py` keeps every sample's jets above 30 GeV with both
+subtractions, and those of the fragments alone. Other cuts, classes or the other subtraction then
+take seconds per file. A new pass is needed for another radius, other settings of the constituent
+subtraction, or jets below 30 GeV.
+
+**Constituent subtraction.** CMS subtracts the jets' background by constituent. It is an option of
+the shared jet finder, `../jetcorr/jetmap.py` (`Clusterer(fj, R, cs=CS())`), so any analysis can use
+it; ρA is the default. ρA corrects a jet's p_T and leaves its axis where the bulk pulled it;
+constituent subtraction takes p_T, axis and mass from what remains of the jet's particles.
+
+```bash
+SET=PbPb_cs MAPARGS="--subtraction cs" NP=12 ./dijet_map.sh  # -> results/maps/PbPb_cs/, from the same jets
+```
+
+The paper does not give its settings. The defaults are those of CMSSW's heavy-ion jets
+(`akCs4PFJets`: jet by jet, exponent α = 2, no distance limit, mass term included); `jetfile.py`'s
+`--cs-alpha` and `--cs-dmax` vary them. ρ and ρ_m stay this package's (k_T median in a strip of rapidity, ghost area
+0.01), taken at each ghost's rapidity; CMSSW has its own estimate and ghost area 0.005.
+`tests/test_constituent_subtraction.py` compares with fastjet-contrib's `ConstituentSubtractor`.
+
+**Jet energy resolution.** CMS cuts on the measured jet p_T and does not unfold its resolution. `--jer` smears every jet's
+p_T before the cuts (off by default), from the same jet files:
+
+```bash
+SET=PbPb_cs_jer MAPARGS="--subtraction cs --jer PbPb" PPSET=pp_jer PPARGS="--jer pp" NP=12 ./dijet_map.sh
+```
+
+`pp` and `PbPb` are CMS's published C and S (arXiv:1711.09738, Table 1; made for R = 0.3). The noise term N is left
+out for Pb+Pb: it stands for the bulk's fluctuations, which jets found in the full event have already. Other values:
+`--jer C S [N]`. The campaign keeps only events with a parton above 115 GeV, so softer jets that would be
+smeared above the cut are missing.
 
 **Seeds.** The campaign draws a random seed per job, recorded in every file and in the output
 folder's `seeds_used.tsv`. A new run is therefore a new, statistically independent sample. The p+p
@@ -73,6 +108,7 @@ without the hadron files:
 |---|---|
 | `dijet_wake_cms.ipynb`, `make_dijet_notebook.py` | the notebook, and the script that writes and runs it |
 | `maps/PbPb/`, `maps/pp/`, `bulk_lab.npz` | `dijet_map.sh`'s output (~85 MB) |
+| `jets/` | the jet files (~1.3 GB); the notebook does not need them |
 | `hepdata/HEPData-ins3123406-v1-yaml/` | CMS's record |
 | `SETTINGS.txt`, `seeds_used.tsv` | the campaign's versions and seeds |
 
