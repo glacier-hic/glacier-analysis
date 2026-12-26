@@ -6,6 +6,7 @@
     jetmap     jets with FastJet: anti-k_T, rho A with StripRho or, as an option, constituent
                subtraction (CS) (FastJet imported by the caller)
     jetfile    the jet finding as a step of its own: every sample's jets (rho A, CS, fragments alone) in a file
+    jetres     a detector's jet energy resolution on a jet file's jets (CMS's values)
     figdata    every figure's data as .npz and .root next to its PNG
     replot     a figure redrawn from its .npz
 

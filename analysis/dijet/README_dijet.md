@@ -15,6 +15,7 @@ The η-separated dijet–hadron analysis of CMS HIN-25-012
 | `production/dijet_campaign_eta4p6.sh`, `production/grid_PbPb_eta4p6.yaml` | the Pb+Pb campaign: 65,280 events, 2 GPUs, MUSIC box \|η_s\| < 4.6 |
 | `production/dijet_pp.sh` | the p+p reference: 100,000 events, CPU only |
 | `../jetcorr/jetfile.py` | one file's jets, found once and kept (shared, nothing dijet specific) |
+| `../jetcorr/jetres.py` | CMS's jet energy resolution, for smearing the jets (shared) |
 | `dijet_map.py` | the map step for one file: the dijets from its jets, and their tracks |
 | `bulk_lab.py` | every background's lab η density, for the mixed events of the bulk |
 | `dijet_map.sh` | all three on all files → `results/` |
@@ -80,6 +81,18 @@ The paper does not give its settings. The defaults are those of CMSSW's heavy-io
 `--cs-alpha` and `--cs-dmax` vary them. ρ and ρ_m stay this package's (k_T median in a strip of rapidity, ghost area
 0.01), taken at each ghost's rapidity; CMSSW has its own estimate and ghost area 0.005.
 `tests/test_constituent_subtraction.py` compares with fastjet-contrib's `ConstituentSubtractor`.
+
+**Jet energy resolution.** CMS cuts on the measured jet p_T and does not unfold its resolution. `--jer` smears every jet's
+p_T before the cuts (off by default), from the same jet files:
+
+```bash
+SET=PbPb_cs_jer MAPARGS="--subtraction cs --jer PbPb" PPSET=pp_jer PPARGS="--jer pp" NP=12 ./dijet_map.sh
+```
+
+`pp` and `PbPb` are CMS's published C and S (arXiv:1711.09738, Table 1; made for R = 0.3). The noise term N is left
+out for Pb+Pb: it stands for the bulk's fluctuations, which jets found in the full event have already. Other values:
+`--jer C S [N]`. The campaign keeps only events with a parton above 115 GeV, so softer jets that would be
+smeared above the cut are missing.
 
 **Seeds.** The campaign draws a random seed per job, recorded in every file and in the output
 folder's `seeds_used.tsv`. A new run is therefore a new, statistically independent sample. The p+p

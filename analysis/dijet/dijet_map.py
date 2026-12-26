@@ -1,13 +1,14 @@
 """The map step of CMS HIN-25-012's dijet analysis (arXiv:2602.19431) for one hadrons-only file.
 
     python ../jetcorr/jetfile.py JETS.npz STEM [--pp]                       # its jets: slow, once
-    python dijet_map.py OUT.npz STEM JETS.npz [--subtraction rhoA|cs]       # the dijets and their tracks
+    python dijet_map.py OUT.npz STEM JETS.npz [--subtraction rhoA|cs] [--jer pp|PbPb|C S N]   # the dijets and their tracks
 
 STEM: the file's path without ``_hadrons_*.h5``.  Per oversample k of an event the full event is
 bulk_jet k + jet_frag k (p+p: jet_frag alone).  Jets (jetcorr.jetfile): anti-kT R = 0.4, rho A
 subtracted, or by constituent (p+p: neither); jet1 and jet2 are the two hardest in |eta| < 2,
 with jet1 > 130 GeV and |eta| < 1, jet2 > 50 GeV, dphi > 5 pi / 6; gap class and reflection per
-oversample (jetcorr.deta_asym).
+oversample (jetcorr.deta_asym).  ``--jer``: every jet's p_T smeared with a detector's resolution first
+(jetcorr.jetres).
 
 Contents per event and class, summed over the event's oversamples: charged tracks in |eta| < 2.4
 on jet1's near side, 1-2 and 2-4 GeV, on deta_asym's Delta eta grid:
@@ -28,6 +29,8 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from jetcorr import deta_asym as da  # noqa: E402
 from jetcorr.jetfile import Hadrons, JetFile  # noqa: E402
+from jetcorr.jetres import CMS, JER, smear  # noqa: E402
+from jetcorr.keys import event_key  # noqa: E402
 
 NAMES = ("F", "O", "G", "B")
 PT_BINS = [-.5, .5, 1.5]                    # the index of 1-2 and 2-4 GeV
@@ -67,7 +70,7 @@ def dijet(js):
     return (j1, j2) if ok else None
 
 
-def main(out, stem, jetfile, subtraction="rhoA"):
+def main(out, stem, jetfile, subtraction="rhoA", jer=None, seed=1):
     jf = JetFile(jetfile)
     assert jf.stem == os.path.basename(stem) and jf.info["R"] == 0.4, (jetfile, jf.stem, jf.info)
     first, last, pp = jf.first, jf.last, jf.info["pp"]
@@ -94,10 +97,12 @@ def main(out, stem, jetfile, subtraction="rhoA"):
             p, i, o = J.unit(e)
             assert len(o) - 1 == ns
             L[e - first] = (lab(tracks(p, i)) + L[e - first] * ns) / ns
+        key = event_key(seed, jf.stem, e)
         X, d, one = np.zeros((4, 4, 2, da.N_DY)), np.zeros((2, 4)), (7 * e + 3) % ns
         for k in range(ns):
             g = slice(go[k], go[k + 1])
-            jj = dijet(jf.jets("frag" if pp else subtraction, e, k))
+            js = jf.jets("frag" if pp else subtraction, e, k)
+            jj = dijet(js if jer is None else smear(js, jer, key, k))
             if jj is None:
                 continue
             ref = jf.jets("frag", e, k)[0][1]
@@ -125,7 +130,7 @@ def main(out, stem, jetfile, subtraction="rhoA"):
     np.savez_compressed(
         out, rows=np.array(rows, float).reshape(-1, 9), ev=np.array(ev, int), D=np.array(D).reshape(N, 2, 4),
         lab=L.astype(np.float32), first=first, last=last, stem=os.path.basename(stem),
-        subtraction="none" if pp else subtraction,
+        subtraction="none" if pp else subtraction, jer=np.full(3, np.nan) if jer is None else np.array(jer),
         **{n: np.array([x[m] for x in cont], np.float32).reshape(N, 4, 2, da.N_DY) for m, n in enumerate(NAMES)},
         **{k: v[first:last] for k, v in U.items()}, bin_sigma=js["pthat_bin_sigma_gen_mb"],
         bin_n=np.bincount(U["pthat_bin"][first:last].astype(int), minlength=4))
@@ -137,5 +142,8 @@ if __name__ == "__main__":
     ap.add_argument("stem")
     ap.add_argument("jets", help="its jet file (../jetcorr/jetfile.py), which also says whether it is p+p")
     ap.add_argument("--subtraction", choices=("rhoA", "cs"), default="rhoA", help="Pb+Pb: rho A (default) or by constituent")
+    ap.add_argument("--jer", nargs="+", metavar="X", help="smear the jets' p_T: pp or PbPb (CMS's C and S), or C S [N]")
+    ap.add_argument("--jer-seed", type=int, default=1, help="another seed, another smearing (default %(default)s)")
     a = ap.parse_args()
-    main(a.out, a.stem, a.jets, a.subtraction)
+    jer = a.jer and (CMS[a.jer[0]] if a.jer[0] in CMS else JER(*map(float, a.jer)))
+    main(a.out, a.stem, a.jets, a.subtraction, jer, a.jer_seed)
