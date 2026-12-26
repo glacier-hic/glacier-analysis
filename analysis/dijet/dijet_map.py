@@ -17,7 +17,8 @@ on jet1's near side, 1-2 and 2-4 GeV, on deta_asym's Delta eta grid:
     F  the full event            O  one oversample of it
     G  the jet's fragments       B  the event's bulk_bg twin (wake + fragments = F - B)
 
-and every event's lab eta density of the full event (``lab``), for the mixed events.  Oversamples
+and every event's lab eta density of the full event (``lab``), for the mixed events.  Events that
+MUSIC cut off at the edge of its grid are left out; ``events``: the numbers of the others, in the order of the per-event arrays.  Oversamples
 whose fragments alone have no jet above 75 GeV (jetfile.py's --pre) are skipped: 0.7 % of the dijets.
 """
 import argparse
@@ -31,7 +32,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from jetcorr import deta_asym as da  # noqa: E402
-from jetcorr.jetfile import JetFile, Tracks, rapidity  # noqa: E402
+from jetcorr.jetfile import JetFile, Tracks, cut_off, rapidity  # noqa: E402
 from jetcorr.jetres import CMS, JER, smear  # noqa: E402
 from jetcorr.keys import event_key  # noqa: E402
 
@@ -74,23 +75,26 @@ def main(out, stem, jetfile, trackfile, subtraction="rhoA", jer=None, seed=1, ax
     first, last, pp = jf.first, jf.last, jf.info["pp"]
     with h5py.File(f"{stem}_hadrons_jet_frag.h5") as f:
         U = {k: f["units"][k][:] for k in ("pthat_bin", "pthat") + (() if pp else ("bg_unit",))}
-    nev = len(U["pthat"])
+        nev = len(U["pthat"])
+        cut = cut_off({k: v[:] for k, v in f["units"].items()}, nev)
     if pp:                                  # every event its own block of the jackknife
         U.update(bg_unit=np.arange(nev), n_coll=np.ones(nev))
     else:
         with h5py.File(f"{stem}_hadrons_bulk_jet.h5") as f:
             assert np.array_equal(U["bg_unit"], f["units"]["bg_unit"][:])
             U["n_coll"] = f["units"]["n_coll"][:]
-    btr = {} if pp else {int(u): binned(T.unit("bulk_bg", u)) for u in np.unique(U["bg_unit"][first:last])}
+            cut |= cut_off({k: v[:] for k, v in f["units"].items()}, nev)
+    events = first + np.flatnonzero(~cut[first:last])
+    btr = {} if pp else {int(u): binned(T.unit("bulk_bg", u)) for u in np.unique(U["bg_unit"][events])}
     rows, eta1, ev, cont, D = [], [], [], [], []
     kind = "frag" if pp else subtraction
-    L = np.zeros((last - first, 2, len(da.ETAC)))
-    for e in range(first, last):
+    L = np.zeros((len(events), 2, len(da.ETAC)))
+    for i, e in enumerate(map(int, events)):
         g = binned(T.unit("jet_frag", e))
         j = [] if pp else binned(T.unit("bulk_jet", e))
         ns = len(g)
         assert pp or len(j) == ns
-        L[e - first] = sum(map(lab, g + j)) / ns
+        L[i] = sum(map(lab, g + j)) / ns
         key = event_key(seed, jf.stem, e)
         X, d, one = np.zeros((4, 4, 2, da.N_DY)), np.zeros((2, 4)), (7 * e + 3) % ns
         for k in range(ns):
@@ -124,11 +128,11 @@ def main(out, stem, jetfile, trackfile, subtraction="rhoA", jer=None, seed=1, ax
     js, N = json.load(open(stem + ".json")), len(ev)
     np.savez_compressed(
         out, rows=np.array(rows, float).reshape(-1, 9), eta1=np.array(eta1, float), axis=axis, ev=np.array(ev, int), D=np.array(D).reshape(N, 2, 4),
-        lab=L.astype(np.float32), first=first, last=last, stem=os.path.basename(stem),
+        lab=L.astype(np.float32), first=first, last=last, events=events, cut_off=int(cut[first:last].sum()), stem=os.path.basename(stem),
         subtraction="none" if pp else subtraction, level=T.level, jer=np.full(3, np.nan) if jer is None else np.array(jer),
         **{n: np.array([x[m] for x in cont], np.float32).reshape(N, 4, 2, da.N_DY) for m, n in enumerate(NAMES)},
-        **{k: v[first:last] for k, v in U.items()}, bin_sigma=js["pthat_bin_sigma_gen_mb"],
-        bin_n=np.bincount(U["pthat_bin"][first:last].astype(int), minlength=4))
+        **{k: v[events] for k, v in U.items()}, bin_sigma=js["pthat_bin_sigma_gen_mb"],
+        bin_n=np.bincount(U["pthat_bin"][events].astype(int), minlength=4))
 
 
 if __name__ == "__main__":
