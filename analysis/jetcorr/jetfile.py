@@ -25,10 +25,14 @@ of 1/16384 GeV and 1e-4), so that no later step has to read and decay the hadron
 
 An oversample whose fragments have no jet above ``--pre`` (75 GeV) is not analysed (``done`` False, its frag
 jets are there): for a trigger jet well above it.  Lower it for softer ones (0: every oversample).
+
+Events that MUSIC cut off at the edge of its grid (pyglacier.hadrons_h5.cut_off) are left out with a warning, as by
+GLACIER's readers: no jets, no tracks, ``done`` False and ``cut_off`` True.
 """
 import argparse
 import os
 import sys
+import warnings
 
 import h5py
 import hdf5plugin  # noqa: F401
@@ -75,6 +79,12 @@ class Hadrons:
                                 self.tag, self.level)
             p, pid, o = r["p"], r["pid"], r["sample_offsets"]
         return p.astype(float), np.abs(pid), o
+
+
+def cut_off(units, n):
+    """Which of a hadron file's ``n`` events MUSIC cut off at the edge of its grid, from their table ``units``"""
+    c = H.cut_off(units)
+    return np.zeros(n, bool) if c is None else c
 
 
 def rapidity(jets, kind):
@@ -146,10 +156,21 @@ def find(stem, first=0, last=None, pp=False, R=0.4, cs=CS(), pre=75.0, decay_to=
     J = None if pp else Hadrons(f"{stem}_hadrons_bulk_jet.h5", decay_to)
     T = TrackWriter()
     last = len(G) if last is None else min(last, len(G))
+    cut = cut_off(G.units, len(G)) | (False if pp else cut_off(J.units, len(G)))
+    if cut[first:last].any():
+        assert not cut[first:last].all(), (stem, "every event was cut off")
+        warnings.warn(f"{stem}: events {', '.join(map(str, first + np.flatnonzero(cut[first:last])))} left out: MUSIC cut "
+                      "them off at the edge of its grid", RuntimeWarning, stacklevel=2)
     C = Clusterer(fj, R, cs=cs)
     kinds = ("frag",) if pp else ("rhoA", "cs", "frag")
     jets, n, done = {t: [] for t in kinds}, {t: [] for t in kinds}, []
     for e in range(first, last):
+        if cut[e]:
+            ns = int(G.uo[e + 1] - G.uo[e])
+            done += [False] * ns
+            for t in kinds:
+                n[t] += [0] * ns
+            continue
         gp, gi, go = G.unit(e)
         if not pp:
             p, i, o = J.unit(e)
@@ -174,12 +195,12 @@ def find(stem, first=0, last=None, pp=False, R=0.4, cs=CS(), pre=75.0, decay_to=
     if tracks:
         if not pp:
             B = Hadrons(f"{stem}_hadrons_bulk_bg.h5", decay_to)
-            for u in np.unique(J.units["bg_unit"][first:last]):
+            for u in np.unique(J.units["bg_unit"][first:last][~cut[first:last]]):
                 T.add("bulk_bg", int(u), *B.unit(int(u)))
         T.save(tracks, stem=os.path.basename(stem), level=level)
     out = dict(first=first, last=last, stem=os.path.basename(stem), level=level, R=R, pre=0.0 if pp else pre, pp=pp,
                cs_alpha=cs.alpha, cs_max_dist=np.nan if cs.max_dist is None else cs.max_dist,
-               done=np.array(done, bool).reshape(last - first, -1))
+               cut_off=cut[first:last], done=np.array(done, bool).reshape(last - first, -1))
     for t in kinds:
         x = np.array(jets[t], float).reshape(-1, len(JET_NAMES))
         out[f"{t}_n"] = np.array(n[t], np.int16).reshape(last - first, -1)

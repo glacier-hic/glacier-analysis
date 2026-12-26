@@ -72,6 +72,10 @@ subtraction, or jets below 30 GeV.
 the same decays as GLACIER's readers (`--decay-to auto`; stable are species with cτ > 10 mm). Every later step works
 from its files, which record the level. `DECAY=stored ./dijet_map.sh` leaves the hadrons as stored, into another `OUT`.
 
+**Cut-off events.** If an event's freeze-out surface reaches the edge of MUSIC's grid, MUSIC stops there and its hadrons
+are wrong. `jetfile.py` and `dijet_map.py` leave these events out, as GLACIER's readers do (`pyglacier.hadrons_h5.cut_off`,
+newer than GLACIER 1.4.0), and all other events on such a background. `dijet_deta.py` prints how many there were.
+
 **Constituent subtraction.** CMS subtracts the jets' background by constituent. It is an option of
 the shared jet finder, `../jetcorr/jetmap.py` (`Clusterer(fj, R, cs=CS())`), so any analysis can use
 it; ρA is the default. ρA corrects only a jet's p_T: its axis is the pseudorapidity of the jet with the bulk still in it,

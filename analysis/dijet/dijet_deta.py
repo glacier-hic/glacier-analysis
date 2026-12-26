@@ -80,7 +80,7 @@ class Data:
         for m in M:
             u, first_of, inv = np.unique(m["bg_unit"], return_index=True, return_inverse=True)
             wt = (self.sigma / n)[m["pthat_bin"].astype(int)] * m["n_coll"]
-            e = m["ev"] - int(m["first"])                # the events with a dijet
+            e = np.searchsorted(m["events"], m["ev"]) if "events" in m else m["ev"] - int(m["first"])    # those with a dijet
             w.append(wt[e])
             bg.append(nb + inv[e])
             D.append(m["D"])
@@ -95,13 +95,17 @@ class Data:
             norm["dijet"].append(np.bincount(inv[e], q, len(u)))
             if bulk:
                 b = np.bincount(inv, wt, len(u))
-                dens["bulk"].append(b[:, None, None] * z["lab"][of_stem[str(m["stem"])]])
+                lab = z["lab"][of_stem[str(m["stem"])]]
+                lab = lab[np.isfinite(lab[:, 0, 0])]
+                assert len(lab) == len(u), (str(m["stem"]), "other backgrounds than in the bulk's file")
+                dens["bulk"].append(b[:, None, None] * lab)
                 norm["bulk"].append(b)
             r = m["rows"][m["rows"][:, 2] >= 0]
             R.append(np.column_stack([off + np.searchsorted(m["ev"], r[:, 0]), r[:, 2:5]]))
             nb += len(u)
             off += len(e)
         self.w, self.bg, self.nb, self.N = np.concatenate(w), np.concatenate(bg), nb, sum(map(len, W))
+        self.cut_off = sum(int(m.get("cut_off", 0)) for m in M)     # events left out: MUSIC stopped at its grid's edge
         D = np.concatenate(D).astype(float)
         self.d, self.d1 = D[:, 0], D[:, 1]               # dijets per class: all oversamples, one
         self.n_coll = np.concatenate(n_coll)
@@ -152,7 +156,7 @@ if __name__ == "__main__":
     ap.add_argument("--mix", type=int, default=10, help="N_coll classes of the mixed events (p+p: 1)")
     a = ap.parse_args()
     s = Data(a.maps, a.mix, a.bulk)
-    print(f"{s.N} events, {s.nb} backgrounds; effective dijets: "
+    print(f"{s.N} events, {s.nb} backgrounds, {s.cut_off} events cut off by MUSIC left out; effective dijets: "
           + ", ".join(f"{g}: {s.neff(c):.0f}" for c, g in enumerate(GAP)))
     print("the integral over CMS's signal bins, per unit Delta eta:")
     for name in s.C:
